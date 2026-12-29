@@ -111,14 +111,12 @@ import com.shortblocker.app.data.UpdateStatus
 import com.shortblocker.app.service.AccessibilityServiceUtils
 import com.shortblocker.app.service.BlockerSelectors
 import com.shortblocker.app.service.ShortBlockerAccessibilityService
-import com.shortblocker.app.service.ShortBlockerNotificationListenerService
 import com.shortblocker.app.ui.AccessibilityDisclosureDialog
 import com.shortblocker.app.ui.BlockerTabContent
 import com.shortblocker.app.ui.ChangelogDialog
 import com.shortblocker.app.ui.CustomizationScreen
 import com.shortblocker.app.ui.FocusTabContent
 import com.shortblocker.app.ui.NerdStatsScreen
-import com.shortblocker.app.ui.NotificationAccessDisclosureDialog
 import com.shortblocker.app.ui.OnboardingScreen
 import com.shortblocker.app.ui.StatsTabContent
 import com.shortblocker.app.ui.monochromeSwitchColors
@@ -267,12 +265,6 @@ private fun ShortBlockerScreen(
     var passiveStatsTracking by remember {
         mutableStateOf(preferences.isPassiveStatsTrackingEnabled())
     }
-    var hideBlockedNotifications by remember {
-        mutableStateOf(preferences.isHideBlockedNotificationsEnabled())
-    }
-    var isNotificationAccessEnabled by remember {
-        mutableStateOf(AccessibilityServiceUtils.isNotificationListenerEnabled(context))
-    }
     var selectedTab by rememberSaveable {
         mutableStateOf(mainTabOrder.firstOrNull() ?: MainTabId.BLOCKER)
     }
@@ -285,7 +277,6 @@ private fun ShortBlockerScreen(
     var showSettingsDialog by remember { mutableStateOf(false) }
     var showSettingsChangelogDialog by remember { mutableStateOf(false) }
     var showAccessibilityDisclosureDialog by remember { mutableStateOf(false) }
-    var showNotificationAccessDisclosureDialog by remember { mutableStateOf(false) }
     var showCustomizationScreen by rememberSaveable { mutableStateOf(false) }
     var showNerdStatsScreen by rememberSaveable { mutableStateOf(false) }
 
@@ -373,7 +364,6 @@ private fun ShortBlockerScreen(
         hiddenSpecialTargetKeys = preferences.getHiddenSpecialTargetKeys()
         statsHiddenTargetKeys = preferences.getStatsHiddenTargetKeys()
         passiveStatsTracking = preferences.isPassiveStatsTrackingEnabled()
-        hideBlockedNotifications = preferences.isHideBlockedNotificationsEnabled()
         val updatedSelected = preferences.getOrderedSelectedAppTargets()
         uninstalledPackages = findUninstalledPackages(context, updatedSelected)
         val updatedActive = orderedAllSpecialTargets + updatedSelected
@@ -598,8 +588,6 @@ private fun ShortBlockerScreen(
             preferences.getOrderedSelectedAppTargets()
         val serviceEnabledNow = AccessibilityServiceUtils.isShortBlockerServiceEnabled(context)
         isServiceEnabled = serviceEnabledNow
-        isNotificationAccessEnabled = AccessibilityServiceUtils.isNotificationListenerEnabled(context)
-        ShortBlockerNotificationListenerService.triggerSyncIfConnected()
         routines = focusPreferences.getRoutines()
         limitSchedules = quotaPreferences.getAllLimitSchedules(currentActive)
         limitConfiguredDates = quotaPreferences.getAllLimitConfiguredDates(currentActive)
@@ -1093,44 +1081,11 @@ private fun ShortBlockerScreen(
     if (showSettingsDialog) {
         SettingsDialog(
             isServiceEnabled = isServiceEnabled,
-            hideBlockedNotifications = hideBlockedNotifications,
-            isNotificationAccessEnabled = isNotificationAccessEnabled,
             updateStatus = updateStatus,
             currentVersionName = BuildConfig.VERSION_NAME,
             onOpenAccessibilitySettings = {
                 showSettingsDialog = false
                 showAccessibilityDisclosureDialog = true
-            },
-            onToggleHideBlockedNotifications = { enabled ->
-                if (enabled) {
-                    val accessNow = AccessibilityServiceUtils.isNotificationListenerEnabled(context)
-                    isNotificationAccessEnabled = accessNow
-                    if (!accessNow) {
-                        showSettingsDialog = false
-                        showNotificationAccessDisclosureDialog = true
-                    } else {
-                        preferences.setHideBlockedNotificationsEnabled(true)
-                        hideBlockedNotifications = true
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                            !UpdateNotificationManager.hasNotificationPermission(context)
-                        ) {
-                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }
-                        ShortBlockerNotificationListenerService.triggerSyncIfConnected()
-                    }
-                } else {
-                    preferences.setHideBlockedNotificationsEnabled(false)
-                    hideBlockedNotifications = false
-                    ShortBlockerNotificationListenerService.triggerSyncIfConnected()
-                }
-            },
-            onOpenNotificationAccessSettings = {
-                showSettingsDialog = false
-                if (isNotificationAccessEnabled) {
-                    AccessibilityServiceUtils.openNotificationListenerSettings(context)
-                } else {
-                    showNotificationAccessDisclosureDialog = true
-                }
             },
             onOpenCustomization = {
                 showSettingsDialog = false
@@ -1175,25 +1130,6 @@ private fun ShortBlockerScreen(
             },
             onDecline = {
                 showAccessibilityDisclosureDialog = false
-            }
-        )
-    }
-
-    if (showNotificationAccessDisclosureDialog) {
-        NotificationAccessDisclosureDialog(
-            onAccept = {
-                showNotificationAccessDisclosureDialog = false
-                preferences.setHideBlockedNotificationsEnabled(true)
-                hideBlockedNotifications = true
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                    !UpdateNotificationManager.hasNotificationPermission(context)
-                ) {
-                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
-                AccessibilityServiceUtils.openNotificationListenerSettings(context)
-            },
-            onDecline = {
-                showNotificationAccessDisclosureDialog = false
             }
         )
     }
@@ -1576,13 +1512,9 @@ private fun SettingsGearButton(
 @Composable
 private fun SettingsDialog(
     isServiceEnabled: Boolean,
-    hideBlockedNotifications: Boolean,
-    isNotificationAccessEnabled: Boolean,
     updateStatus: UpdateStatus,
     currentVersionName: String,
     onOpenAccessibilitySettings: () -> Unit,
-    onToggleHideBlockedNotifications: (Boolean) -> Unit,
-    onOpenNotificationAccessSettings: () -> Unit,
     onOpenCustomization: () -> Unit,
     onDownloadUpdate: () -> Unit,
     onShowChangelog: () -> Unit,
@@ -1685,79 +1617,6 @@ private fun SettingsDialog(
                                 maxLines = 1,
                                 softWrap = false
                             )
-                        }
-                    }
-
-                    HorizontalDivider(color = colors.outlineVariant)
-
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(end = 10.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.settings_blocked_notifs_label),
-                                    color = colors.onSurface,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = stringResource(
-                                        when {
-                                            !hideBlockedNotifications -> R.string.settings_blocked_notifs_status_off
-                                            isNotificationAccessEnabled -> R.string.settings_blocked_notifs_status_active
-                                            else -> R.string.settings_blocked_notifs_status_permission_needed
-                                        }
-                                    ),
-                                    color = colors.onSurfaceVariant,
-                                    fontSize = 12.sp,
-                                    lineHeight = 16.sp
-                                )
-                            }
-                            Switch(
-                                checked = hideBlockedNotifications,
-                                onCheckedChange = onToggleHideBlockedNotifications,
-                                colors = monochromeSwitchColors()
-                            )
-                        }
-
-                        if (hideBlockedNotifications) {
-                            Button(
-                                onClick = onOpenNotificationAccessSettings,
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(tokens.controlCornerRadius),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (isNotificationAccessEnabled) Color.Transparent else colors.primary,
-                                    contentColor = if (isNotificationAccessEnabled) colors.onSurface else colors.onPrimary
-                                ),
-                                border = BorderStroke(1.dp, colors.outline),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                elevation = null
-                            ) {
-                                Text(
-                                    text = stringResource(
-                                        if (isNotificationAccessEnabled) {
-                                            R.string.action_settings
-                                        } else {
-                                            R.string.settings_blocked_notifs_allow_action
-                                        }
-                                    ),
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
                         }
                     }
 

@@ -346,25 +346,6 @@ class BlockerPreferencesTest {
     }
 
     @Test
-    fun hideBlockedNotifications_defaultsToFalsePersistsAndSurvivesDisplayReset() {
-        val store = InMemoryPrefsStore()
-        val prefs = BlockerPreferences(store)
-
-        assertFalse(prefs.isHideBlockedNotificationsEnabled())
-
-        prefs.setHideBlockedNotificationsEnabled(true)
-        assertTrue(prefs.isHideBlockedNotificationsEnabled())
-        assertTrue(BlockerPreferences(store).isHideBlockedNotificationsEnabled())
-
-        // Display customization reset must not wipe notification hiding preference
-        prefs.resetDisplayCustomization()
-        assertTrue(prefs.isHideBlockedNotificationsEnabled())
-
-        prefs.setHideBlockedNotificationsEnabled(false)
-        assertFalse(prefs.isHideBlockedNotificationsEnabled())
-    }
-
-    @Test
     fun tikTokSurgicalMigration_preservesExistingKeyAndCoexistsWithFullAppTarget() {
         val store = InMemoryPrefsStore()
         // Pre-existing v1.2.1 user disabled TikTok manually under legacy key "block_tiktok"
