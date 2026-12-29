@@ -757,10 +757,11 @@ class BlockerStatsPreferences internal constructor(
     @Synchronized
     fun getSnapshot(
         today: LocalDate = LocalDate.now(),
-        configuredTargets: Collection<BlockTarget> = BlockTarget.builtInSpecialTargets
+        configuredTargets: Collection<BlockTarget> = BlockTarget.builtInSpecialTargets,
+        strictTargets: Boolean = false
     ): BlockerStatsSnapshot {
         migrateLegacyGamesIfNeeded()
-        val targets = resolveEffectiveTargets(configuredTargets)
+        val targets = resolveEffectiveTargets(configuredTargets, strictTargets)
         val todayIso = today.toString()
         val last7Days = ArrayList<DailyStats>(BlockerStatsCalculator.ROLLING_DAYS)
 
@@ -934,8 +935,18 @@ class BlockerStatsPreferences internal constructor(
                 }
             }
             peakHourByMetric[metric] = BlockerStatsCalculator.findPeakHour(globalBucket)
-            lastActivityEpochMsByMetric[metric] =
+            lastActivityEpochMsByMetric[metric] = if (strictTargets) {
+                var latest: Long? = null
+                for (target in targets) {
+                    val ts = lastActivityEpochMsByTargetAndMetric[target]?.get(metric)
+                    if (ts != null && (latest == null || ts > latest)) {
+                        latest = ts
+                    }
+                }
+                latest
+            } else {
                 store.getLong(globalLastActivityKey(metric), 0L).takeIf { it > 0L }
+            }
         }
 
         val peakHour = peakHourByMetric[StatsMetric.BLOCKS]
@@ -964,10 +975,15 @@ class BlockerStatsPreferences internal constructor(
     fun getNerdStatsRawData(
         today: LocalDate = LocalDate.now(),
         configuredTargets: Collection<BlockTarget> = BlockTarget.builtInSpecialTargets,
-        nowEpochMs: Long = System.currentTimeMillis()
+        nowEpochMs: Long = System.currentTimeMillis(),
+        strictTargets: Boolean = false
     ): NerdStatsRawData {
-        val snapshot = getSnapshot(today = today, configuredTargets = configuredTargets)
-        val targets = resolveEffectiveTargets(configuredTargets)
+        val snapshot = getSnapshot(
+            today = today,
+            configuredTargets = configuredTargets,
+            strictTargets = strictTargets
+        )
+        val targets = resolveEffectiveTargets(configuredTargets, strictTargets)
         val allStoreKeys = store.allKeys()
         val hasAnyDailyHourKeys = allStoreKeys.any { isDailyHourKey(it) }
         val hasAnyDailySessionKeys = allStoreKeys.any { it.startsWith(PREFIX_DAILY_SESSIONS) }
@@ -1047,7 +1063,7 @@ class BlockerStatsPreferences internal constructor(
 
         val rapidBlockCountGlobal = if (rapidBlockCountsByTarget.values.any { it > 0 }) {
             rapidBlockCountsByTarget.values.fold(0) { acc, v -> saturatingAdd(acc, v) }
-        } else if (!hasAnyDailyHourKeys && !hasAnyDailyRapidKeys && snapshot.weekBlocksTotal > 0) {
+        } else if (!strictTargets && !hasAnyDailyHourKeys && !hasAnyDailyRapidKeys && snapshot.weekBlocksTotal > 0) {
             store.getInt(KEY_RAPID_BLOCKS_TOTAL).coerceAtLeast(0)
         } else {
             0
@@ -1140,6 +1156,76 @@ class BlockerStatsPreferences internal constructor(
         }
     }
 
+    /**
+     * Permanently purges all stored stats (rolling daily counters, hourly buckets, session/rapid
+     * counters, last activity timestamps, and quota time archive entries) for [target].
+     */
+    @Synchronized
+    fun clearTargetData(target: BlockTarget) {
+        migrateLegacyGamesIfNeeded()
+        val targetKey = target.key
+        val keysToRemove = ArrayList<String>()
+        for (key in store.allKeys()) {
+            val matches = when {
+                key.startsWith(PREFIX_DAILY_BLOCKS) ->
+                    key.removePrefix(PREFIX_DAILY_BLOCKS).substringAfter('_', "") == targetKey
+                key.startsWith(PREFIX_DAILY_TIME) ->
+                    key.removePrefix(PREFIX_DAILY_TIME).substringAfter('_', "") == targetKey
+                key.startsWith(PREFIX_DAILY_SCROLLS) ->
+                    key.removePrefix(PREFIX_DAILY_SCROLLS).substringAfter('_', "") == targetKey
+                key.startsWith(PREFIX_DAILY_SESSIONS) ->
+                    key.removePrefix(PREFIX_DAILY_SESSIONS).substringAfter('_', "") == targetKey
+                key.startsWith(PREFIX_DAILY_RAPID_BLOCKS) ->
+                    key.removePrefix(PREFIX_DAILY_RAPID_BLOCKS).substringAfter('_', "") == targetKey
+                key.startsWith(PREFIX_DAILY_HOUR_BLOCKS) ->
+                    extractDailyHourTargetKey(key.removePrefix(PREFIX_DAILY_HOUR_BLOCKS)) == targetKey
+                key.startsWith(PREFIX_DAILY_HOUR_TIME) ->
+                    extractDailyHourTargetKey(key.removePrefix(PREFIX_DAILY_HOUR_TIME)) == targetKey
+                key.startsWith(PREFIX_DAILY_HOUR_SCROLLS) ->
+                    extractDailyHourTargetKey(key.removePrefix(PREFIX_DAILY_HOUR_SCROLLS)) == targetKey
+                key == sessionCountKey(target) || key == rapidBlocksTargetKey(target) -> true
+                key.startsWith("$PREFIX_HOUR_BLOCKS${targetKey}_") ||
+                    key.startsWith("$PREFIX_HOUR_TIME${targetKey}_") ||
+                    key.startsWith("$PREFIX_HOUR_SCROLLS${targetKey}_") -> true
+                key == targetLastActivityKey(StatsMetric.BLOCKS, target) ||
+                    key == targetLastActivityKey(StatsMetric.TIME_SECONDS, target) ||
+                    key == targetLastActivityKey(StatsMetric.SCROLLS, target) -> true
+                else -> false
+            }
+            if (matches) {
+                keysToRemove.add(key)
+            }
+        }
+
+        val archiveRaw = store.getString(KEY_QUOTA_TIME_ARCHIVE, null)
+        val archive = parseQuotaTimeArchive(archiveRaw)
+        var archiveModified = false
+        val dateIter = archive.entries.iterator()
+        while (dateIter.hasNext()) {
+            val entry = dateIter.next()
+            if (entry.value.remove(target) != null) {
+                archiveModified = true
+                if (entry.value.isEmpty()) {
+                    dateIter.remove()
+                }
+            }
+        }
+
+        if (keysToRemove.isEmpty() && !archiveModified) return
+        store.edit {
+            for (k in keysToRemove) {
+                remove(k)
+            }
+            if (archiveModified) {
+                if (archive.isEmpty()) {
+                    remove(KEY_QUOTA_TIME_ARCHIVE)
+                } else {
+                    putString(KEY_QUOTA_TIME_ARCHIVE, serializeQuotaTimeArchive(archive))
+                }
+            }
+        }
+    }
+
     fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
         rawPrefs?.registerOnSharedPreferenceChangeListener(listener)
     }
@@ -1148,7 +1234,13 @@ class BlockerStatsPreferences internal constructor(
         rawPrefs?.unregisterOnSharedPreferenceChangeListener(listener)
     }
 
-    private fun resolveEffectiveTargets(configuredTargets: Collection<BlockTarget>): List<BlockTarget> {
+    private fun resolveEffectiveTargets(
+        configuredTargets: Collection<BlockTarget>,
+        strictTargets: Boolean = false
+    ): List<BlockTarget> {
+        if (strictTargets) {
+            return LinkedHashSet(configuredTargets).toList()
+        }
         val ordered = LinkedHashSet<BlockTarget>()
         ordered.addAll(BlockTarget.builtInSpecialTargets)
         ordered.addAll(configuredTargets)

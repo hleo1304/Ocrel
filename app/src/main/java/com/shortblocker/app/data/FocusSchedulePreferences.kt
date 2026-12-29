@@ -860,6 +860,32 @@ class FocusSchedulePreferences internal constructor(
         return updated
     }
 
+    /**
+     * Removes [target] from every routine. Any routine whose target set becomes empty is removed.
+     */
+    @Synchronized
+    fun removeTargetFromAllRoutines(target: BlockTarget): List<Routine> {
+        migrateV1IfNeeded()
+        val current = getRoutines()
+        var changed = false
+        val updated = ArrayList<Routine>(current.size)
+        for (routine in current) {
+            if (target in routine.targets) {
+                changed = true
+                val remaining = routine.targets - target
+                if (remaining.isNotEmpty()) {
+                    updated.add(routine.copy(targets = remaining))
+                }
+            } else {
+                updated.add(routine)
+            }
+        }
+        if (changed) {
+            saveRoutines(updated)
+        }
+        return updated
+    }
+
     fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
         rawPrefs?.registerOnSharedPreferenceChangeListener(listener)
     }

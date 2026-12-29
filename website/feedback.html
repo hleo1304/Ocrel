@@ -91,9 +91,16 @@
   <main class="privacy-main">
     <div class="container">
       <header class="privacy-header">
-        <span class="section-eyebrow">Feedback</span>
-        <h1>Partager un retour</h1>
-        <p class="hero-subtitle">Un bug à signaler, une idée d'amélioration ou une question sur Short Blocker ? Rédigez votre message ci-dessous.</p>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <span class="section-eyebrow" data-i18n="eyebrow">Feedback</span>
+          <div style="display:flex;gap:8px;font-size:13px;">
+            <a id="lang-fr-btn" href="?lang=fr" class="inline-link">FR</a>
+            <span aria-hidden="true">|</span>
+            <a id="lang-en-btn" href="?lang=en" class="inline-link">EN</a>
+          </div>
+        </div>
+        <h1 data-i18n="h1">Partager un retour</h1>
+        <p class="hero-subtitle" data-i18n="subtitle">Un bug à signaler, une idée d'amélioration ou une question sur Short Blocker ? Rédigez votre message ci-dessous.</p>
       </header>
 
       <form id="feedback-form" class="feedback-form" novalidate>
@@ -103,27 +110,27 @@
         </div>
 
         <fieldset class="feedback-fieldset">
-          <legend class="feedback-legend">Type de retour</legend>
+          <legend class="feedback-legend" data-i18n="legendType">Type de retour</legend>
           <div class="feedback-type-grid">
             <div class="feedback-type-option">
               <input id="type-bug" type="radio" name="type" value="bug" checked>
               <label for="type-bug">
-                <span class="feedback-type-title">Bug</span>
-                <span class="feedback-type-desc">Comportement inattendu</span>
+                <span class="feedback-type-title" data-i18n="typeBugTitle">Bug</span>
+                <span class="feedback-type-desc" data-i18n="typeBugDesc">Comportement inattendu</span>
               </label>
             </div>
             <div class="feedback-type-option">
               <input id="type-idea" type="radio" name="type" value="idea">
               <label for="type-idea">
-                <span class="feedback-type-title">Idée d'amélioration</span>
-                <span class="feedback-type-desc">Nouvelle fonction</span>
+                <span class="feedback-type-title" data-i18n="typeIdeaTitle">Idée d'amélioration</span>
+                <span class="feedback-type-desc" data-i18n="typeIdeaDesc">Nouvelle fonction</span>
               </label>
             </div>
             <div class="feedback-type-option">
               <input id="type-other" type="radio" name="type" value="other">
               <label for="type-other">
-                <span class="feedback-type-title">Autre</span>
-                <span class="feedback-type-desc">Question ou remarque</span>
+                <span class="feedback-type-title" data-i18n="typeOtherTitle">Autre</span>
+                <span class="feedback-type-desc" data-i18n="typeOtherDesc">Question ou remarque</span>
               </label>
             </div>
           </div>
@@ -131,7 +138,7 @@
 
         <div class="feedback-field">
           <div class="feedback-label-row">
-            <label class="feedback-label" for="feedback-title">Titre court</label>
+            <label class="feedback-label" for="feedback-title" data-i18n="labelTitle">Titre court</label>
             <span id="feedback-title-count" class="feedback-count" aria-live="off">0 / 120</span>
           </div>
           <input
@@ -149,7 +156,7 @@
 
         <div class="feedback-field">
           <div class="feedback-label-row">
-            <label class="feedback-label" for="feedback-message">Message détaillé</label>
+            <label class="feedback-label" for="feedback-message" data-i18n="labelMessage">Message détaillé</label>
             <span id="feedback-message-count" class="feedback-count" aria-live="off">0 / 4000</span>
           </div>
           <textarea
@@ -165,7 +172,7 @@
 
         <div class="feedback-row">
           <div class="feedback-field">
-            <label class="feedback-label" for="feedback-version">Version de l'app <span class="feedback-optional">(optionnel)</span></label>
+            <label class="feedback-label" for="feedback-version"><span data-i18n="labelVersion">Version de l'app</span> <span class="feedback-optional" data-i18n="optional">(optionnel)</span></label>
             <input
               id="feedback-version"
               class="feedback-input"
@@ -177,7 +184,7 @@
             >
           </div>
           <div class="feedback-field">
-            <label class="feedback-label" for="feedback-device">Modèle Android <span class="feedback-optional">(optionnel)</span></label>
+            <label class="feedback-label" for="feedback-device"><span data-i18n="labelDevice">Modèle Android</span> <span class="feedback-optional" data-i18n="optional">(optionnel)</span></label>
             <input
               id="feedback-device"
               class="feedback-input"
@@ -194,8 +201,8 @@
 
         <div class="feedback-actions">
           <button id="feedback-submit-btn" class="btn btn-primary" type="submit">Ouvrir une issue GitHub</button>
-          <button id="feedback-github-btn" class="btn btn-secondary" type="button" hidden>Ouvrir sur GitHub</button>
-          <button id="feedback-copy-btn" class="btn btn-secondary" type="button">Copier mon message</button>
+          <button id="feedback-github-btn" class="btn btn-secondary" type="button" hidden data-i18n="btnOpenGithub">Ouvrir sur GitHub</button>
+          <button id="feedback-copy-btn" class="btn btn-secondary" type="button" data-i18n="btnCopy">Copier mon message</button>
         </div>
 
         <p id="feedback-mode-hint" class="feedback-hint">
@@ -213,16 +220,16 @@
       </noscript>
 
       <section class="feedback-note" aria-label="Informations sur l'envoi">
-        <h2>Avant d'envoyer</h2>
+        <h2 data-i18n="beforeSendTitle">Avant d'envoyer</h2>
         <ul>
-          <li>Aucune donnée n'est transmise tant que vous ne cliquez pas sur le bouton d'envoi.</li>
-          <li>Les issues GitHub sont publiques : n'incluez ni mot de passe, ni coordonnée bancaire, ni information personnelle sensible.</li>
-          <li>Pour une question rapide sur la banque ou l'installation, consultez aussi la <a class="inline-link" href="./#faq">FAQ</a>.</li>
+          <li data-i18n="beforeSend1">Aucune donnée n'est transmise tant que vous ne cliquez pas sur le bouton d'envoi.</li>
+          <li data-i18n="beforeSend2">Les issues GitHub sont publiques : n'incluez ni mot de passe, ni coordonnée bancaire, ni information personnelle sensible.</li>
+          <li data-i18n="beforeSend3">Pour une question rapide sur la banque ou l'installation, consultez aussi la <a class="inline-link" href="./#faq">FAQ</a>.</li>
         </ul>
       </section>
 
       <div class="privacy-back">
-        <a class="btn btn-secondary btn-sm" href="./">Retour à l'accueil</a>
+        <a class="btn btn-secondary btn-sm" href="./" data-i18n="backHome">Retour à l'accueil</a>
       </div>
     </div>
   </main>

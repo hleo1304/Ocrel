@@ -19,9 +19,12 @@
     <string name="stats_new_filter_yt_shorts">YT Shorts</string>
     <string name="stats_new_filter_yt_videos">YT Videos</string>
     <string name="stats_new_filter_tiktok">TikTok</string>
+    <string name="stats_new_filter_snapchat_spotlight">Spotlight</string>
+    <string name="stats_new_filter_facebook_reels">FB Reels</string>
     <string name="stats_new_today_short">Today</string>
     <string name="stats_new_today_full">Today</string>
     <string name="stats_new_day_total_format">Total: %1$s</string>
+    <string name="stats_new_day_app_value_format">%1$s: %2$s</string>
     <string name="stats_new_day_no_activity">No activity on this day.</string>
     <string name="stats_new_day_more_apps_format">+%1$d other(s)</string>
     <string name="stats_new_detail_blocks">Blocked</string>
@@ -30,7 +33,7 @@
     <string name="stats_new_no_data">No data for the last 7 days.</string>
     <string name="stats_app_today_format">%1$s today</string>
     <string name="stats_app_week_format">%1$s in 7d</string>
-    <string name="stats_all_targets_hidden">All targets are hidden in Stats. Re-enable them in Settings &gt; Customization.</string>
+    <string name="stats_all_targets_hidden">All apps and feeds are hidden in Stats. Re-enable them in Settings &gt; Customization.</string>
 
     <!-- Detailed insights -->
     <string name="nerd_title">Detailed insights</string>
@@ -46,7 +49,9 @@
     <string name="nerd_scroll_speed_value_format">%1$s / min</string>
     <string name="nerd_no_data_dash">-</string>
     <string name="nerd_impulsivity_title">IMPULSIVITY INDEX</string>
+    <string name="nerd_impulsivity_rapid_label">Quick retries (&lt; 5 min)</string>
     <string name="nerd_impulsivity_rapid_format">Quick retries (&lt; 5 min): %1$d</string>
+    <string name="nerd_impulsivity_peak_conc_label">Peak hour</string>
     <string name="nerd_impulsivity_peak_conc_format">During peak hour: %1$s</string>
     <string name="nerd_avg_session_title">Average session duration</string>
     <string name="nerd_avg_session_empty">Not enough tracked session data yet.</string>
@@ -58,11 +63,11 @@
     <string name="nerd_weekday_label">WEEKDAY</string>
     <string name="nerd_weekend_label">WEEKEND</string>
     <string name="nerd_rolling_trend_title">Rolling trend</string>
-    <string name="nerd_rolling_trend_window_format">Last %1$dd vs prev %2$dd</string>
+    <string name="nerd_rolling_trend_window_format">Last %1$d days vs prev %2$dd</string>
     <string name="nerd_rolling_trend_per_day_format">%1$s/d vs %2$s/d</string>
     <string name="nerd_protection_streak_title">Protection streak</string>
-    <string name="nerd_protection_streak_subtitle">Consecutive days protected (30 min grace for short pauses).</string>
-    <string name="nerd_protection_streak_paused_format">Paused - %1$s grace left</string>
+    <string name="nerd_protection_streak_subtitle">Consecutive days protected (30 min buffer for short pauses).</string>
+    <string name="nerd_protection_streak_paused_format">Paused - %1$s buffer left</string>
     <string name="nerd_protection_streak_inactive">Inactive</string>
     <string name="nerd_quota_streak_title">Quota respect streak</string>
     <string name="nerd_quota_streak_subtitle">Completed days respecting all active daily limits.</string>
@@ -71,11 +76,11 @@
     <string name="nerd_section_insights">CROSS-DATA &amp; INSIGHTS</string>
     <string name="nerd_protected_time_title">ESTIMATED PROTECTED TIME (7D)</string>
     <string name="nerd_protected_time_basis_format">Estimate: %1$s saved per block.</string>
-    <string name="nerd_time_share_title">Time share by target</string>
-    <string name="nerd_time_share_empty">No target activity recorded yet.</string>
+    <string name="nerd_time_share_title">Time share by app</string>
+    <string name="nerd_time_share_empty">No activity recorded yet.</string>
     <string name="nerd_transfer_title">Observed usage transfers</string>
     <string name="nerd_transfer_empty">Not enough multi-day data or no significant transfer observed yet.</string>
     <string name="nerd_transfer_source_generic">Short videos</string>
-    <string name="nerd_transfer_row_format">High-block days: %1$s/d vs %2$s/d (%3$sx)</string>
-    <string name="nerd_transfer_row_zero_base_format">High-block days: %1$s/d (0 min on other days)</string>
+    <string name="nerd_transfer_row_format">On heavy-block days: %1$s/d vs %2$s/d (%3$sx)</string>
+    <string name="nerd_transfer_row_zero_base_format">On heavy-block days: %1$s/d (0 min on other days)</string>
 </resources>

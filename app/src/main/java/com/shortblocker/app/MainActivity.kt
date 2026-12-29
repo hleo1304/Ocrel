@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color as AndroidColor
 import android.graphics.drawable.ColorDrawable
@@ -34,9 +35,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -50,6 +53,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ripple
@@ -86,6 +90,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.shortblocker.app.data.AppThemeMode
@@ -96,6 +102,7 @@ import com.shortblocker.app.data.BlockerStatsPreferences
 import com.shortblocker.app.data.DailyQuotaPreferences
 import com.shortblocker.app.data.FocusScheduleEngine
 import com.shortblocker.app.data.FocusSchedulePreferences
+import com.shortblocker.app.data.FocusSectionId
 import com.shortblocker.app.data.MainTabId
 import com.shortblocker.app.data.NerdStatsCalculator
 import com.shortblocker.app.data.UpdateChecker
@@ -104,14 +111,17 @@ import com.shortblocker.app.data.UpdateStatus
 import com.shortblocker.app.service.AccessibilityServiceUtils
 import com.shortblocker.app.service.BlockerSelectors
 import com.shortblocker.app.service.ShortBlockerAccessibilityService
+import com.shortblocker.app.service.ShortBlockerNotificationListenerService
 import com.shortblocker.app.ui.AccessibilityDisclosureDialog
-import com.shortblocker.app.ui.AppPickerDialog
 import com.shortblocker.app.ui.BlockerTabContent
+import com.shortblocker.app.ui.ChangelogDialog
 import com.shortblocker.app.ui.CustomizationScreen
 import com.shortblocker.app.ui.FocusTabContent
 import com.shortblocker.app.ui.NerdStatsScreen
+import com.shortblocker.app.ui.NotificationAccessDisclosureDialog
 import com.shortblocker.app.ui.OnboardingScreen
 import com.shortblocker.app.ui.StatsTabContent
+import com.shortblocker.app.ui.monochromeSwitchColors
 import com.shortblocker.app.ui.theme.LocalShortBlockerThemeTokens
 import com.shortblocker.app.ui.theme.ShortBlockerTheme
 import com.shortblocker.app.ui.theme.colorSchemeFor
@@ -244,6 +254,7 @@ private fun ShortBlockerScreen(
 
     var mainTabOrder by remember { mutableStateOf(preferences.getMainTabOrder()) }
     var blockerSectionOrder by remember { mutableStateOf(preferences.getBlockerSectionOrder()) }
+    var focusSectionOrder by remember { mutableStateOf(preferences.getFocusSectionOrder()) }
     var orderedAllSpecialTargets by remember {
         mutableStateOf(preferences.getOrderedSpecialTargets(includeHidden = true))
     }
@@ -256,6 +267,12 @@ private fun ShortBlockerScreen(
     var passiveStatsTracking by remember {
         mutableStateOf(preferences.isPassiveStatsTrackingEnabled())
     }
+    var hideBlockedNotifications by remember {
+        mutableStateOf(preferences.isHideBlockedNotificationsEnabled())
+    }
+    var isNotificationAccessEnabled by remember {
+        mutableStateOf(AccessibilityServiceUtils.isNotificationListenerEnabled(context))
+    }
     var selectedTab by rememberSaveable {
         mutableStateOf(mainTabOrder.firstOrNull() ?: MainTabId.BLOCKER)
     }
@@ -266,9 +283,10 @@ private fun ShortBlockerScreen(
     var showResetDialog by remember { mutableStateOf(false) }
     var showUpdateDialog by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
+    var showSettingsChangelogDialog by remember { mutableStateOf(false) }
     var showAccessibilityDisclosureDialog by remember { mutableStateOf(false) }
+    var showNotificationAccessDisclosureDialog by remember { mutableStateOf(false) }
     var showCustomizationScreen by rememberSaveable { mutableStateOf(false) }
-    var showCustomizationAppPicker by remember { mutableStateOf(false) }
     var showNerdStatsScreen by rememberSaveable { mutableStateOf(false) }
 
     val currentLanguage = remember(preferences) {
@@ -285,8 +303,17 @@ private fun ShortBlockerScreen(
     var selectedAppTargets by remember {
         mutableStateOf(preferences.getOrderedSelectedAppTargets())
     }
+    var uninstalledPackages by remember {
+        mutableStateOf(findUninstalledPackages(context, selectedAppTargets))
+    }
     val visibleSpecialTargets = remember(orderedAllSpecialTargets, hiddenSpecialTargetKeys) {
         orderedAllSpecialTargets.filter { it.key !in hiddenSpecialTargetKeys }
+    }
+    val installedSelectedAppTargets = remember(selectedAppTargets, uninstalledPackages) {
+        selectedAppTargets.filter { it.packageName !in uninstalledPackages }
+    }
+    val activeVisibleInstalledTargets = remember(visibleSpecialTargets, installedSelectedAppTargets) {
+        visibleSpecialTargets + installedSelectedAppTargets
     }
     var activeTargets by remember {
         mutableStateOf(orderedAllSpecialTargets + selectedAppTargets)
@@ -311,7 +338,13 @@ private fun ShortBlockerScreen(
         )
     }
     var statsSnapshot by remember {
-        mutableStateOf(statsPreferences.getSnapshot(initialNowDateTime.toLocalDate(), activeTargets))
+        mutableStateOf(
+            statsPreferences.getSnapshot(
+                today = initialNowDateTime.toLocalDate(),
+                configuredTargets = activeVisibleInstalledTargets,
+                strictTargets = true
+            )
+        )
     }
     var nerdStatsVersion by remember { mutableIntStateOf(0) }
 
@@ -322,16 +355,27 @@ private fun ShortBlockerScreen(
     var updateStatus by remember { mutableStateOf<UpdateStatus>(UpdateStatus.Unknown) }
     var remoteChangelog by remember { mutableStateOf<String?>(null) }
 
+    val resolveVisibleInstalledFromPrefs: () -> List<BlockTarget> = {
+        val specials = preferences.getOrderedSpecialTargets(includeHidden = false)
+        val apps = preferences.getOrderedSelectedAppTargets()
+        val missing = findUninstalledPackages(context, apps)
+        uninstalledPackages = missing
+        specials + apps.filter { it.packageName !in missing }
+    }
+
     val syncCustomizationFromPrefs: () -> Unit = {
         val updatedTheme = preferences.getThemeMode()
         onThemeChanged(updatedTheme)
         mainTabOrder = preferences.getMainTabOrder()
         blockerSectionOrder = preferences.getBlockerSectionOrder()
+        focusSectionOrder = preferences.getFocusSectionOrder()
         orderedAllSpecialTargets = preferences.getOrderedSpecialTargets(includeHidden = true)
         hiddenSpecialTargetKeys = preferences.getHiddenSpecialTargetKeys()
         statsHiddenTargetKeys = preferences.getStatsHiddenTargetKeys()
         passiveStatsTracking = preferences.isPassiveStatsTrackingEnabled()
+        hideBlockedNotifications = preferences.isHideBlockedNotificationsEnabled()
         val updatedSelected = preferences.getOrderedSelectedAppTargets()
+        uninstalledPackages = findUninstalledPackages(context, updatedSelected)
         val updatedActive = orderedAllSpecialTargets + updatedSelected
         selectedAppTargets = updatedSelected
         activeTargets = updatedActive
@@ -362,7 +406,12 @@ private fun ShortBlockerScreen(
         val currentDateTime = LocalDateTime.now()
         nowEpochMs = System.currentTimeMillis()
         nowDateTime = currentDateTime
-        statsSnapshot = statsPreferences.getSnapshot(currentDateTime.toLocalDate(), activeTargets)
+        val visibleInstalled = resolveVisibleInstalledFromPrefs()
+        statsSnapshot = statsPreferences.getSnapshot(
+            today = currentDateTime.toLocalDate(),
+            configuredTargets = visibleInstalled,
+            strictTargets = true
+        )
         nerdStatsVersion += 1
         showNerdStatsScreen = true
     }
@@ -395,7 +444,9 @@ private fun ShortBlockerScreen(
                 return@OnSharedPreferenceChangeListener
             }
             syncCustomizationFromPrefs()
-            if (key == BlockerPreferences.KEY_SELECTED_APP_PACKAGES) {
+            if (key == BlockerPreferences.KEY_SELECTED_APP_PACKAGES ||
+                key == BlockerPreferences.KEY_HIDDEN_SPECIAL_TARGETS
+            ) {
                 val today = LocalDateTime.now().toLocalDate()
                 val currentActive = preferences.getOrderedSpecialTargets(includeHidden = true) +
                     preferences.getOrderedSelectedAppTargets()
@@ -403,7 +454,11 @@ private fun ShortBlockerScreen(
                 limitConfiguredDates = quotaPreferences.getAllLimitConfiguredDates(currentActive)
                 dailyLimitsMinutes = quotaPreferences.getAllDailyLimitsMinutes(currentActive, today.dayOfWeek)
                 consumedSecondsToday = quotaPreferences.getAllConsumedSecondsToday(today, currentActive)
-                statsSnapshot = statsPreferences.getSnapshot(today, currentActive)
+                statsSnapshot = statsPreferences.getSnapshot(
+                    today = today,
+                    configuredTargets = resolveVisibleInstalledFromPrefs(),
+                    strictTargets = true
+                )
             }
         }
         val statsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
@@ -413,7 +468,11 @@ private fun ShortBlockerScreen(
             nowEpochMs = System.currentTimeMillis()
             nowDateTime = currentDateTime
             activeTargets = currentActive
-            statsSnapshot = statsPreferences.getSnapshot(currentDateTime.toLocalDate(), currentActive)
+            statsSnapshot = statsPreferences.getSnapshot(
+                today = currentDateTime.toLocalDate(),
+                configuredTargets = resolveVisibleInstalledFromPrefs(),
+                strictTargets = true
+            )
             nerdStatsVersion += 1
         }
         val focusListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
@@ -478,7 +537,11 @@ private fun ShortBlockerScreen(
                     currentDate.dayOfWeek
                 )
                 consumedSecondsToday = quotaPreferences.getAllConsumedSecondsToday(currentDate, currentActive)
-                statsSnapshot = statsPreferences.getSnapshot(currentDate, currentActive)
+                statsSnapshot = statsPreferences.getSnapshot(
+                    today = currentDate,
+                    configuredTargets = resolveVisibleInstalledFromPrefs(),
+                    strictTargets = true
+                )
                 nerdStatsVersion += 1
             }
 
@@ -535,6 +598,8 @@ private fun ShortBlockerScreen(
             preferences.getOrderedSelectedAppTargets()
         val serviceEnabledNow = AccessibilityServiceUtils.isShortBlockerServiceEnabled(context)
         isServiceEnabled = serviceEnabledNow
+        isNotificationAccessEnabled = AccessibilityServiceUtils.isNotificationListenerEnabled(context)
+        ShortBlockerNotificationListenerService.triggerSyncIfConnected()
         routines = focusPreferences.getRoutines()
         limitSchedules = quotaPreferences.getAllLimitSchedules(currentActive)
         limitConfiguredDates = quotaPreferences.getAllLimitConfiguredDates(currentActive)
@@ -560,7 +625,11 @@ private fun ShortBlockerScreen(
             today = today,
             nowEpochMs = now
         )
-        statsSnapshot = statsPreferences.getSnapshot(today, currentActive)
+        statsSnapshot = statsPreferences.getSnapshot(
+            today = today,
+            configuredTargets = resolveVisibleInstalledFromPrefs(),
+            strictTargets = true
+        )
         nerdStatsVersion += 1
         nowEpochMs = now
         nowDateTime = currentDateTime
@@ -570,8 +639,12 @@ private fun ShortBlockerScreen(
         preferences.toggleSelectedApp(packageName, selected, label)
         val today = LocalDateTime.now().toLocalDate()
         val updatedSelected = preferences.getOrderedSelectedAppTargets()
+        val updatedUninstalled = findUninstalledPackages(context, updatedSelected)
         val updatedActive = orderedAllSpecialTargets + updatedSelected
+        val updatedVisibleInstalled = visibleSpecialTargets +
+            updatedSelected.filter { it.packageName !in updatedUninstalled }
         selectedAppTargets = updatedSelected
+        uninstalledPackages = updatedUninstalled
         activeTargets = updatedActive
         manualStates = preferences.getAllManualStates(updatedActive)
         limitSchedules = quotaPreferences.getAllLimitSchedules(updatedActive)
@@ -581,7 +654,42 @@ private fun ShortBlockerScreen(
             today.dayOfWeek
         )
         consumedSecondsToday = quotaPreferences.getAllConsumedSecondsToday(today, updatedActive)
-        statsSnapshot = statsPreferences.getSnapshot(today, updatedActive)
+        statsSnapshot = statsPreferences.getSnapshot(
+            today = today,
+            configuredTargets = updatedVisibleInstalled,
+            strictTargets = true
+        )
+        recordCurrentProtectionState(isServiceEnabled)
+        nerdStatsVersion += 1
+    }
+
+    val handleRemoveUninstalledApp: (BlockTarget.GenericApp) -> Unit = { target ->
+        preferences.toggleSelectedApp(target.packageName, false, "")
+        statsPreferences.clearTargetData(target)
+        quotaPreferences.clearTargetData(target)
+        routines = focusPreferences.removeTargetFromAllRoutines(target)
+        val today = LocalDateTime.now().toLocalDate()
+        val updatedSelected = preferences.getOrderedSelectedAppTargets()
+        val updatedUninstalled = findUninstalledPackages(context, updatedSelected)
+        val updatedActive = orderedAllSpecialTargets + updatedSelected
+        val updatedVisibleInstalled = visibleSpecialTargets +
+            updatedSelected.filter { it.packageName !in updatedUninstalled }
+        selectedAppTargets = updatedSelected
+        uninstalledPackages = updatedUninstalled
+        activeTargets = updatedActive
+        manualStates = preferences.getAllManualStates(updatedActive)
+        limitSchedules = quotaPreferences.getAllLimitSchedules(updatedActive)
+        limitConfiguredDates = quotaPreferences.getAllLimitConfiguredDates(updatedActive)
+        dailyLimitsMinutes = quotaPreferences.getAllDailyLimitsMinutes(
+            updatedActive,
+            today.dayOfWeek
+        )
+        consumedSecondsToday = quotaPreferences.getAllConsumedSecondsToday(today, updatedActive)
+        statsSnapshot = statsPreferences.getSnapshot(
+            today = today,
+            configuredTargets = updatedVisibleInstalled,
+            strictTargets = true
+        )
         recordCurrentProtectionState(isServiceEnabled)
         nerdStatsVersion += 1
     }
@@ -610,21 +718,7 @@ private fun ShortBlockerScreen(
         }
     }
 
-    val focusTargets = remember(
-        visibleSpecialTargets,
-        orderedAllSpecialTargets,
-        selectedAppTargets,
-        routines,
-        limitSchedules
-    ) {
-        val hiddenWithRules = orderedAllSpecialTargets.filter { target ->
-            target !in visibleSpecialTargets && (
-                routines.any { it.enabled && target in it.targets } ||
-                    (limitSchedules[target]?.hasAnyLimit == true)
-                )
-        }
-        (visibleSpecialTargets + hiddenWithRules + selectedAppTargets).distinct()
-    }
+    val focusTargets = activeVisibleInstalledTargets
 
     val mainScrollState = rememberScrollState()
     val hasOverlayScreen = showNerdStatsScreen || showCustomizationScreen
@@ -695,7 +789,11 @@ private fun ShortBlockerScreen(
 
                         MainTabId.STATS -> {
                             ShortBlockerAccessibilityService.flushActiveSessionIfRunning()
-                            statsSnapshot = statsPreferences.getSnapshot(today, currentActive)
+                            statsSnapshot = statsPreferences.getSnapshot(
+                                today = today,
+                                configuredTargets = resolveVisibleInstalledFromPrefs(),
+                                strictTargets = true
+                            )
                         }
 
                         MainTabId.FOCUS -> {
@@ -719,7 +817,9 @@ private fun ShortBlockerScreen(
                     BlockerTabContent(
                         isServiceEnabled = isServiceEnabled,
                         visibleSpecialTargets = visibleSpecialTargets,
+                        hiddenSpecialTargetKeys = hiddenSpecialTargetKeys,
                         selectedAppTargets = selectedAppTargets,
+                        uninstalledPackages = uninstalledPackages,
                         blockerSectionOrder = blockerSectionOrder,
                         manualStates = manualStates,
                         bulkToggleExcludedKeys = bulkToggleExcludedKeys,
@@ -738,6 +838,25 @@ private fun ShortBlockerScreen(
                             manualStates = preferences.getAllManualStates(activeTargets)
                             recordCurrentProtectionState(isServiceEnabled)
                         },
+                        onSetSpecialTargetHidden = { target, hidden ->
+                            val statusKind = specialTargetStatusKinds[target]
+                            val changed = preferences.setSpecialTargetHidden(
+                                target = target,
+                                hidden = hidden,
+                                currentStatusKind = statusKind
+                            )
+                            if (changed) {
+                                hiddenSpecialTargetKeys = preferences.getHiddenSpecialTargetKeys()
+                                manualStates = preferences.getAllManualStates(activeTargets)
+                                statsSnapshot = statsPreferences.getSnapshot(
+                                    today = LocalDateTime.now().toLocalDate(),
+                                    configuredTargets = resolveVisibleInstalledFromPrefs(),
+                                    strictTargets = true
+                                )
+                                recordCurrentProtectionState(isServiceEnabled)
+                                nerdStatsVersion += 1
+                            }
+                        },
                         onApplyBulkToggle = { changes ->
                             preferences.setTargetsBlocked(changes)
                             manualStates = preferences.getAllManualStates(activeTargets)
@@ -748,13 +867,14 @@ private fun ShortBlockerScreen(
                             bulkToggleExcludedKeys = preferences.getBulkToggleExcludedKeys()
                         },
                         onToggleSelectedApp = handleToggleSelectedApp,
+                        onRemoveUninstalledApp = handleRemoveUninstalledApp,
                         onDownloadUpdate = { showUpdateDialog = true }
                     )
                 }
 
                 MainTabId.STATS -> {
                     StatsTabContent(
-                        activeTargets = activeTargets,
+                        activeTargets = activeVisibleInstalledTargets,
                         statsHiddenTargetKeys = statsHiddenTargetKeys,
                         snapshot = statsSnapshot,
                         nowEpochMs = nowEpochMs
@@ -764,6 +884,7 @@ private fun ShortBlockerScreen(
                 MainTabId.FOCUS -> {
                     FocusTabContent(
                         activeTargets = focusTargets,
+                        focusSectionOrder = focusSectionOrder,
                         routines = routines,
                         limitSchedules = limitSchedules,
                         dailyLimitsMinutes = dailyLimitsMinutes,
@@ -829,38 +950,25 @@ private fun ShortBlockerScreen(
 
         if (showCustomizationScreen) {
             CustomizationScreen(
+                originTab = selectedTab,
                 currentTheme = themeMode,
                 currentLanguage = currentLanguage,
-                orderedSpecialTargets = orderedAllSpecialTargets,
-                hiddenSpecialTargetKeys = hiddenSpecialTargetKeys,
-                specialTargetStatusKinds = specialTargetStatusKinds,
-                orderedSelectedAppTargets = selectedAppTargets,
+                visibleSpecialTargets = visibleSpecialTargets,
+                installedSelectedAppTargets = installedSelectedAppTargets,
                 statsHiddenTargetKeys = statsHiddenTargetKeys,
                 passiveStatsTracking = passiveStatsTracking,
                 blockerSectionOrder = blockerSectionOrder,
+                focusSectionOrder = focusSectionOrder,
                 mainTabOrder = mainTabOrder,
                 onSelectTheme = { mode ->
                     preferences.setThemeMode(mode)
                     onThemeChanged(mode)
                 },
                 onSelectLanguage = onSelectLanguage,
-                onToggleSpecialTargetVisibility = { target, visible ->
-                    val statusKind = specialTargetStatusKinds[target]
-                    val changed = preferences.setSpecialTargetHidden(
-                        target = target,
-                        hidden = !visible,
-                        currentStatusKind = statusKind
-                    )
-                    if (changed) {
-                        hiddenSpecialTargetKeys = preferences.getHiddenSpecialTargetKeys()
-                        manualStates = preferences.getAllManualStates(activeTargets)
-                        recordCurrentProtectionState(isServiceEnabled)
-                    }
-                },
-                onOpenAppPicker = { showCustomizationAppPicker = true },
                 onToggleStatsTargetVisibility = { target, visible ->
                     preferences.setTargetVisibleInStats(target, visible)
                     statsHiddenTargetKeys = preferences.getStatsHiddenTargetKeys()
+                    nerdStatsVersion += 1
                 },
                 onTogglePassiveStatsTracking = { enabled ->
                     preferences.setPassiveStatsTrackingEnabled(enabled)
@@ -873,6 +981,10 @@ private fun ShortBlockerScreen(
                 onUpdateBlockerSectionOrder = { updatedOrder ->
                     preferences.setBlockerSectionOrder(updatedOrder)
                     blockerSectionOrder = preferences.getBlockerSectionOrder()
+                },
+                onUpdateFocusSectionOrder = { updatedOrder ->
+                    preferences.setFocusSectionOrder(updatedOrder)
+                    focusSectionOrder = preferences.getFocusSectionOrder()
                 },
                 onUpdateSpecialTargetOrder = { updatedOrder ->
                     preferences.setSpecialTargetOrder(updatedOrder)
@@ -887,43 +999,46 @@ private fun ShortBlockerScreen(
                 onResetDefaults = {
                     preferences.resetDisplayCustomization()
                     syncCustomizationFromPrefs()
+                    statsSnapshot = statsPreferences.getSnapshot(
+                        today = LocalDateTime.now().toLocalDate(),
+                        configuredTargets = resolveVisibleInstalledFromPrefs(),
+                        strictTargets = true
+                    )
                     recordCurrentProtectionState(isServiceEnabled)
+                    nerdStatsVersion += 1
                 },
                 onClose = { showCustomizationScreen = false }
             )
-
-            if (showCustomizationAppPicker) {
-                AppPickerDialog(
-                    selectedPackages = selectedAppTargets.map { it.packageName }.toSet(),
-                    onTogglePackage = handleToggleSelectedApp,
-                    onDismiss = { showCustomizationAppPicker = false }
-                )
-            }
         }
 
         if (showNerdStatsScreen) {
+            val nerdTargets = remember(activeVisibleInstalledTargets, statsHiddenTargetKeys) {
+                activeVisibleInstalledTargets.filter { it.key !in statsHiddenTargetKeys }
+            }
             val nerdReport = remember(
                 nerdStatsVersion,
-                activeTargets,
+                nerdTargets,
                 limitSchedules,
                 limitConfiguredDates,
                 nowDateTime,
                 nowEpochMs
             ) {
+                val nerdTargetSet = nerdTargets.toSet()
                 val raw = statsPreferences.getNerdStatsRawData(
                     today = nowDateTime.toLocalDate(),
-                    configuredTargets = activeTargets,
-                    nowEpochMs = nowEpochMs
+                    configuredTargets = nerdTargets,
+                    nowEpochMs = nowEpochMs,
+                    strictTargets = true
                 )
                 NerdStatsCalculator.compute(
                     raw = raw,
-                    dailyLimitSchedules = limitSchedules,
+                    dailyLimitSchedules = limitSchedules.filterKeys { it in nerdTargetSet },
                     generatedAtIso = nowDateTime.toString(),
-                    quotaConfiguredDates = limitConfiguredDates
+                    quotaConfiguredDates = limitConfiguredDates.filterKeys { it in nerdTargetSet }
                 )
             }
-            val nerdTargetLabels = remember(activeTargets, nerdReport) {
-                val allKnown = (activeTargets + nerdReport.averageSessionSecondsByTarget.keys +
+            val nerdTargetLabels = remember(nerdTargets, nerdReport) {
+                val allKnown = (nerdTargets + nerdReport.averageSessionSecondsByTarget.keys +
                     nerdReport.targetTimeShares.map { it.target }).distinct()
                 allKnown.associateWith { it.getDisplayName(context) }
             }
@@ -963,7 +1078,11 @@ private fun ShortBlockerScreen(
                 nowEpochMs = System.currentTimeMillis()
                 nowDateTime = currentDateTime
                 recordCurrentProtectionState(isServiceEnabled)
-                statsSnapshot = statsPreferences.getSnapshot(currentDateTime.toLocalDate(), activeTargets)
+                statsSnapshot = statsPreferences.getSnapshot(
+                    today = currentDateTime.toLocalDate(),
+                    configuredTargets = resolveVisibleInstalledFromPrefs(),
+                    strictTargets = true
+                )
                 nerdStatsVersion += 1
                 showResetDialog = false
             },
@@ -974,11 +1093,44 @@ private fun ShortBlockerScreen(
     if (showSettingsDialog) {
         SettingsDialog(
             isServiceEnabled = isServiceEnabled,
+            hideBlockedNotifications = hideBlockedNotifications,
+            isNotificationAccessEnabled = isNotificationAccessEnabled,
             updateStatus = updateStatus,
             currentVersionName = BuildConfig.VERSION_NAME,
             onOpenAccessibilitySettings = {
                 showSettingsDialog = false
                 showAccessibilityDisclosureDialog = true
+            },
+            onToggleHideBlockedNotifications = { enabled ->
+                if (enabled) {
+                    val accessNow = AccessibilityServiceUtils.isNotificationListenerEnabled(context)
+                    isNotificationAccessEnabled = accessNow
+                    if (!accessNow) {
+                        showSettingsDialog = false
+                        showNotificationAccessDisclosureDialog = true
+                    } else {
+                        preferences.setHideBlockedNotificationsEnabled(true)
+                        hideBlockedNotifications = true
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            !UpdateNotificationManager.hasNotificationPermission(context)
+                        ) {
+                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        ShortBlockerNotificationListenerService.triggerSyncIfConnected()
+                    }
+                } else {
+                    preferences.setHideBlockedNotificationsEnabled(false)
+                    hideBlockedNotifications = false
+                    ShortBlockerNotificationListenerService.triggerSyncIfConnected()
+                }
+            },
+            onOpenNotificationAccessSettings = {
+                showSettingsDialog = false
+                if (isNotificationAccessEnabled) {
+                    AccessibilityServiceUtils.openNotificationListenerSettings(context)
+                } else {
+                    showNotificationAccessDisclosureDialog = true
+                }
             },
             onOpenCustomization = {
                 showSettingsDialog = false
@@ -988,16 +1140,30 @@ private fun ShortBlockerScreen(
                 showSettingsDialog = false
                 showUpdateDialog = true
             },
+            onShowChangelog = {
+                showSettingsDialog = false
+                showSettingsChangelogDialog = true
+            },
             onRequestResetStats = {
                 showSettingsDialog = false
                 showResetDialog = true
             },
             onSendFeedback = {
                 showSettingsDialog = false
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(FEEDBACK_URL))
+                val feedbackUrl = "$FEEDBACK_URL?lang=$currentLanguage"
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(feedbackUrl))
                 runCatching { context.startActivity(intent) }
             },
             onDismiss = { showSettingsDialog = false }
+        )
+    }
+
+    if (showSettingsChangelogDialog) {
+        ChangelogDialog(
+            currentVersionName = BuildConfig.VERSION_NAME,
+            changelogText = remoteChangelog?.takeIf { it.isNotBlank() }
+                ?: stringResource(R.string.changelog_current_notes),
+            onDismiss = { showSettingsChangelogDialog = false }
         )
     }
 
@@ -1009,6 +1175,25 @@ private fun ShortBlockerScreen(
             },
             onDecline = {
                 showAccessibilityDisclosureDialog = false
+            }
+        )
+    }
+
+    if (showNotificationAccessDisclosureDialog) {
+        NotificationAccessDisclosureDialog(
+            onAccept = {
+                showNotificationAccessDisclosureDialog = false
+                preferences.setHideBlockedNotificationsEnabled(true)
+                hideBlockedNotifications = true
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    !UpdateNotificationManager.hasNotificationPermission(context)
+                ) {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+                AccessibilityServiceUtils.openNotificationListenerSettings(context)
+            },
+            onDecline = {
+                showNotificationAccessDisclosureDialog = false
             }
         )
     }
@@ -1301,10 +1486,10 @@ private fun ResetStatsConfirmDialog(
         confirmButton = {
             Button(
                 onClick = onConfirm,
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(tokens.controlCornerRadius),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.primary,
-                    contentColor = colors.onPrimary
+                    containerColor = tokens.destructive,
+                    contentColor = tokens.onDestructive
                 ),
                 elevation = null
             ) {
@@ -1391,167 +1576,210 @@ private fun SettingsGearButton(
 @Composable
 private fun SettingsDialog(
     isServiceEnabled: Boolean,
+    hideBlockedNotifications: Boolean,
+    isNotificationAccessEnabled: Boolean,
     updateStatus: UpdateStatus,
     currentVersionName: String,
     onOpenAccessibilitySettings: () -> Unit,
+    onToggleHideBlockedNotifications: (Boolean) -> Unit,
+    onOpenNotificationAccessSettings: () -> Unit,
     onOpenCustomization: () -> Unit,
     onDownloadUpdate: () -> Unit,
+    onShowChangelog: () -> Unit,
     onRequestResetStats: () -> Unit,
     onSendFeedback: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     val tokens = LocalShortBlockerThemeTokens.current
-    AlertDialog(
+    Dialog(
         onDismissRequest = onDismiss,
-        containerColor = colors.surface,
-        titleContentColor = colors.onSurface,
-        textContentColor = colors.onSurface,
-        shape = RoundedCornerShape(tokens.cardCornerRadius),
-        title = {
-            Text(
-                text = stringResource(R.string.settings_dialog_title),
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold
-            )
-        },
-        text = {
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier
+                .widthIn(max = 460.dp)
+                .fillMaxWidth(0.92f),
+            shape = RoundedCornerShape(tokens.cardCornerRadius),
+            color = colors.surface,
+            border = BorderStroke(tokens.cardBorderWidth, tokens.cardBorderColor)
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                    .padding(horizontal = 20.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                Text(
+                    text = stringResource(R.string.settings_dialog_title),
+                    color = colors.onSurface,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 460.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.service_status_label),
-                            color = colors.onSurface,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 10.dp)
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(7.dp)
-                                    .clip(CircleShape)
-                                    .background(if (isServiceEnabled) colors.onSurface else Color.Transparent)
-                                    .border(1.2.dp, colors.outline, CircleShape)
+                            Text(
+                                text = stringResource(R.string.service_status_label),
+                                color = colors.onSurface,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold
                             )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(7.dp)
+                                        .clip(CircleShape)
+                                        .background(if (isServiceEnabled) colors.primary else Color.Transparent)
+                                        .border(
+                                            1.2.dp,
+                                            if (isServiceEnabled) colors.primary else colors.outline,
+                                            CircleShape
+                                        )
+                                )
+                                Text(
+                                    text = stringResource(
+                                        if (isServiceEnabled) R.string.status_active else R.string.status_inactive
+                                    ),
+                                    color = colors.onSurfaceVariant,
+                                    fontSize = 12.sp
+                                )
+                            }
+                        }
+                        Button(
+                            onClick = onOpenAccessibilitySettings,
+                            shape = RoundedCornerShape(tokens.controlCornerRadius),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (isServiceEnabled) Color.Transparent else colors.primary,
+                                contentColor = if (isServiceEnabled) colors.onSurface else colors.onPrimary
+                            ),
+                            border = BorderStroke(1.dp, colors.outline),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            elevation = null
+                        ) {
                             Text(
                                 text = stringResource(
-                                    if (isServiceEnabled) R.string.status_active else R.string.status_inactive
+                                    if (isServiceEnabled) R.string.action_settings else R.string.action_activate
                                 ),
-                                color = colors.onSurfaceVariant,
-                                fontSize = 12.sp
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
-                    Button(
-                        onClick = onOpenAccessibilitySettings,
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isServiceEnabled) Color.Transparent else colors.primary,
-                            contentColor = if (isServiceEnabled) colors.onSurface else colors.onPrimary
-                        ),
-                        border = BorderStroke(1.dp, colors.outline),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                        elevation = null
+
+                    HorizontalDivider(color = colors.outlineVariant)
+
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 10.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.settings_blocked_notifs_label),
+                                    color = colors.onSurface,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = stringResource(
+                                        when {
+                                            !hideBlockedNotifications -> R.string.settings_blocked_notifs_status_off
+                                            isNotificationAccessEnabled -> R.string.settings_blocked_notifs_status_active
+                                            else -> R.string.settings_blocked_notifs_status_permission_needed
+                                        }
+                                    ),
+                                    color = colors.onSurfaceVariant,
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp
+                                )
+                            }
+                            Switch(
+                                checked = hideBlockedNotifications,
+                                onCheckedChange = onToggleHideBlockedNotifications,
+                                colors = monochromeSwitchColors()
+                            )
+                        }
+
+                        if (hideBlockedNotifications) {
+                            Button(
+                                onClick = onOpenNotificationAccessSettings,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(tokens.controlCornerRadius),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (isNotificationAccessEnabled) Color.Transparent else colors.primary,
+                                    contentColor = if (isNotificationAccessEnabled) colors.onSurface else colors.onPrimary
+                                ),
+                                border = BorderStroke(1.dp, colors.outline),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                elevation = null
+                            ) {
+                                Text(
+                                    text = stringResource(
+                                        if (isNotificationAccessEnabled) {
+                                            R.string.action_settings
+                                        } else {
+                                            R.string.settings_blocked_notifs_allow_action
+                                        }
+                                    ),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = colors.outlineVariant)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = stringResource(
-                                if (isServiceEnabled) R.string.action_settings else R.string.action_activate
-                            ),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-
-                HorizontalDivider(color = colors.outlineVariant)
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_customization_label),
-                        color = colors.onSurface,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 12.dp)
-                    )
-                    Button(
-                        onClick = onOpenCustomization,
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = colors.primary,
-                            contentColor = colors.onPrimary
-                        ),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                        elevation = null
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_customization_action),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                HorizontalDivider(color = colors.outlineVariant)
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.settings_version_label),
+                            text = stringResource(R.string.settings_customization_label),
                             color = colors.onSurface,
                             fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 12.dp)
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        val statusText = when (updateStatus) {
-                            is UpdateStatus.UpdateAvailable -> stringResource(
-                                R.string.update_available_format,
-                                updateStatus.versionName
-                            )
-                            UpdateStatus.UpToDate -> stringResource(
-                                R.string.version_up_to_date_format,
-                                currentVersionName
-                            )
-                            UpdateStatus.Unknown -> stringResource(
-                                R.string.version_offline_format,
-                                currentVersionName
-                            )
-                        }
-                        Text(
-                            text = statusText,
-                            color = colors.onSurfaceVariant,
-                            fontSize = 12.sp
-                        )
-                    }
-                    if (updateStatus is UpdateStatus.UpdateAvailable) {
                         Button(
-                            onClick = onDownloadUpdate,
-                            shape = RoundedCornerShape(8.dp),
+                            onClick = onOpenCustomization,
+                            shape = RoundedCornerShape(tokens.controlCornerRadius),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = colors.primary,
                                 contentColor = colors.onPrimary
@@ -1560,86 +1788,197 @@ private fun SettingsDialog(
                             elevation = null
                         ) {
                             Text(
-                                text = stringResource(R.string.action_update),
+                                text = stringResource(R.string.settings_customization_action),
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
-                }
 
-                HorizontalDivider(color = colors.outlineVariant)
+                    HorizontalDivider(color = colors.outlineVariant)
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_stats_label),
-                        color = colors.onSurface,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 12.dp)
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 10.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.settings_version_label),
+                                color = colors.onSurface,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            val statusText = when (updateStatus) {
+                                is UpdateStatus.UpdateAvailable -> stringResource(
+                                    R.string.update_available_format,
+                                    updateStatus.versionName
+                                )
+                                UpdateStatus.UpToDate -> stringResource(
+                                    R.string.version_up_to_date_format,
+                                    currentVersionName
+                                )
+                                UpdateStatus.Unknown -> stringResource(
+                                    R.string.version_offline_format,
+                                    currentVersionName
+                                )
+                            }
+                            Text(
+                                text = statusText,
+                                color = colors.onSurfaceVariant,
+                                fontSize = 12.sp
+                            )
+                        }
+                        if (updateStatus is UpdateStatus.UpdateAvailable) {
+                            Button(
+                                onClick = onDownloadUpdate,
+                                shape = RoundedCornerShape(tokens.controlCornerRadius),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = colors.primary,
+                                    contentColor = colors.onPrimary
+                                ),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                elevation = null
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.action_update),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        } else {
+                            Button(
+                                onClick = onShowChangelog,
+                                shape = RoundedCornerShape(tokens.controlCornerRadius),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color.Transparent,
+                                    contentColor = colors.onSurface
+                                ),
+                                border = BorderStroke(1.dp, colors.outline),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                elevation = null
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.settings_whats_new_action),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = colors.outlineVariant)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_stats_label),
+                            color = colors.onSurface,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 12.dp)
+                        )
+                        Button(
+                            onClick = onRequestResetStats,
+                            shape = RoundedCornerShape(tokens.controlCornerRadius),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color.Transparent,
+                                contentColor = tokens.destructive
+                            ),
+                            border = BorderStroke(1.dp, tokens.destructive.copy(alpha = 0.65f)),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            elevation = null
+                        ) {
+                            Text(
+                                text = stringResource(R.string.stats_reset_confirm),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(color = colors.outlineVariant)
+
                     Button(
-                        onClick = onRequestResetStats,
-                        shape = RoundedCornerShape(8.dp),
+                        onClick = onSendFeedback,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(tokens.controlCornerRadius),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.Transparent,
                             contentColor = colors.onSurface
                         ),
                         border = BorderStroke(1.dp, colors.outline),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         elevation = null
                     ) {
                         Text(
-                            text = stringResource(R.string.stats_reset_confirm),
+                            text = stringResource(R.string.settings_feedback_action),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
-                            softWrap = false,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
 
-                HorizontalDivider(color = colors.outlineVariant)
-
-                Button(
-                    onClick = onSendFeedback,
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.Transparent,
-                        contentColor = colors.onSurface
-                    ),
-                    border = BorderStroke(1.dp, colors.outline),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                    elevation = null
+                    horizontalArrangement = Arrangement.End
                 ) {
-                    Text(
-                        text = stringResource(R.string.settings_feedback_action),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    TextButton(
+                        onClick = onDismiss,
+                        colors = ButtonDefaults.textButtonColors(contentColor = colors.onSurface),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.action_close),
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = onDismiss,
-                colors = ButtonDefaults.textButtonColors(contentColor = colors.onSurface)
-            ) {
-                Text(
-                    text = stringResource(R.string.action_close),
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
         }
-    )
+    }
+}
+
+private fun findUninstalledPackages(
+    context: Context,
+    apps: Collection<BlockTarget.GenericApp>
+): Set<String> {
+    val pm = context.packageManager
+    val missing = HashSet<String>()
+    for (app in apps) {
+        val installed = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.getPackageInfo(app.packageName, PackageManager.PackageInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getPackageInfo(app.packageName, 0)
+            }
+        }.isSuccess
+        if (!installed) {
+            missing.add(app.packageName)
+        }
+    }
+    return missing
 }

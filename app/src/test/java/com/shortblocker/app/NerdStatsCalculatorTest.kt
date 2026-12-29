@@ -506,4 +506,27 @@ class NerdStatsCalculatorTest {
         )
         assertEquals(0, upgradedReport.quotaStreakDays)
     }
+
+    @Test
+    fun compute_ignoresDailyLimitSchedulesForTargetsExcludedFromRawData() {
+        val today = LocalDate.of(2026, 4, 20)
+        val hiddenApp: BlockTarget = BlockTarget.GenericApp("com.example.hidden")
+        val prefs = BlockerStatsPreferences(InMemoryStatsStore())
+        prefs.recordBlock(BlockTarget.InstagramReels, date = today.minusDays(2), hourOfDay = 10, nowEpochMs = 1_000L)
+        prefs.recordTimeSeconds(hiddenApp, deltaSeconds = 120, date = today.minusDays(1), hourOfDay = 11, nowEpochMs = 2_000L)
+
+        // Only InstagramReels is visible/active; hiddenApp has a daily limit in preferences.
+        val raw = prefs.getNerdStatsRawData(
+            today = today,
+            configuredTargets = listOf(BlockTarget.InstagramReels),
+            strictTargets = true
+        )
+        val schedules: Map<BlockTarget, DailyLimitSchedule> = mapOf(hiddenApp to DailyLimitSchedule.uniform(30))
+        val report = NerdStatsCalculator.compute(
+            raw = raw,
+            dailyLimitSchedules = schedules,
+            quotaConfiguredDates = mapOf(hiddenApp to today.minusDays(5))
+        )
+        assertNull(report.quotaStreakDays)
+    }
 }

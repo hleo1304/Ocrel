@@ -238,6 +238,17 @@ class DailyQuotaPreferences internal constructor(
         }
     }
 
+    @Synchronized
+    fun clearTargetData(target: BlockTarget) {
+        migrateLegacyGamesIfNeeded()
+        store.edit {
+            remove(limitKey(target))
+            remove(weeklyLimitKey(target))
+            remove(consumedKey(target))
+            remove(limitSinceKey(target))
+        }
+    }
+
     fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
         rawPrefs?.registerOnSharedPreferenceChangeListener(listener)
     }

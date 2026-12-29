@@ -49,9 +49,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import kotlin.math.abs
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -271,7 +272,7 @@ private fun NerdCard(
         color = colorScheme.surface,
         border = BorderStroke(
             width = if (strongBorder) tokens.cardEmphasisBorderWidth else tokens.cardBorderWidth,
-            color = if (strongBorder) colorScheme.outline else tokens.cardBorderColor
+            color = tokens.cardBorderColor
         )
     ) {
         Column(
@@ -399,13 +400,15 @@ private fun HourlyDistributionCard(
                     color = colorScheme.onSurface,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    fontFamily = FontFamily.Monospace
+                    fontFamily = tokens.numberFontFamily,
+                    style = TabularNumStyle
                 )
                 Text(
                     text = stringResource(R.string.nerd_hourly_total_format, totalText),
                     color = colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Monospace
+                    fontFamily = tokens.numberFontFamily,
+                    style = TabularNumStyle
                 )
             }
 
@@ -426,7 +429,8 @@ private fun HourlyDistributionCard(
                         text = tick,
                         color = colorScheme.onSurfaceVariant,
                         fontSize = 10.sp,
-                        fontFamily = FontFamily.Monospace
+                        fontFamily = tokens.numberFontFamily,
+                        style = TabularNumStyle
                     )
                 }
             }
@@ -435,7 +439,7 @@ private fun HourlyDistributionCard(
                 val hourRange = BlockerStatsCalculator.formatPeakHourRange(context, selectedHour)
                 val hourVal = formatMetricValue(context, values[selectedHour], selectedMetric)
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(tokens.controlCornerRadius),
                     color = colorScheme.surfaceVariant,
                     border = BorderStroke(1.dp, colorScheme.outlineVariant),
                     modifier = Modifier.fillMaxWidth()
@@ -445,7 +449,8 @@ private fun HourlyDistributionCard(
                         color = colorScheme.onSurfaceVariant,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = tokens.numberFontFamily,
+                        style = TabularNumStyle,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                     )
                 }
@@ -552,9 +557,10 @@ private fun ScrollSpeedCard(
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
     val locale = activeDisplayLocale()
     val valueText = report.scrollSpeedPerMinute?.let {
-        stringResource(R.string.nerd_scroll_speed_value_format, String.format(locale, "%.1f", it))
+        stringResource(R.string.nerd_scroll_speed_value_format, formatCompactDecimal(locale, it))
     } ?: "-"
 
     NerdCard(modifier = modifier) {
@@ -574,7 +580,8 @@ private fun ScrollSpeedCard(
             fontSize = 18.sp,
             lineHeight = 22.sp,
             fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = tokens.numberFontFamily,
+            style = TabularNumStyle,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -605,10 +612,11 @@ private fun ScrollSpeedCard(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = String.format(locale, "%.1f", speed),
+                            text = formatCompactDecimal(locale, speed),
                             color = colorScheme.onSurface,
                             fontSize = 10.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = tokens.numberFontFamily,
+                            style = TabularNumStyle,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -624,6 +632,7 @@ private fun ImpulsivityCard(
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
     val scoreText = impulsivity.indexScore?.let { "$it/100" } ?: "-"
     val concText = impulsivity.peakHourConcentrationPercent?.let {
         String.format(Locale.ROOT, "%.0f %%", it)
@@ -646,21 +655,60 @@ private fun ImpulsivityCard(
             fontSize = 18.sp,
             lineHeight = 22.sp,
             fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Monospace
+            fontFamily = tokens.numberFontFamily,
+            style = TabularNumStyle
         )
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = stringResource(R.string.nerd_impulsivity_rapid_format, impulsivity.rapidRepeatBlocks),
-                color = colorScheme.onSurfaceVariant,
-                fontSize = 10.sp,
-                lineHeight = 13.sp
-            )
-            Text(
-                text = stringResource(R.string.nerd_impulsivity_peak_conc_format, concText),
-                color = colorScheme.onSurfaceVariant,
-                fontSize = 10.sp,
-                lineHeight = 13.sp
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.nerd_impulsivity_rapid_label),
+                    color = colorScheme.onSurfaceVariant,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = impulsivity.rapidRepeatBlocks.toString(),
+                    color = colorScheme.onSurface,
+                    fontSize = 10.sp,
+                    fontFamily = tokens.numberFontFamily,
+                    style = TabularNumStyle,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.nerd_impulsivity_peak_conc_label),
+                    color = colorScheme.onSurfaceVariant,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = concText,
+                    color = colorScheme.onSurface,
+                    fontSize = 10.sp,
+                    fontFamily = tokens.numberFontFamily,
+                    style = TabularNumStyle,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
         }
     }
 }
@@ -671,6 +719,7 @@ private fun AverageSessionCard(
     targetLabels: Map<BlockTarget, String>
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
     val context = LocalContext.current
     val globalText = report.globalAverageSessionSeconds?.let {
         BlockerStatsCalculator.formatDurationReadable(context, it.roundToInt())
@@ -696,7 +745,8 @@ private fun AverageSessionCard(
                 color = colorScheme.onSurface,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace
+                fontFamily = tokens.numberFontFamily,
+                style = TabularNumStyle
             )
         }
 
@@ -744,7 +794,8 @@ private fun AverageSessionCard(
                             text = stringResource(rowFormatRes, durationText, count),
                             color = colorScheme.onSurfaceVariant,
                             fontSize = 11.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = tokens.numberFontFamily,
+                            style = TabularNumStyle,
                             maxLines = 1,
                             softWrap = false
                         )
@@ -758,6 +809,7 @@ private fun AverageSessionCard(
 @Composable
 private fun WeekdayWeekendCard(stats: WeekdayWeekendStats) {
     val colorScheme = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
     val context = LocalContext.current
     val locale = activeDisplayLocale()
     val ratioPillText = stats.timeRatioWeekendToWeekday?.let {
@@ -802,7 +854,8 @@ private fun WeekdayWeekendCard(stats: WeekdayWeekendStats) {
                         fontSize = 11.sp,
                         lineHeight = 14.sp,
                         fontWeight = FontWeight.SemiBold,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = tokens.numberFontFamily,
+                        style = TabularNumStyle,
                         maxLines = 1,
                         softWrap = false,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -830,7 +883,7 @@ private fun WeekdayWeekendCard(stats: WeekdayWeekendStats) {
                 )
                 MetricMiniLine(
                     label = stringResource(R.string.stats_new_metric_blocks),
-                    value = String.format(locale, "%.1f", stats.weekdayAvgBlocks)
+                    value = formatCompactDecimal(locale, stats.weekdayAvgBlocks)
                 )
                 MetricMiniLine(
                     label = stringResource(R.string.stats_new_metric_time),
@@ -838,7 +891,7 @@ private fun WeekdayWeekendCard(stats: WeekdayWeekendStats) {
                 )
                 MetricMiniLine(
                     label = stringResource(R.string.stats_new_metric_scrolls),
-                    value = String.format(locale, "%.1f", stats.weekdayAvgScrolls)
+                    value = formatCompactDecimal(locale, stats.weekdayAvgScrolls)
                 )
             }
 
@@ -862,7 +915,7 @@ private fun WeekdayWeekendCard(stats: WeekdayWeekendStats) {
                 )
                 MetricMiniLine(
                     label = stringResource(R.string.stats_new_metric_blocks),
-                    value = String.format(locale, "%.1f", stats.weekendAvgBlocks)
+                    value = formatCompactDecimal(locale, stats.weekendAvgBlocks)
                 )
                 MetricMiniLine(
                     label = stringResource(R.string.stats_new_metric_time),
@@ -870,7 +923,7 @@ private fun WeekdayWeekendCard(stats: WeekdayWeekendStats) {
                 )
                 MetricMiniLine(
                     label = stringResource(R.string.stats_new_metric_scrolls),
-                    value = String.format(locale, "%.1f", stats.weekendAvgScrolls)
+                    value = formatCompactDecimal(locale, stats.weekendAvgScrolls)
                 )
             }
         }
@@ -880,6 +933,7 @@ private fun WeekdayWeekendCard(stats: WeekdayWeekendStats) {
 @Composable
 private fun MetricMiniLine(label: String, value: String) {
     val colorScheme = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
@@ -893,7 +947,8 @@ private fun MetricMiniLine(label: String, value: String) {
             text = value,
             color = colorScheme.onSurface,
             fontSize = 11.sp,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = tokens.numberFontFamily,
+            style = TabularNumStyle,
             fontWeight = FontWeight.Bold
         )
     }
@@ -902,6 +957,7 @@ private fun MetricMiniLine(label: String, value: String) {
 @Composable
 private fun RollingTrendCard(trend: RollingTrendStats) {
     val colorScheme = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
     val context = LocalContext.current
     val locale = activeDisplayLocale()
 
@@ -928,7 +984,8 @@ private fun RollingTrendCard(trend: RollingTrendStats) {
                 ),
                 color = colorScheme.onSurfaceVariant,
                 fontSize = 10.sp,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = tokens.numberFontFamily,
+                style = TabularNumStyle,
                 maxLines = 1,
                 softWrap = false
             )
@@ -939,8 +996,8 @@ private fun RollingTrendCard(trend: RollingTrendStats) {
                 label = stringResource(R.string.stats_new_metric_blocks),
                 comparisonText = stringResource(
                     R.string.nerd_rolling_trend_per_day_format,
-                    String.format(locale, "%.1f", trend.recentAvgBlocksPerDay),
-                    String.format(locale, "%.1f", trend.previousAvgBlocksPerDay)
+                    formatCompactDecimal(locale, trend.recentAvgBlocksPerDay),
+                    formatCompactDecimal(locale, trend.previousAvgBlocksPerDay)
                 ),
                 deltaPercent = trend.blocksDeltaPercent,
                 locale = locale
@@ -965,8 +1022,8 @@ private fun RollingTrendCard(trend: RollingTrendStats) {
                 label = stringResource(R.string.stats_new_metric_scrolls),
                 comparisonText = stringResource(
                     R.string.nerd_rolling_trend_per_day_format,
-                    String.format(locale, "%.1f", trend.recentAvgScrollsPerDay),
-                    String.format(locale, "%.1f", trend.previousAvgScrollsPerDay)
+                    formatCompactDecimal(locale, trend.recentAvgScrollsPerDay),
+                    formatCompactDecimal(locale, trend.previousAvgScrollsPerDay)
                 ),
                 deltaPercent = trend.scrollsDeltaPercent,
                 locale = locale
@@ -983,11 +1040,8 @@ private fun TrendRow(
     locale: Locale
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val deltaText = when {
-        deltaPercent == null -> "-"
-        deltaPercent >= 0.0 -> String.format(locale, "+%.1f%%", deltaPercent)
-        else -> String.format(locale, "%.1f%%", deltaPercent)
-    }
+    val tokens = LocalShortBlockerThemeTokens.current
+    val deltaText = deltaPercent?.let { formatCompactSignedPercent(locale, it) } ?: "-"
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -1007,7 +1061,8 @@ private fun TrendRow(
             text = comparisonText,
             color = colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = tokens.numberFontFamily,
+            style = TabularNumStyle,
             maxLines = 1,
             softWrap = false
         )
@@ -1017,7 +1072,8 @@ private fun TrendRow(
             color = colorScheme.onSurface,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = tokens.numberFontFamily,
+            style = TabularNumStyle,
             maxLines = 1,
             softWrap = false
         )
@@ -1027,6 +1083,7 @@ private fun TrendRow(
 @Composable
 private fun ProtectionStreakCard(status: ProtectionStreakStatus) {
     val colorScheme = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
     val context = LocalContext.current
     val valueText = if (status.streakDays > 0) {
         stringResource(R.string.nerd_quota_streak_value_format, status.streakDays)
@@ -1063,7 +1120,8 @@ private fun ProtectionStreakCard(status: ProtectionStreakStatus) {
                 color = colorScheme.onSurface,
                 fontSize = if (status.streakDays > 0) 16.sp else 12.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = tokens.numberFontFamily,
+                style = TabularNumStyle,
                 maxLines = 1,
                 softWrap = false
             )
@@ -1093,6 +1151,7 @@ private fun ProtectionStreakCard(status: ProtectionStreakStatus) {
 @Composable
 private fun QuotaStreakCard(streakDays: Int?) {
     val colorScheme = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
     val valueText = if (streakDays == null) {
         stringResource(R.string.nerd_quota_none)
     } else {
@@ -1128,7 +1187,8 @@ private fun QuotaStreakCard(streakDays: Int?) {
                 color = colorScheme.onSurface,
                 fontSize = if (streakDays == null) 12.sp else 16.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = tokens.numberFontFamily,
+                style = TabularNumStyle,
                 maxLines = 1,
                 softWrap = false
             )
@@ -1142,6 +1202,7 @@ private fun ProtectedTimeCard(
     basisSeconds: Int
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
     val context = LocalContext.current
     val durationText = BlockerStatsCalculator.formatDurationReadable(context, protectedSeconds)
     val basisText = BlockerStatsCalculator.formatDurationReadable(context, basisSeconds)
@@ -1160,7 +1221,8 @@ private fun ProtectedTimeCard(
             fontSize = 26.sp,
             lineHeight = 30.sp,
             fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Monospace
+            fontFamily = tokens.numberFontFamily,
+            style = TabularNumStyle
         )
         Text(
             text = stringResource(R.string.nerd_protected_time_basis_format, basisText),
@@ -1177,6 +1239,7 @@ private fun TimeShareBreakdownCard(
     targetLabels: Map<BlockTarget, String>
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
     val context = LocalContext.current
     val locale = activeDisplayLocale()
 
@@ -1200,7 +1263,7 @@ private fun TimeShareBreakdownCard(
                 shares.forEach { entry ->
                     val label = targetLabels[entry.target] ?: entry.target.fallbackDisplayName
                     val durationText = BlockerStatsCalculator.formatDurationReadable(context, entry.timeSeconds)
-                    val pctText = String.format(locale, "%.1f%%", entry.sharePercent)
+                    val pctText = "${formatCompactDecimal(locale, entry.sharePercent)}%"
                     val fraction = (entry.sharePercent / 100.0).toFloat().coerceIn(0f, 1f)
 
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1223,7 +1286,8 @@ private fun TimeShareBreakdownCard(
                                 text = "$durationText ($pctText)",
                                 color = colorScheme.onSurfaceVariant,
                                 fontSize = 11.sp,
-                                fontFamily = FontFamily.Monospace
+                                fontFamily = tokens.numberFontFamily,
+                                style = TabularNumStyle
                             )
                         }
 
@@ -1340,7 +1404,7 @@ private fun UsageTransfersCard(
                             verticalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
                             Text(
-                                text = "$sourceLabel -> $subLabel",
+                                text = "$sourceLabel \u2192 $subLabel",
                                 color = colorScheme.onSurface,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
@@ -1356,6 +1420,25 @@ private fun UsageTransfersCard(
                 }
             }
         }
+    }
+}
+
+private val TabularNumStyle = TextStyle(fontFeatureSettings = "tnum")
+
+private fun formatCompactDecimal(locale: Locale, value: Double): String {
+    return if (abs(value) >= 10.0) {
+        String.format(locale, "%.0f", value)
+    } else {
+        String.format(locale, "%.1f", value)
+    }
+}
+
+private fun formatCompactSignedPercent(locale: Locale, value: Double): String {
+    val pattern = if (abs(value) >= 10.0) "%.0f%%" else "%.1f%%"
+    return if (value >= 0.0) {
+        "+${String.format(locale, pattern, value)}"
+    } else {
+        String.format(locale, pattern, value)
     }
 }
 

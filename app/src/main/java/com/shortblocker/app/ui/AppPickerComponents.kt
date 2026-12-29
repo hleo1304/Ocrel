@@ -291,6 +291,20 @@ fun MonochromeTargetIcon(
             modifier = modifier
         )
 
+        BlockTarget.SnapchatSpotlight -> Icon(
+            painter = painterResource(R.drawable.ic_snapchat_spotlight_mono),
+            contentDescription = contentDescription,
+            tint = tintForVector,
+            modifier = modifier
+        )
+
+        BlockTarget.FacebookReels -> Icon(
+            painter = painterResource(R.drawable.ic_facebook_reels_mono),
+            contentDescription = contentDescription,
+            tint = tintForVector,
+            modifier = modifier
+        )
+
         is BlockTarget.GenericApp -> GenericAppMonochromeIcon(
             packageName = target.packageName,
             tint = tintForVector,
@@ -326,13 +340,23 @@ private fun GenericAppMonochromeIcon(
 
     val currentBitmap = iconBitmap
     if (currentBitmap != null) {
-        Image(
-            bitmap = currentBitmap,
-            contentDescription = contentDescription,
-            contentScale = ContentScale.Crop,
-            colorFilter = MONOCHROME_COLOR_FILTER,
-            modifier = modifier.clip(RoundedCornerShape(percent = 22))
-        )
+        val colors = MaterialTheme.colorScheme
+        Surface(
+            modifier = modifier,
+            shape = RoundedCornerShape(percent = 24),
+            color = colors.surfaceVariant,
+            border = BorderStroke(0.5.dp, colors.outlineVariant)
+        ) {
+            Image(
+                bitmap = currentBitmap,
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Crop,
+                colorFilter = MONOCHROME_COLOR_FILTER,
+                modifier = Modifier
+                    .padding(1.dp)
+                    .clip(RoundedCornerShape(percent = 20))
+            )
+        }
     } else {
         val legacyIconRes = legacyFallbackIconRes(packageName)
         if (legacyIconRes != null) {
@@ -442,15 +466,14 @@ fun AppPickerDialog(
                 .padding(horizontal = 16.dp, vertical = 20.dp),
             shape = RoundedCornerShape(tokens.cardCornerRadius),
             color = colors.surface,
-            border = BorderStroke(tokens.cardEmphasisBorderWidth, colors.outline)
+            border = BorderStroke(tokens.cardBorderWidth, tokens.cardBorderColor)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 18.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = stringResource(R.string.app_picker_title),
@@ -459,20 +482,7 @@ fun AppPickerDialog(
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 12.dp)
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.app_picker_selected_count_format,
-                            selectedPackages.size
-                        ),
-                        color = colors.onSurfaceVariant,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        softWrap = false
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
 
@@ -514,7 +524,7 @@ fun AppPickerDialog(
                         } else {
                             null
                         },
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(tokens.controlCornerRadius),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = colors.outline,
                             unfocusedBorderColor = colors.outlineVariant,
@@ -532,7 +542,7 @@ fun AppPickerDialog(
                         ) {
                             Surface(
                                 onClick = { showSelectedOnly = false },
-                                shape = RoundedCornerShape(8.dp),
+                                shape = RoundedCornerShape(tokens.controlCornerRadius),
                                 color = if (!showSelectedOnly) colors.primary else Color.Transparent,
                                 border = BorderStroke(1.dp, colors.outline)
                             ) {
@@ -548,7 +558,7 @@ fun AppPickerDialog(
                             }
                             Surface(
                                 onClick = { showSelectedOnly = true },
-                                shape = RoundedCornerShape(8.dp),
+                                shape = RoundedCornerShape(tokens.controlCornerRadius),
                                 color = if (showSelectedOnly) colors.primary else Color.Transparent,
                                 border = BorderStroke(1.dp, colors.outline)
                             ) {
@@ -779,6 +789,13 @@ private fun legacyFallbackIconRes(packageName: String): Int? = when (packageName
     BlockTarget.PACKAGE_BRAWL_STARS -> R.drawable.ic_brawlstars_mono
     BlockTarget.PACKAGE_CLASH_OF_CLANS -> R.drawable.ic_clashofclans_mono
     BlockTarget.PACKAGE_CLASH_ROYALE -> R.drawable.ic_clashroyale_mono
+    BlockTarget.PACKAGE_INSTAGRAM -> R.drawable.ic_instagram_mono
+    BlockTarget.PACKAGE_TIKTOK_MUSICAL,
+    BlockTarget.PACKAGE_TIKTOK_TRILL,
+    BlockTarget.PACKAGE_TIKTOK_GO -> R.drawable.ic_tiktok_mono
+    BlockTarget.PACKAGE_SNAPCHAT -> R.drawable.ic_snapchat_spotlight_mono
+    BlockTarget.PACKAGE_FACEBOOK,
+    BlockTarget.PACKAGE_FACEBOOK_LITE -> R.drawable.ic_facebook_reels_mono
     else -> null
 }
 

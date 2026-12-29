@@ -7,28 +7,28 @@
     <string name="onboarding_action_finish">Finish</string>
 
     <string name="onboarding_welcome_eyebrow">WELCOME</string>
-    <string name="onboarding_welcome_title">Stay in control of short feeds</string>
+    <string name="onboarding_welcome_title">Stay in control of your screen time</string>
     <string name="onboarding_welcome_subtitle">Short Blocker stops infinite scrolling without locking you out of the things you actually came for.</string>
-    <string name="onboarding_welcome_blocked_title">Blocked targets</string>
-    <string name="onboarding_welcome_blocked_body">Instagram Reels, YouTube Shorts, YouTube Videos (optional), TikTok, and any installed applications you choose.</string>
+    <string name="onboarding_welcome_blocked_title">What you can block</string>
+    <string name="onboarding_welcome_blocked_body">Instagram Reels, YouTube Shorts, YouTube Videos, TikTok Feed, Snapchat Spotlight, Facebook Reels, and any installed applications you choose.</string>
     <string name="onboarding_welcome_preserved_title">Preserved experience</string>
     <string name="onboarding_welcome_preserved_body">Direct messages, feeds, subscriptions, search, and long-form videos stay accessible whenever you want.</string>
-    <string name="onboarding_welcome_focus_title">Daily quotas, routines &amp; Pomodoro</string>
+    <string name="onboarding_welcome_focus_title">Daily limits, routines &amp; Pomodoro</string>
     <string name="onboarding_welcome_focus_body">Set daily time limits (even by day of the week), automatic schedules, and global Pomodoro focus sessions.</string>
 
-    <string name="onboarding_disclosure_eyebrow">PRIVACY &amp; DISCLOSURE</string>
+    <string name="onboarding_disclosure_eyebrow">PRIVACY</string>
     <string name="onboarding_disclosure_title">How the service works</string>
     <string name="onboarding_disclosure_subtitle">Short Blocker uses Android\'s Accessibility service solely to detect when a blocked short-video feed or selected application is open on screen.</string>
-    <string name="onboarding_disclosure_local_title">100% local in-memory processing</string>
-    <string name="onboarding_disclosure_local_body">Screen state checks run strictly on your device in memory and are never stored or shared.</string>
+    <string name="onboarding_disclosure_local_title">100% local processing</string>
+    <string name="onboarding_disclosure_local_body">Screen state checks run strictly locally on your device and are never stored or shared.</string>
     <string name="onboarding_disclosure_zero_data_title">Zero data collected or transmitted</string>
     <string name="onboarding_disclosure_zero_data_body">No messages, browsing history, personal info, or usage logs are ever sent off your phone.</string>
     <string name="onboarding_disclosure_control_title">Disable anytime</string>
-    <string name="onboarding_disclosure_control_body">You can pause targets in the app or turn off the Accessibility service at any moment in Android settings.</string>
+    <string name="onboarding_disclosure_control_body">You can pause any blocker in the app or turn off the Accessibility service at any moment in Android settings.</string>
 
     <string name="onboarding_activation_eyebrow">ACTIVATION</string>
     <string name="onboarding_activation_title">Enable protection in 2 steps</string>
-    <string name="onboarding_activation_subtitle">Follow the steps below to turn on the service. Returning after activation will open the app automatically.</string>
+    <string name="onboarding_activation_subtitle">Follow the steps below to turn on the service.</string>
     <string name="onboarding_activation_status_label">Service status</string>
     <string name="onboarding_activation_status_inactive">Inactive</string>
     <string name="onboarding_activation_status_active">Active</string>

@@ -1,12 +1,18 @@
 package com.shortblocker.app
 
 import android.view.accessibility.AccessibilityEvent
+import com.shortblocker.app.data.ActiveBlockDecision
+import com.shortblocker.app.data.BlockReasonType
 import com.shortblocker.app.data.BlockTarget
 import com.shortblocker.app.data.BlockerPreferences
 import com.shortblocker.app.data.DailyLimitSchedule
 import com.shortblocker.app.data.DailyQuotaPreferences
 import com.shortblocker.app.data.Routine
 import com.shortblocker.app.service.BlockerSelectors
+import com.shortblocker.app.service.FacebookScreenState
+import com.shortblocker.app.service.PackageEnforcementAction
+import com.shortblocker.app.service.SnapchatScreenState
+import com.shortblocker.app.service.TikTokFeedScreenState
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -528,5 +534,305 @@ class BlockerSelectorsTest {
         assertEquals(12_000L, BlockerSelectors.resolveEffectiveSessionEndElapsedMs(22_000L, 12_000L, 15_000L))
         assertEquals(14_000L, BlockerSelectors.resolveEffectiveSessionEndElapsedMs(22_000L, 18_000L, 14_000L))
         assertEquals(22_000L, BlockerSelectors.resolveEffectiveSessionEndElapsedMs(22_000L, 25_000L, 30_000L))
+    }
+
+    @Test
+    fun tikTokSurgicalClassification_matchesAllFourRealUiDumpScenarios() {
+        // 1. tiktok_pour_toi.xml: bottom bar visible, Accueil/Home selected, player_view present -> MAIN_FEED_TAB
+        assertEquals(
+            TikTokFeedScreenState.MAIN_FEED_TAB,
+            BlockerSelectors.classifyTikTokScreenState(
+                hasBottomNavBar = true,
+                isHomeTabSelected = true,
+                isFriendsTabSelected = false,
+                hasPlayerView = true,
+                hasVideoContainerArea = true,
+                hasVideoSeekBar = true,
+                hasViewPager = true
+            )
+        )
+
+        // 2. tiktok_amis.xml: bottom bar visible, Amis/Friends selected, player_view present -> MAIN_FEED_TAB
+        assertEquals(
+            TikTokFeedScreenState.MAIN_FEED_TAB,
+            BlockerSelectors.classifyTikTokScreenState(
+                hasBottomNavBar = true,
+                isHomeTabSelected = false,
+                isFriendsTabSelected = true,
+                hasPlayerView = true,
+                hasVideoContainerArea = true,
+                hasVideoSeekBar = true,
+                hasViewPager = true
+            )
+        )
+
+        // 3. tiktok_dm_chat.xml: bottom bar visible, Messages selected, outer viewpager wraps TabHost,
+        //    no player_view -> ALLOWED_SCREEN (Inbox/Messages stays accessible!)
+        assertEquals(
+            TikTokFeedScreenState.ALLOWED_SCREEN,
+            BlockerSelectors.classifyTikTokScreenState(
+                hasBottomNavBar = true,
+                isHomeTabSelected = false,
+                isFriendsTabSelected = false,
+                hasPlayerView = false,
+                hasVideoContainerArea = false,
+                hasVideoSeekBar = false,
+                hasViewPager = true
+            )
+        )
+
+        // 4. tiktok_dm_video.xml: NO bottom bar, player_view + video_container_area + video_seek_bar + viewpager
+        //    -> FULLSCREEN_VIDEO_OVERLAY (popped via GLOBAL_ACTION_BACK back to DM conversation!)
+        assertEquals(
+            TikTokFeedScreenState.FULLSCREEN_VIDEO_OVERLAY,
+            BlockerSelectors.classifyTikTokScreenState(
+                hasBottomNavBar = false,
+                isHomeTabSelected = false,
+                isFriendsTabSelected = false,
+                hasPlayerView = true,
+                hasVideoContainerArea = true,
+                hasVideoSeekBar = true,
+                hasViewPager = true
+            )
+        )
+
+        // 5. Inside DM conversation thread (no bottom bar, no video open) -> ALLOWED_SCREEN
+        assertEquals(
+            TikTokFeedScreenState.ALLOWED_SCREEN,
+            BlockerSelectors.classifyTikTokScreenState(
+                hasBottomNavBar = false,
+                isHomeTabSelected = false,
+                isFriendsTabSelected = false,
+                hasPlayerView = false,
+                hasVideoContainerArea = false,
+                hasVideoSeekBar = false,
+                hasViewPager = false
+            )
+        )
+
+        // 6. Bottom-strip bounds guard distinguishes real bottom nav bar (y=2895..3067 / 3120)
+        //    from top headers like "Messages" (y=167..244) and "Amis" (y=135..327)
+        assertTrue(BlockerSelectors.isInBottomNavBarRegion(2895, 3067, rootTop = 0, rootHeight = 3120))
+        assertFalse(BlockerSelectors.isInBottomNavBarRegion(167, 244, rootTop = 0, rootHeight = 3120))
+        assertFalse(BlockerSelectors.isInBottomNavBarRegion(135, 327, rootTop = 0, rootHeight = 3120))
+
+        // 7. FR/EN bottom tab descriptions
+        assertTrue(BlockerSelectors.matchesTabLabel("Accueil", BlockerSelectors.TIKTOK_HOME_TAB_DESCRIPTIONS))
+        assertTrue(BlockerSelectors.matchesTabLabel("Home", BlockerSelectors.TIKTOK_HOME_TAB_DESCRIPTIONS))
+        assertTrue(BlockerSelectors.matchesTabLabel("Amis", BlockerSelectors.TIKTOK_FRIENDS_TAB_DESCRIPTIONS))
+        assertTrue(BlockerSelectors.matchesTabLabel("Friends", BlockerSelectors.TIKTOK_FRIENDS_TAB_DESCRIPTIONS))
+        assertTrue(BlockerSelectors.matchesTabLabel("Messages", BlockerSelectors.TIKTOK_INBOX_TAB_DESCRIPTIONS))
+        assertTrue(BlockerSelectors.matchesTabLabel("Inbox", BlockerSelectors.TIKTOK_INBOX_TAB_DESCRIPTIONS))
+        assertTrue(BlockerSelectors.matchesTabLabel("Profil", BlockerSelectors.TIKTOK_PROFILE_TAB_DESCRIPTIONS))
+        assertTrue(BlockerSelectors.matchesTabLabel("Profile", BlockerSelectors.TIKTOK_PROFILE_TAB_DESCRIPTIONS))
+    }
+
+    @Test
+    fun fullAppVsSurgicalPriority_enforcesFullAppBlockOverSurgicalAcrossAllReasons() {
+        val blockedReasons = listOf(
+            BlockReasonType.MANUAL,
+            BlockReasonType.QUOTA_EXHAUSTED,
+            BlockReasonType.ROUTINE,
+            BlockReasonType.POMODORO
+        )
+        for (reason in blockedReasons) {
+            assertEquals(
+                PackageEnforcementAction.BLOCK_FULL_APP,
+                BlockerSelectors.resolvePackageEnforcementAction(
+                    isFullAppSelected = true,
+                    fullAppDecision = ActiveBlockDecision(isBlocked = true, reason = reason)
+                )
+            )
+        }
+
+        // Full-app selected but NOT currently blocked -> surgical feed blocker runs normally
+        assertEquals(
+            PackageEnforcementAction.EVALUATE_SURGICAL,
+            BlockerSelectors.resolvePackageEnforcementAction(
+                isFullAppSelected = true,
+                fullAppDecision = ActiveBlockDecision(isBlocked = false)
+            )
+        )
+
+        // Full-app NOT selected -> surgical feed blocker runs normally
+        assertEquals(
+            PackageEnforcementAction.EVALUATE_SURGICAL,
+            BlockerSelectors.resolvePackageEnforcementAction(
+                isFullAppSelected = false,
+                fullAppDecision = ActiveBlockDecision(isBlocked = true, reason = BlockReasonType.MANUAL)
+            )
+        )
+    }
+
+    @Test
+    fun snapchatSpotlightSelectors_blockOnlySpotlightAndPreserveSnapsAndChat() {
+        assertEquals(
+            SnapchatScreenState.SPOTLIGHT_TAB,
+            BlockerSelectors.classifySnapchatScreenState(
+                isSpotlightTabSelected = true,
+                isSafeTabSelected = false,
+                hasSpotlightContainer = true
+            )
+        )
+        assertEquals(
+            SnapchatScreenState.ALLOWED_SCREEN,
+            BlockerSelectors.classifySnapchatScreenState(
+                isSpotlightTabSelected = false,
+                isSafeTabSelected = true,
+                hasSpotlightContainer = true // preloaded container ignored while on Chat/Camera
+            )
+        )
+        assertEquals(
+            SnapchatScreenState.SPOTLIGHT_OVERLAY,
+            BlockerSelectors.classifySnapchatScreenState(
+                isSpotlightTabSelected = false,
+                isSafeTabSelected = false,
+                hasSpotlightContainer = true
+            )
+        )
+        assertEquals(
+            SnapchatScreenState.ALLOWED_SCREEN,
+            BlockerSelectors.classifySnapchatScreenState(
+                isSpotlightTabSelected = false,
+                isSafeTabSelected = false,
+                hasSpotlightContainer = false
+            )
+        )
+
+        assertTrue(BlockerSelectors.matchesTabLabel("Spotlight", BlockerSelectors.SNAPCHAT_SPOTLIGHT_DESCRIPTIONS))
+        assertTrue(BlockerSelectors.matchesTabLabel("Chat", BlockerSelectors.SNAPCHAT_CHAT_DESCRIPTIONS))
+        assertTrue(BlockerSelectors.matchesTabLabel("Discussions", BlockerSelectors.SNAPCHAT_CHAT_DESCRIPTIONS))
+        assertTrue(BlockerSelectors.matchesTabLabel("Caméra", BlockerSelectors.SNAPCHAT_CAMERA_DESCRIPTIONS))
+        assertTrue(BlockerSelectors.matchesTabLabel("Camera", BlockerSelectors.SNAPCHAT_CAMERA_DESCRIPTIONS))
+        assertTrue(
+            BlockerSelectors.isVideoFeedScrollEvent(
+                target = BlockTarget.SnapchatSpotlight,
+                sourceViewId = "${BlockerSelectors.PACKAGE_SNAPCHAT}:id/spotlight_view_pager",
+                eventClassName = "androidx.viewpager2.widget.ViewPager2"
+            )
+        )
+    }
+
+    @Test
+    fun facebookReelsSelectors_blockOnlyReelsViewerAndIgnoreFeedShelf() {
+        // News Feed with main nav bar and inline Reels shelf (no fullscreen player) -> ALLOWED_SCREEN
+        assertEquals(
+            FacebookScreenState.ALLOWED_SCREEN,
+            BlockerSelectors.classifyFacebookScreenState(
+                hasMainNavBar = true,
+                isReelsTabSelected = false,
+                hasReelsPlayerContainer = false,
+                isReelsViewerActivity = false,
+                hasFullscreenReelsOverlayMarkers = true
+            )
+        )
+
+        // Dedicated Reels tab selected in nav bar -> REELS_TAB
+        assertEquals(
+            FacebookScreenState.REELS_TAB,
+            BlockerSelectors.classifyFacebookScreenState(
+                hasMainNavBar = true,
+                isReelsTabSelected = true,
+                hasReelsPlayerContainer = false,
+                isReelsViewerActivity = false,
+                hasFullscreenReelsOverlayMarkers = false
+            )
+        )
+
+        // Fullscreen Reels player opened via container ID -> REELS_PLAYER
+        assertEquals(
+            FacebookScreenState.REELS_PLAYER,
+            BlockerSelectors.classifyFacebookScreenState(
+                hasMainNavBar = false,
+                isReelsTabSelected = false,
+                hasReelsPlayerContainer = true,
+                isReelsViewerActivity = false,
+                hasFullscreenReelsOverlayMarkers = false
+            )
+        )
+
+        // Fullscreen Reels opened via activity class or overlay markers without main nav bar -> REELS_PLAYER
+        assertEquals(
+            FacebookScreenState.REELS_PLAYER,
+            BlockerSelectors.classifyFacebookScreenState(
+                hasMainNavBar = false,
+                isReelsTabSelected = false,
+                hasReelsPlayerContainer = false,
+                isReelsViewerActivity = true,
+                hasFullscreenReelsOverlayMarkers = false
+            )
+        )
+        assertEquals(
+            FacebookScreenState.REELS_PLAYER,
+            BlockerSelectors.classifyFacebookScreenState(
+                hasMainNavBar = false,
+                isReelsTabSelected = false,
+                hasReelsPlayerContainer = false,
+                isReelsViewerActivity = false,
+                hasFullscreenReelsOverlayMarkers = true
+            )
+        )
+
+        assertTrue(BlockerSelectors.isFacebookReelsActivity("com.facebook.fbshorts.viewer.FbShortsViewerActivity"))
+        assertFalse(BlockerSelectors.isFacebookReelsActivity("com.facebook.katana.activity.FbMainTabActivity"))
+        assertTrue(
+            BlockerSelectors.isVideoFeedScrollEvent(
+                target = BlockTarget.FacebookReels,
+                sourceViewId = "${BlockerSelectors.PACKAGE_FACEBOOK}:id/fb_shorts_view_pager",
+                eventClassName = "androidx.viewpager2.widget.ViewPager2"
+            )
+        )
+    }
+
+    @Test
+    fun subscriptionFiltering_handlesSnapchatFacebookAndSurgicalTikTokEvents() {
+        val allOff = BlockTarget.builtInSpecialTargets.associateWith { false }
+
+        // Only Snapchat Spotlight ON -> subscribes only com.snapchat.android + WINDOW_STATE|WINDOW_CONTENT
+        val snapOnly = BlockerSelectors.resolveServiceSubscription(
+            selectedAppPackages = emptyList(),
+            manualStates = allOff + (BlockTarget.SnapchatSpotlight to true),
+            routines = emptyList(),
+            limitSchedules = emptyMap(),
+            pomodoroActive = false,
+            passiveStatsTracking = false
+        )
+        assertArrayEquals(arrayOf(BlockerSelectors.PACKAGE_SNAPCHAT), snapOnly.packageNames)
+        assertEquals(
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED,
+            snapOnly.eventTypes
+        )
+
+        // Only Facebook Reels ON -> subscribes both katana & lite + WINDOW_STATE|WINDOW_CONTENT
+        val fbOnly = BlockerSelectors.resolveServiceSubscription(
+            selectedAppPackages = emptyList(),
+            manualStates = allOff + (BlockTarget.FacebookReels to true),
+            routines = emptyList(),
+            limitSchedules = emptyMap(),
+            pomodoroActive = false,
+            passiveStatsTracking = false
+        )
+        assertArrayEquals(
+            arrayOf(BlockerSelectors.PACKAGE_FACEBOOK, BlockerSelectors.PACKAGE_FACEBOOK_LITE),
+            fbOnly.packageNames
+        )
+        assertEquals(
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED,
+            fbOnly.eventTypes
+        )
+
+        // Surgical TikTok Feed ON -> requires WINDOW_STATE|WINDOW_CONTENT for bottom tab / DM video inspection
+        val tiktokOnly = BlockerSelectors.resolveServiceSubscription(
+            selectedAppPackages = emptyList(),
+            manualStates = allOff + (BlockTarget.TikTok to true),
+            routines = emptyList(),
+            limitSchedules = emptyMap(),
+            pomodoroActive = false,
+            passiveStatsTracking = false
+        )
+        assertEquals(
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED,
+            tiktokOnly.eventTypes
+        )
     }
 }

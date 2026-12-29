@@ -883,4 +883,41 @@ class FocusScheduleTest {
         val loadedDynamic = reloaded.first { it.id == "r_dynamic" }
         assertEquals(setOf(BlockTarget.YOUTUBE_VIDEOS, customApp), loadedDynamic.targets)
     }
+
+    @Test
+    fun removeTargetFromAllRoutines_updatesMultiTargetAndDeletesEmptyRoutines() {
+        val store = InMemoryFocusStore()
+        val prefs = FocusSchedulePreferences(store)
+        val uninstalled = BlockTarget.forAppPackage("com.uninstalled.app")!!
+        val kept = BlockTarget.forAppPackage("com.kept.app")!!
+
+        prefs.upsertRoutine(
+            Routine(
+                id = "r_solo",
+                name = "Solo",
+                startMinuteOfDay = 9 * 60,
+                endMinuteOfDay = 12 * 60,
+                daysOfWeek = setOf(DayOfWeek.MONDAY),
+                targets = setOf(uninstalled),
+                enabled = true
+            )
+        )
+        prefs.upsertRoutine(
+            Routine(
+                id = "r_shared",
+                name = "Shared",
+                startMinuteOfDay = 14 * 60,
+                endMinuteOfDay = 17 * 60,
+                daysOfWeek = setOf(DayOfWeek.MONDAY),
+                targets = setOf(uninstalled, kept),
+                enabled = true
+            )
+        )
+
+        val updated = prefs.removeTargetFromAllRoutines(uninstalled)
+        assertEquals(1, updated.size)
+        assertEquals("r_shared", updated.single().id)
+        assertEquals(setOf(kept), updated.single().targets)
+        assertEquals(updated, FocusSchedulePreferences(store).getRoutines())
+    }
 }

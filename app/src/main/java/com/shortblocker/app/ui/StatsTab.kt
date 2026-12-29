@@ -71,7 +71,9 @@ import java.util.Locale
 private enum class BarVisualPattern {
     SOLID_BLACK,
     DIAGONAL_HATCH,
-    OUTLINED_WHITE
+    OUTLINED_WHITE,
+    HORIZONTAL_HATCH,
+    SOFT_FILLED
 }
 
 private data class ShortVideoLegendSpec(
@@ -95,6 +97,16 @@ private val ShortVideoChartSpecs = listOf(
         target = BlockTarget.TikTok,
         labelRes = R.string.stats_new_filter_tiktok,
         pattern = BarVisualPattern.OUTLINED_WHITE
+    ),
+    ShortVideoLegendSpec(
+        target = BlockTarget.SnapchatSpotlight,
+        labelRes = R.string.stats_new_filter_snapchat_spotlight,
+        pattern = BarVisualPattern.HORIZONTAL_HATCH
+    ),
+    ShortVideoLegendSpec(
+        target = BlockTarget.FacebookReels,
+        labelRes = R.string.stats_new_filter_facebook_reels,
+        pattern = BarVisualPattern.SOFT_FILLED
     )
 )
 
@@ -123,7 +135,9 @@ fun StatsTabContent(
 
     var selectedMetric by rememberSaveable { mutableStateOf(StatsMetric.BLOCKS) }
     var selectedTargetFilterKey by rememberSaveable { mutableStateOf<String?>(null) }
-    var selectedDayIso by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedDayIso by rememberSaveable {
+        mutableStateOf(snapshot.last7Days.lastOrNull()?.date?.toString())
+    }
     val selectedTargetFilter = remember(selectedTargetFilterKey) {
         selectedTargetFilterKey?.let { BlockTarget.fromKey(it) }
     }
@@ -131,14 +145,11 @@ fun StatsTabContent(
         selectedDayIso?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     }
 
-    val eligibleTargets = remember(selectedMetric, activeTargets, statsHiddenTargetKeys, snapshot) {
+    val eligibleTargets = remember(selectedMetric, activeTargets, statsHiddenTargetKeys) {
         val base = if (selectedMetric == StatsMetric.SCROLLS) {
-            BlockTarget.scrollCapableTargets
+            activeTargets.filter { it.supportsScrolls }
         } else {
-            val withWeekActivity = snapshot.byTarget
-                .filter { (_, stats) -> stats.weekBlocks > 0 || stats.weekTimeSeconds > 0 }
-                .keys
-            (activeTargets + withWeekActivity).distinct()
+            activeTargets
         }
         base.filter { it.key !in statsHiddenTargetKeys }
     }
@@ -172,15 +183,15 @@ fun StatsTabContent(
         StatsMetric.SCROLLS -> R.string.stats_new_last_scroll_label
     }
 
-    val todayRawValue = remember(snapshot, selectedMetric, targetFilter, eligibleTargets, statsHiddenTargetKeys) {
-        if (targetFilter == null && statsHiddenTargetKeys.isNotEmpty()) {
+    val todayRawValue = remember(snapshot, selectedMetric, targetFilter, eligibleTargets) {
+        if (targetFilter == null) {
             eligibleTargets.sumOf { target -> snapshot.byTarget[target]?.todayFor(selectedMetric) ?: 0 }
         } else {
             snapshot.todayTotalFor(selectedMetric, targetFilter)
         }
     }
-    val weekRawValue = remember(snapshot, selectedMetric, targetFilter, eligibleTargets, statsHiddenTargetKeys) {
-        if (targetFilter == null && statsHiddenTargetKeys.isNotEmpty()) {
+    val weekRawValue = remember(snapshot, selectedMetric, targetFilter, eligibleTargets) {
+        if (targetFilter == null) {
             eligibleTargets.sumOf { target -> snapshot.byTarget[target]?.weekFor(selectedMetric) ?: 0 }
         } else {
             snapshot.weekTotalFor(selectedMetric, targetFilter)
@@ -212,9 +223,7 @@ fun StatsTabContent(
         val peakHour = when {
             targetFilter != null -> snapshot.peakHourFor(selectedMetric, targetFilter)
             eligibleTargets.isEmpty() -> null
-            snapshot.hourlyByTargetAndMetric.isNotEmpty() || statsHiddenTargetKeys.isNotEmpty() ->
-                snapshot.peakHourFor(selectedMetric, eligibleTargets)
-            else -> snapshot.peakHourFor(selectedMetric, null)
+            else -> snapshot.peakHourFor(selectedMetric, eligibleTargets)
         }
         BlockerStatsCalculator.formatPeakHourRange(context, peakHour)
     }
@@ -223,16 +232,13 @@ fun StatsTabContent(
         selectedMetric,
         targetFilter,
         eligibleTargets,
-        statsHiddenTargetKeys,
         nowEpochMs,
         configuration
     ) {
         val lastEpochMs = when {
             targetFilter != null -> snapshot.lastActivityEpochMsFor(selectedMetric, targetFilter)
             eligibleTargets.isEmpty() -> null
-            snapshot.lastActivityEpochMsByTargetAndMetric.isNotEmpty() || statsHiddenTargetKeys.isNotEmpty() ->
-                snapshot.lastActivityEpochMsFor(selectedMetric, eligibleTargets)
-            else -> snapshot.lastActivityEpochMsFor(selectedMetric, null)
+            else -> snapshot.lastActivityEpochMsFor(selectedMetric, eligibleTargets)
         }
         BlockerStatsCalculator.formatRelativeLastBlock(context, lastEpochMs, nowEpochMs)
     }
@@ -339,6 +345,7 @@ private fun StatSummaryCard(
                 lineHeight = 32.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = tokens.numberFontFamily,
+                style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
                 letterSpacing = (-0.5).sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -390,6 +397,8 @@ private fun NerdStatsRowCard(
                     fontSize = 15.sp,
                     lineHeight = 19.sp,
                     fontWeight = FontWeight.Bold,
+                    fontFamily = tokens.numberFontFamily,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -745,35 +754,36 @@ private fun GroupedAllAppsChart(
                                 Spacer(modifier = Modifier.height(3.dp))
                             }
 
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                                verticalAlignment = Alignment.Bottom
-                            ) {
-                                specs.forEach { spec ->
-                                    val value = day.metricsFor(spec.target).valueFor(selectedMetric)
-                                    val barHeight = if (value > 0) {
-                                        (barAreaHeight * (value.toFloat() / maxBarValue.toFloat()))
-                                            .coerceAtLeast(6.dp)
-                                    } else {
-                                        2.dp
-                                    }
-
-                                    if (value > 0) {
-                                        PatternedBarSwatch(
-                                            pattern = spec.pattern,
-                                            modifier = Modifier
-                                                .width(7.dp)
-                                                .height(barHeight),
-                                            cornerRadius = 2.dp
-                                        )
-                                    } else {
-                                        Box(
-                                            modifier = Modifier
-                                                .width(7.dp)
-                                                .height(barHeight)
-                                                .clip(RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp))
-                                                .background(tokens.chartTrackColor)
-                                        )
+                            if (dayTotal == 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(16.dp)
+                                        .height(3.dp)
+                                        .clip(RoundedCornerShape(2.dp))
+                                        .background(colors.onSurfaceVariant.copy(alpha = 0.38f))
+                                )
+                            } else {
+                                val activeBarCount = specs.count { spec ->
+                                    day.metricsFor(spec.target).valueFor(selectedMetric) > 0
+                                }
+                                val barWidth = if (activeBarCount > 3) 5.dp else 8.dp
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                    verticalAlignment = Alignment.Bottom
+                                ) {
+                                    specs.forEach { spec ->
+                                        val value = day.metricsFor(spec.target).valueFor(selectedMetric)
+                                        if (value > 0) {
+                                            val barHeight = (barAreaHeight * (value.toFloat() / maxBarValue.toFloat()))
+                                                .coerceAtLeast(8.dp)
+                                            PatternedBarSwatch(
+                                                pattern = spec.pattern,
+                                                modifier = Modifier
+                                                    .width(barWidth)
+                                                    .height(barHeight),
+                                                cornerRadius = 2.dp
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -788,7 +798,7 @@ private fun GroupedAllAppsChart(
                             .height(20.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        DayAxisLabel(day = day, isToday = isToday)
+                        DayAxisLabel(day = day, isToday = isToday, isSelected = isSelected)
                     }
                 }
             }
@@ -865,98 +875,77 @@ private fun SingleSeriesBarChart(
     val barAreaHeight = 96.dp
     val valueHeight = 22.dp
 
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(barAreaHeight + valueHeight)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                verticalAlignment = Alignment.Bottom
-            ) {
-                days.forEachIndexed { index, day ->
-                    key(day.date) {
-                        val value = chartData.values[index]
-                        val isSelected = day.date == selectedDayDate
-                        val barHeight = if (value > 0) {
-                            (barAreaHeight * (value.toFloat() / chartData.maxValue.toFloat()))
-                                .coerceAtLeast(6.dp)
-                        } else {
-                            2.dp
-                        }
-                        val onClickDay = remember(day.date, onToggleDay) {
-                            { onToggleDay(day.date) }
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
-                                .then(daySelectionTopModifier(isSelected, tokens.accentMuted))
-                                .clickable(onClick = onClickDay)
-                                .padding(horizontal = 2.dp),
-                            contentAlignment = Alignment.BottomCenter
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Bottom
-                            ) {
-                                if (value > 0) {
-                                    BarValueLabel(
-                                        text = formatMetricCompact(context, value, selectedMetric)
-                                    )
-                                    Spacer(modifier = Modifier.height(3.dp))
-                                }
-
-                                Box(
-                                    modifier = Modifier
-                                        .width(18.dp)
-                                        .height(barHeight)
-                                        .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                                        .background(
-                                            if (value > 0) {
-                                                tokens.chartBarColor
-                                            } else {
-                                                tokens.chartTrackColor
-                                            }
-                                        )
-                                )
-                            }
-                        }
-                    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.Bottom
+    ) {
+        days.forEachIndexed { index, day ->
+            key(day.date) {
+                val value = chartData.values[index]
+                val isToday = index == days.lastIndex
+                val isSelected = day.date == selectedDayDate
+                val barHeight = if (value > 0) {
+                    (barAreaHeight * (value.toFloat() / chartData.maxValue.toFloat()))
+                        .coerceAtLeast(6.dp)
+                } else {
+                    3.dp
                 }
-            }
-        }
+                val onClickDay = remember(day.date, onToggleDay) {
+                    { onToggleDay(day.date) }
+                }
 
-        Spacer(modifier = Modifier.height(4.dp))
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .then(daySelectionModifier(isSelected, tokens.accentMuted, colors.outline))
+                        .clickable(onClick = onClickDay)
+                        .padding(vertical = 4.dp, horizontal = 2.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(barAreaHeight + valueHeight),
+                        contentAlignment = Alignment.BottomCenter
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Bottom
+                        ) {
+                            if (value > 0) {
+                                BarValueLabel(
+                                    text = formatMetricCompact(context, value, selectedMetric)
+                                )
+                                Spacer(modifier = Modifier.height(3.dp))
+                            }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            days.forEachIndexed { index, day ->
-                key(day.date) {
-                    val isToday = index == days.lastIndex
-                    val isSelected = day.date == selectedDayDate
-                    val onClickDay = remember(day.date, onToggleDay) {
-                        { onToggleDay(day.date) }
+                            Box(
+                                modifier = Modifier
+                                    .width(18.dp)
+                                    .height(barHeight)
+                                    .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+                                    .background(
+                                        if (value > 0) {
+                                            tokens.chartBarColor
+                                        } else {
+                                            colors.onSurfaceVariant.copy(alpha = 0.38f)
+                                        }
+                                    )
+                            )
+                        }
                     }
+
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     Box(
                         modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(bottomStart = 8.dp, bottomEnd = 8.dp))
-                            .then(daySelectionBottomModifier(isSelected, tokens.accentMuted))
-                            .clickable(onClick = onClickDay)
-                            .padding(vertical = 4.dp)
+                            .fillMaxWidth()
                             .height(20.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        DayAxisLabel(day = day, isToday = isToday)
+                        DayAxisLabel(day = day, isToday = isToday, isSelected = isSelected)
                     }
                 }
             }
@@ -966,12 +955,15 @@ private fun SingleSeriesBarChart(
 
 @Composable
 private fun BarValueLabel(text: String) {
+    val tokens = LocalShortBlockerThemeTokens.current
     Text(
         text = text,
         color = MaterialTheme.colorScheme.onSurface,
         fontSize = 10.sp,
         lineHeight = 12.sp,
         fontWeight = FontWeight.SemiBold,
+        fontFamily = tokens.numberFontFamily,
+        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
         maxLines = 1,
         softWrap = false,
         overflow = TextOverflow.Ellipsis,
@@ -982,19 +974,25 @@ private fun BarValueLabel(text: String) {
 @Composable
 private fun DayAxisLabel(
     day: DailyStats,
-    isToday: Boolean
+    isToday: Boolean,
+    isSelected: Boolean
 ) {
     val colors = MaterialTheme.colorScheme
-    if (isToday) {
+    val labelText = if (isToday) {
+        stringResource(R.string.stats_new_today_short)
+    } else {
+        stringResource(BlockerStatsCalculator.dayShortRes(day.date.dayOfWeek))
+    }
+    if (isSelected) {
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(4.dp))
                 .background(colors.primary)
-                .padding(horizontal = 3.dp, vertical = 2.dp),
+                .padding(horizontal = 4.dp, vertical = 2.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = stringResource(R.string.stats_new_today_short),
+                text = labelText,
                 color = colors.onPrimary,
                 fontSize = 9.5.sp,
                 lineHeight = 12.sp,
@@ -1006,11 +1004,11 @@ private fun DayAxisLabel(
         }
     } else {
         Text(
-            text = stringResource(BlockerStatsCalculator.dayShortRes(day.date.dayOfWeek)),
-            color = colors.onSurfaceVariant,
+            text = labelText,
+            color = if (isToday) colors.primary else colors.onSurfaceVariant,
             fontSize = 10.5.sp,
             lineHeight = 14.sp,
-            fontWeight = FontWeight.Medium,
+            fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis
@@ -1102,6 +1100,39 @@ private fun PatternedBarSwatch(
                     .border(1.5.dp, colors.outline, shape)
             )
         }
+
+        BarVisualPattern.HORIZONTAL_HATCH -> {
+            Canvas(
+                modifier = modifier
+                    .clip(shape)
+                    .background(colors.surface)
+                    .border(1.dp, colors.outline, shape)
+            ) {
+                val step = 3.5.dp.toPx()
+                val stroke = 1.2.dp.toPx()
+                clipRect {
+                    var y = step * 0.5f
+                    while (y < size.height) {
+                        drawLine(
+                            color = hatchColor,
+                            start = Offset(0f, y),
+                            end = Offset(size.width, y),
+                            strokeWidth = stroke
+                        )
+                        y += step
+                    }
+                }
+            }
+        }
+
+        BarVisualPattern.SOFT_FILLED -> {
+            Box(
+                modifier = modifier
+                    .clip(shape)
+                    .background(tokens.chartBarSecondaryColor.copy(alpha = 0.55f))
+                    .border(1.dp, colors.outline.copy(alpha = 0.7f), shape)
+            )
+        }
     }
 }
 
@@ -1117,6 +1148,7 @@ private fun DayDetailBanner(
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val colors = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
     val dayName = if (isToday) {
         stringResource(R.string.stats_new_today_full)
     } else {
@@ -1126,7 +1158,7 @@ private fun DayDetailBanner(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(tokens.controlCornerRadius),
         color = colors.surfaceVariant,
         border = BorderStroke(1.dp, colors.outlineVariant)
     ) {
@@ -1173,14 +1205,14 @@ private fun DayDetailBanner(
                         )
                     }
 
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         visibleShortVideoSpecs.forEach { spec ->
                             val value = day.metricsFor(spec.target).valueFor(selectedMetric)
                             Column(
-                                modifier = Modifier.weight(1f),
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
                                 Row(
@@ -1199,6 +1231,7 @@ private fun DayDetailBanner(
                                         lineHeight = 14.sp,
                                         fontWeight = FontWeight.Medium,
                                         maxLines = 1,
+                                        softWrap = false,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 }
@@ -1208,7 +1241,10 @@ private fun DayDetailBanner(
                                     fontSize = 13.sp,
                                     lineHeight = 16.sp,
                                     fontWeight = FontWeight.Bold,
+                                    fontFamily = tokens.numberFontFamily,
+                                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                                     maxLines = 1,
+                                    softWrap = false,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
@@ -1288,11 +1324,17 @@ private fun DayDetailBanner(
                                         modifier = Modifier.size(13.dp)
                                     )
                                     Text(
-                                        text = "$shortLabel: ${formatMetricReadable(context, value, selectedMetric)}",
+                                        text = stringResource(
+                                            R.string.stats_new_day_app_value_format,
+                                            shortLabel,
+                                            formatMetricReadable(context, value, selectedMetric)
+                                        ),
                                         color = colors.onSurface,
                                         fontSize = 11.sp,
                                         lineHeight = 14.sp,
                                         fontWeight = FontWeight.SemiBold,
+                                        fontFamily = tokens.numberFontFamily,
+                                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                                         maxLines = 1,
                                         softWrap = false,
                                         overflow = TextOverflow.Ellipsis
@@ -1384,6 +1426,7 @@ private fun DetailMetricCell(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -1403,6 +1446,8 @@ private fun DetailMetricCell(
             fontSize = 13.sp,
             lineHeight = 16.sp,
             fontWeight = FontWeight.Bold,
+            fontFamily = tokens.numberFontFamily,
+            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -1500,6 +1545,8 @@ private fun AppBreakdownCard(
                                 fontSize = 13.sp,
                                 lineHeight = 16.sp,
                                 fontWeight = FontWeight.Bold,
+                                fontFamily = tokens.numberFontFamily,
+                                style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                                 textAlign = TextAlign.End,
                                 maxLines = 1,
                                 softWrap = false,

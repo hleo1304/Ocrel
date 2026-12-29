@@ -22,11 +22,89 @@ const FEEDBACK_FORM_ENDPOINT = "";
     deviceMax: 80
   };
 
-  var TYPE_META = {
-    bug: { label: 'Bug', prefix: '[Bug]', ghLabel: 'bug' },
-    idea: { label: 'Idée d\'amélioration', prefix: '[Idée]', ghLabel: 'enhancement' },
-    other: { label: 'Autre', prefix: '[Feedback]', ghLabel: 'feedback' }
+  function detectLanguage() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var q = (params.get('lang') || '').trim().toLowerCase();
+      if (q === 'en' || q === 'fr') return q;
+    } catch (_) {
+      // Ignore URLSearchParams errors
+    }
+    var nav = (navigator.language || 'fr').toLowerCase();
+    return nav.indexOf('fr') === 0 ? 'fr' : 'en';
+  }
+
+  var LANG = detectLanguage();
+  var IS_EN = LANG === 'en';
+
+  var EN_COPY = {
+    pageTitle: 'Feedback and bug report - Short Blocker Android',
+    eyebrow: 'Feedback',
+    h1: 'Send feedback',
+    subtitle: 'Found a bug, have a feature idea, or a question about Short Blocker? Write your message below.',
+    legendType: 'Feedback type',
+    typeBugTitle: 'Bug',
+    typeBugDesc: 'Unexpected behavior',
+    typeIdeaTitle: 'Feature idea',
+    typeIdeaDesc: 'New improvement',
+    typeOtherTitle: 'Other',
+    typeOtherDesc: 'Question or note',
+    labelTitle: 'Short title',
+    placeholderTitle: 'e.g. YouTube Shorts not blocked after update',
+    labelMessage: 'Detailed message',
+    placeholderMessage: 'Describe the context, steps to reproduce, or expected behavior...',
+    labelVersion: 'App version',
+    placeholderVersion: 'e.g. v1.2.1',
+    labelDevice: 'Android model',
+    placeholderDevice: 'e.g. Samsung Galaxy S23 - Android 14',
+    optional: '(optional)',
+    btnOpenGithub: 'Open on GitHub',
+    btnCopy: 'Copy my message',
+    btnSubmitEndpoint: 'Send feedback',
+    btnSubmitGithub: 'Open a GitHub issue',
+    hintEndpoint: 'Your feedback is sent directly. You can also open a GitHub issue or copy your message.',
+    hintGithub: 'No server required: this opens a pre-filled GitHub issue to confirm on github.com. Without a GitHub account, use "Copy my message".',
+    beforeSendTitle: 'Before sending',
+    beforeSend1: 'No data is sent until you click the submit button.',
+    beforeSend2: 'GitHub issues are public: do not include passwords, banking details, or sensitive personal info.',
+    beforeSend3Html: 'For quick questions about banking apps or installation, also check the <a class="inline-link" href="./#faq">FAQ</a>.',
+    backHome: 'Back to home'
   };
+
+  function applyLocalization() {
+    if (!IS_EN) return;
+    document.documentElement.lang = 'en';
+    document.title = EN_COPY.pageTitle;
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var key = nodes[i].getAttribute('data-i18n');
+      if (key === 'beforeSend3') {
+        nodes[i].innerHTML = EN_COPY.beforeSend3Html;
+      } else if (EN_COPY[key]) {
+        nodes[i].textContent = EN_COPY[key];
+      }
+    }
+    var titleInput = document.getElementById('feedback-title');
+    if (titleInput) titleInput.placeholder = EN_COPY.placeholderTitle;
+    var msgInput = document.getElementById('feedback-message');
+    if (msgInput) msgInput.placeholder = EN_COPY.placeholderMessage;
+    var verInput = document.getElementById('feedback-version');
+    if (verInput) verInput.placeholder = EN_COPY.placeholderVersion;
+    var devInput = document.getElementById('feedback-device');
+    if (devInput) devInput.placeholder = EN_COPY.placeholderDevice;
+  }
+
+  var TYPE_META = IS_EN
+    ? {
+        bug: { label: 'Bug', prefix: '[Bug]', ghLabel: 'bug' },
+        idea: { label: 'Feature idea', prefix: '[Idea]', ghLabel: 'enhancement' },
+        other: { label: 'Other', prefix: '[Feedback]', ghLabel: 'feedback' }
+      }
+    : {
+        bug: { label: 'Bug', prefix: '[Bug]', ghLabel: 'bug' },
+        idea: { label: 'Idée d\'amélioration', prefix: '[Idée]', ghLabel: 'enhancement' },
+        other: { label: 'Autre', prefix: '[Feedback]', ghLabel: 'feedback' }
+      };
 
   var loadedAt = Date.now();
 
@@ -79,22 +157,34 @@ const FEEDBACK_FORM_ENDPOINT = "";
 
   function validateData(data) {
     if (data.title.length < LIMITS.titleMin) {
-      return 'Le titre doit contenir au moins ' + LIMITS.titleMin + ' caractères.';
+      return IS_EN
+        ? 'Title must be at least ' + LIMITS.titleMin + ' characters.'
+        : 'Le titre doit contenir au moins ' + LIMITS.titleMin + ' caractères.';
     }
     if (data.title.length > LIMITS.titleMax) {
-      return 'Le titre ne doit pas dépasser ' + LIMITS.titleMax + ' caractères.';
+      return IS_EN
+        ? 'Title must not exceed ' + LIMITS.titleMax + ' characters.'
+        : 'Le titre ne doit pas dépasser ' + LIMITS.titleMax + ' caractères.';
     }
     if (data.message.length < LIMITS.messageMin) {
-      return 'Le message doit contenir au moins ' + LIMITS.messageMin + ' caractères.';
+      return IS_EN
+        ? 'Message must be at least ' + LIMITS.messageMin + ' characters.'
+        : 'Le message doit contenir au moins ' + LIMITS.messageMin + ' caractères.';
     }
     if (data.message.length > LIMITS.messageMax) {
-      return 'Le message ne doit pas dépasser ' + LIMITS.messageMax + ' caractères.';
+      return IS_EN
+        ? 'Message must not exceed ' + LIMITS.messageMax + ' characters.'
+        : 'Le message ne doit pas dépasser ' + LIMITS.messageMax + ' caractères.';
     }
     if (data.version.length > LIMITS.versionMax) {
-      return 'La version ne doit pas dépasser ' + LIMITS.versionMax + ' caractères.';
+      return IS_EN
+        ? 'Version must not exceed ' + LIMITS.versionMax + ' characters.'
+        : 'La version ne doit pas dépasser ' + LIMITS.versionMax + ' caractères.';
     }
     if (data.device.length > LIMITS.deviceMax) {
-      return 'Le modèle Android ne doit pas dépasser ' + LIMITS.deviceMax + ' caractères.';
+      return IS_EN
+        ? 'Android model must not exceed ' + LIMITS.deviceMax + ' characters.'
+        : 'Le modèle Android ne doit pas dépasser ' + LIMITS.deviceMax + ' caractères.';
     }
     return '';
   }
@@ -102,13 +192,17 @@ const FEEDBACK_FORM_ENDPOINT = "";
   function checkAntiSpam() {
     var elapsed = Date.now() - loadedAt;
     if (elapsed < MIN_SUBMIT_DELAY_MS) {
-      return 'Merci de patienter quelques secondes avant d\'envoyer le formulaire.';
+      return IS_EN
+        ? 'Please wait a few seconds before submitting.'
+        : 'Merci de patienter quelques secondes avant d\'envoyer le formulaire.';
     }
     var last = readLastSubmit();
     var sinceLast = Date.now() - last;
     if (last > 0 && sinceLast < COOLDOWN_MS) {
       var remaining = Math.ceil((COOLDOWN_MS - sinceLast) / 1000);
-      return 'Un retour vient déjà d\'être préparé. Patientez encore ' + remaining + ' s avant de réessayer.';
+      return IS_EN
+        ? 'A feedback submission was just prepared. Please wait ' + remaining + 's before trying again.'
+        : 'Un retour vient déjà d\'être préparé. Patientez encore ' + remaining + ' s avant de réessayer.';
     }
     return '';
   }
@@ -237,6 +331,7 @@ const FEEDBACK_FORM_ENDPOINT = "";
   }
 
   function initFeedbackForm() {
+    applyLocalization();
     var form = document.getElementById('feedback-form');
     if (!form) {
       return;
@@ -256,23 +351,27 @@ const FEEDBACK_FORM_ENDPOINT = "";
 
     if (endpointEnabled) {
       if (submitBtn) {
-        submitBtn.textContent = 'Envoyer le retour';
+        submitBtn.textContent = IS_EN ? EN_COPY.btnSubmitEndpoint : 'Envoyer le retour';
       }
       if (githubBtn) {
         githubBtn.hidden = false;
       }
       if (modeHint) {
-        modeHint.textContent = 'Votre retour est envoyé directement. Vous pouvez aussi ouvrir une issue GitHub ou copier votre message.';
+        modeHint.textContent = IS_EN
+          ? EN_COPY.hintEndpoint
+          : 'Votre retour est envoyé directement. Vous pouvez aussi ouvrir une issue GitHub ou copier votre message.';
       }
     } else {
       if (submitBtn) {
-        submitBtn.textContent = 'Ouvrir une issue GitHub';
+        submitBtn.textContent = IS_EN ? EN_COPY.btnSubmitGithub : 'Ouvrir une issue GitHub';
       }
       if (githubBtn) {
         githubBtn.hidden = true;
       }
       if (modeHint) {
-        modeHint.textContent = 'Envoi sans serveur : ce bouton ouvre une issue GitHub pré-remplie à valider sur github.com. Sans compte GitHub, utilisez « Copier mon message ».';
+        modeHint.textContent = IS_EN
+          ? EN_COPY.hintGithub
+          : 'Envoi sans serveur : ce bouton ouvre une issue GitHub pré-remplie à valider sur github.com. Sans compte GitHub, utilisez « Copier mon message ».';
       }
     }
 

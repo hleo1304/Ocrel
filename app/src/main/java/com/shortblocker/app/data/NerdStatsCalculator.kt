@@ -232,12 +232,13 @@ object NerdStatsCalculator {
         val effectiveTrackingStart = raw.trackingStartDate ?: earliestActiveDay ?: raw.today
         val weekdayVsWeekend = computeWeekdayVsWeekend(sortedDays, targets)
         val rollingTrend = computeRollingTrend(sortedDays, targets)
+        val targetsSet = targets.toSet()
         val quotaStreakDays = computeQuotaStreak(
             sortedDays = quotaHistorySorted,
-            dailyLimitSchedules = dailyLimitSchedules,
+            dailyLimitSchedules = dailyLimitSchedules.filterKeys { it in targetsSet },
             today = raw.today,
             trackingStartDate = effectiveTrackingStart,
-            quotaConfiguredDates = quotaConfiguredDates
+            quotaConfiguredDates = quotaConfiguredDates.filterKeys { it in targetsSet }
         )
         val targetTimeShares = computeTargetShares(targets, snapshot.byTarget, totalWeekTimeSeconds)
         val usageTransfers = computeUsageTransfers(sortedDays, targets)

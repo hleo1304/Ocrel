@@ -384,4 +384,27 @@ class DailyQuotaPreferencesTest {
         assertNull(prefs.getLimitConfiguredDate(BlockTarget.INSTAGRAM_REELS))
         assertTrue(prefs.getAllLimitConfiguredDates().isEmpty())
     }
+
+    @Test
+    fun clearTargetData_removesLimitsConsumedAndConfiguredDateOnlyForTarget() {
+        val prefs = DailyQuotaPreferences(InMemoryQuotaStore())
+        val today = LocalDate.of(2026, 12, 29)
+        val uninstalled = BlockTarget.forAppPackage("com.uninstalled.app")!!
+        val kept = BlockTarget.forAppPackage("com.kept.app")!!
+
+        prefs.setLimitSchedule(uninstalled, DailyLimitSchedule.uniform(20), today = today)
+        prefs.addConsumedSeconds(uninstalled, 150, today = today)
+        prefs.setLimitSchedule(kept, DailyLimitSchedule.uniform(30), today = today)
+        prefs.addConsumedSeconds(kept, 90, today = today)
+
+        prefs.clearTargetData(uninstalled)
+
+        assertEquals(DailyLimitSchedule.NONE, prefs.getLimitSchedule(uninstalled))
+        assertEquals(0, prefs.getConsumedSecondsToday(uninstalled, today))
+        assertNull(prefs.getLimitConfiguredDate(uninstalled))
+
+        assertEquals(30, prefs.getDailyLimitMinutes(kept, today.dayOfWeek))
+        assertEquals(90, prefs.getConsumedSecondsToday(kept, today))
+        assertEquals(today, prefs.getLimitConfiguredDate(kept))
+    }
 }

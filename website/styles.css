@@ -755,6 +755,47 @@ code {
 }
 
 /* Blocker Tab */
+.app-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 2px 6px;
+}
+
+.app-section-head:first-child {
+  margin-top: 2px;
+}
+
+.app-section-head .app-section-label {
+  margin: 0;
+}
+
+.app-section-add {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1px solid var(--ph-outline);
+  background: transparent;
+  color: var(--ph-ink);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.app-section-add:hover {
+  background: var(--ph-primary);
+  color: var(--ph-on-primary);
+}
+
 .app-section-label {
   font-family: var(--font-mono);
   font-size: 0.625rem;
@@ -1228,6 +1269,22 @@ code {
 .stats-legend-swatch--outline {
   background: var(--ph-bg);
   border: 1.5px solid var(--ph-ink);
+}
+
+.stats-legend-swatch--horiz {
+  background: repeating-linear-gradient(
+    0deg,
+    var(--ph-ink) 0,
+    var(--ph-ink) 1.5px,
+    var(--ph-bg) 1.5px,
+    var(--ph-bg) 4px
+  );
+  border: 1px solid var(--ph-ink);
+}
+
+.stats-legend-swatch--soft {
+  background: var(--ph-bar-secondary);
+  border: 1px solid var(--ph-ink);
 }
 
 .stats-legend-dash {
@@ -2156,6 +2213,72 @@ code {
   font-size: 0.65rem;
   line-height: 1.4;
   color: var(--ph-muted);
+}
+
+.sim-reorder-card {
+  background: var(--ph-surface);
+  border: 1px solid var(--ph-card-border);
+  border-radius: 13px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.sim-reorder-head {
+  padding: 7px 11px 5px;
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ph-muted);
+  border-bottom: 1px solid var(--ph-outline-variant);
+}
+
+.sim-reorder-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--ph-outline-variant);
+}
+
+.sim-reorder-row:last-child {
+  border-bottom: 0;
+}
+
+.sim-reorder-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.sim-reorder-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid var(--ph-outline-variant);
+  background: transparent;
+  color: var(--ph-ink);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sim-reorder-btn:hover:not(:disabled) {
+  background: var(--ph-primary);
+  color: var(--ph-on-primary);
+  border-color: var(--ph-primary);
+}
+
+.sim-reorder-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 
 /* Nerd Stats Screen */

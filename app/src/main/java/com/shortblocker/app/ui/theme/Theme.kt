@@ -28,7 +28,9 @@ data class ShortBlockerThemeTokens(
     val switchUncheckedTrack: Color,
     val switchUncheckedBorder: Color,
     val switchUncheckedThumb: Color,
-    val numberFontFamily: FontFamily
+    val numberFontFamily: FontFamily,
+    val destructive: Color,
+    val onDestructive: Color
 )
 
 val LocalShortBlockerThemeTokens = staticCompositionLocalOf {
@@ -67,7 +69,9 @@ private val PureLightTokens = ShortBlockerThemeTokens(
     switchUncheckedTrack = Color(0xFFE4E4DE),
     switchUncheckedBorder = Color(0xFF8A8A84),
     switchUncheckedThumb = Color(0xFF111111),
-    numberFontFamily = FontFamily.Default
+    numberFontFamily = FontFamily.Default,
+    destructive = Color(0xFFB3261E),
+    onDestructive = Color(0xFFFFFFFF)
 )
 
 private val EInkPaperColorScheme = lightColorScheme(
@@ -102,7 +106,9 @@ private val EInkPaperTokens = ShortBlockerThemeTokens(
     switchUncheckedTrack = Color(0xFFE3DAC9),
     switchUncheckedBorder = Color(0xFF8A7D6B),
     switchUncheckedThumb = Color(0xFF1E1B18),
-    numberFontFamily = FontFamily.Monospace
+    numberFontFamily = FontFamily.Monospace,
+    destructive = Color(0xFFA63429),
+    onDestructive = Color(0xFFFFFFFF)
 )
 
 private val OledDarkColorScheme = darkColorScheme(
@@ -137,7 +143,9 @@ private val OledDarkTokens = ShortBlockerThemeTokens(
     switchUncheckedTrack = Color(0xFF1E1E22),
     switchUncheckedBorder = Color(0xFF484852),
     switchUncheckedThumb = Color(0xFFD6D6DE),
-    numberFontFamily = FontFamily.Monospace
+    numberFontFamily = FontFamily.Monospace,
+    destructive = Color(0xFFE57373),
+    onDestructive = Color(0xFF1A0808)
 )
 
 private val MinimalSlateColorScheme = darkColorScheme(
@@ -172,7 +180,9 @@ private val MinimalSlateTokens = ShortBlockerThemeTokens(
     switchUncheckedTrack = Color(0xFF202B38),
     switchUncheckedBorder = Color(0xFF475B73),
     switchUncheckedThumb = Color(0xFFC5D2E0),
-    numberFontFamily = FontFamily.Default
+    numberFontFamily = FontFamily.Default,
+    destructive = Color(0xFFE07A7A),
+    onDestructive = Color(0xFF1A0808)
 )
 
 private val DeepForestColorScheme = darkColorScheme(
@@ -207,7 +217,9 @@ private val DeepForestTokens = ShortBlockerThemeTokens(
     switchUncheckedTrack = Color(0xFF1D2822),
     switchUncheckedBorder = Color(0xFF42594B),
     switchUncheckedThumb = Color(0xFFC2D3C8),
-    numberFontFamily = FontFamily.Default
+    numberFontFamily = FontFamily.Default,
+    destructive = Color(0xFFE07A7A),
+    onDestructive = Color(0xFF1A0808)
 )
 
 fun colorSchemeFor(themeMode: AppThemeMode): ColorScheme = when (themeMode) {

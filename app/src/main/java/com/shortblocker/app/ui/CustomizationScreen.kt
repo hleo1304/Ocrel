@@ -64,32 +64,31 @@ import com.shortblocker.app.data.AppThemeMode
 import com.shortblocker.app.data.BlockTarget
 import com.shortblocker.app.data.BlockerPreferences
 import com.shortblocker.app.data.BlockerSectionId
+import com.shortblocker.app.data.FocusSectionId
 import com.shortblocker.app.data.MainTabId
-import com.shortblocker.app.data.TargetCardStatusKind
 import com.shortblocker.app.ui.theme.LocalShortBlockerThemeTokens
 import com.shortblocker.app.ui.theme.colorSchemeFor
 import com.shortblocker.app.ui.theme.themeTokensFor
 
 @Composable
 fun CustomizationScreen(
+    originTab: MainTabId,
     currentTheme: AppThemeMode,
     currentLanguage: String,
-    orderedSpecialTargets: List<BlockTarget>,
-    hiddenSpecialTargetKeys: Set<String>,
-    specialTargetStatusKinds: Map<BlockTarget, TargetCardStatusKind>,
-    orderedSelectedAppTargets: List<BlockTarget.GenericApp>,
+    visibleSpecialTargets: List<BlockTarget>,
+    installedSelectedAppTargets: List<BlockTarget.GenericApp>,
     statsHiddenTargetKeys: Set<String>,
     passiveStatsTracking: Boolean,
     blockerSectionOrder: List<BlockerSectionId>,
+    focusSectionOrder: List<FocusSectionId>,
     mainTabOrder: List<MainTabId>,
     onSelectTheme: (AppThemeMode) -> Unit,
     onSelectLanguage: (String) -> Unit,
-    onToggleSpecialTargetVisibility: (BlockTarget, Boolean) -> Unit,
-    onOpenAppPicker: () -> Unit,
     onToggleStatsTargetVisibility: (BlockTarget, Boolean) -> Unit,
     onTogglePassiveStatsTracking: (Boolean) -> Unit,
     onUpdateMainTabOrder: (List<MainTabId>) -> Unit,
     onUpdateBlockerSectionOrder: (List<BlockerSectionId>) -> Unit,
+    onUpdateFocusSectionOrder: (List<FocusSectionId>) -> Unit,
     onUpdateSpecialTargetOrder: (List<BlockTarget>) -> Unit,
     onUpdateAppCardOrder: (List<BlockTarget.GenericApp>) -> Unit,
     onResetDefaults: () -> Unit,
@@ -104,8 +103,8 @@ fun CustomizationScreen(
     val tokens = LocalShortBlockerThemeTokens.current
     var showResetConfirmDialog by remember { mutableStateOf(false) }
 
-    val allActiveTargets = remember(orderedSpecialTargets, orderedSelectedAppTargets) {
-        orderedSpecialTargets + orderedSelectedAppTargets
+    val allActiveTargets = remember(visibleSpecialTargets, installedSelectedAppTargets) {
+        visibleSpecialTargets + installedSelectedAppTargets
     }
 
     Surface(
@@ -136,31 +135,89 @@ fun CustomizationScreen(
                     .padding(horizontal = 20.dp, vertical = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                // 1. Visibility of targets & features
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    CustomizationSectionHeader(
-                        title = stringResource(R.string.custom_section_visibility)
-                    )
-                    Text(
-                        text = stringResource(R.string.custom_visibility_hide_note),
-                        color = colors.onSurfaceVariant,
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp
-                    )
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(tokens.cardCornerRadius),
-                        color = colors.surface,
-                        border = BorderStroke(tokens.cardBorderWidth, tokens.cardBorderColor)
-                    ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            orderedSpecialTargets.forEachIndexed { index, target ->
-                                val statusKind = specialTargetStatusKinds[target]
-                                val isForcedLock = BlockerPreferences.isForcedLockStatus(statusKind)
-                                val isVisible = isForcedLock || target.key !in hiddenSpecialTargetKeys
-                                val targetName = remember(target, configuration) { target.getDisplayName(context) }
-                                val targetCd = remember(target, configuration) { targetContentDescription(context, target) }
+                // Zone 1: Contextual settings for the tab Customization was opened from
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    val originTitle = when (originTab) {
+                        MainTabId.BLOCKER -> stringResource(R.string.custom_origin_blocker)
+                        MainTabId.STATS -> stringResource(R.string.custom_origin_stats)
+                        MainTabId.FOCUS -> stringResource(R.string.custom_origin_focus)
+                    }
+                    CustomizationSectionHeader(title = originTitle)
 
+                    when (originTab) {
+                        MainTabId.BLOCKER -> {
+                            ReorderableListCard(
+                                title = stringResource(R.string.custom_order_blocker_sections),
+                                items = blockerSectionOrder,
+                                labelFor = { section ->
+                                    when (section) {
+                                        BlockerSectionId.SPECIAL_TARGETS ->
+                                            stringResource(R.string.custom_section_blocker_special)
+                                        BlockerSectionId.APPS ->
+                                            stringResource(R.string.custom_section_blocker_apps)
+                                    }
+                                },
+                                onMove = { from, to ->
+                                    onUpdateBlockerSectionOrder(moveItem(blockerSectionOrder, from, to))
+                                }
+                            )
+
+                            if (visibleSpecialTargets.size > 1) {
+                                ReorderableListCard(
+                                    title = stringResource(R.string.custom_order_special_targets),
+                                    items = visibleSpecialTargets,
+                                    labelFor = { target ->
+                                        remember(target, configuration) { target.getDisplayName(context) }
+                                    },
+                                    leadingIcon = { target ->
+                                        val cd = remember(target, configuration) {
+                                            targetContentDescription(context, target)
+                                        }
+                                        MonochromeTargetIcon(
+                                            target = target,
+                                            contentDescription = cd,
+                                            tintForVector = colors.onSurface,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    },
+                                    onMove = { from, to ->
+                                        onUpdateSpecialTargetOrder(moveItem(visibleSpecialTargets, from, to))
+                                    }
+                                )
+                            }
+
+                            if (installedSelectedAppTargets.size > 1) {
+                                ReorderableListCard(
+                                    title = stringResource(R.string.custom_order_app_cards),
+                                    items = installedSelectedAppTargets,
+                                    labelFor = { target ->
+                                        remember(target, configuration) { target.getDisplayName(context) }
+                                    },
+                                    leadingIcon = { target ->
+                                        val cd = remember(target, configuration) {
+                                            targetContentDescription(context, target)
+                                        }
+                                        MonochromeTargetIcon(
+                                            target = target,
+                                            contentDescription = cd,
+                                            tintForVector = colors.onSurface,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    },
+                                    onMove = { from, to ->
+                                        onUpdateAppCardOrder(moveItem(installedSelectedAppTargets, from, to))
+                                    }
+                                )
+                            }
+                        }
+
+                        MainTabId.STATS -> {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(tokens.cardCornerRadius),
+                                color = colors.surface,
+                                border = BorderStroke(tokens.cardBorderWidth, tokens.cardBorderColor)
+                            ) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -168,231 +225,153 @@ fun CustomizationScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.weight(1f)
+                                    Column(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .padding(end = 10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(3.dp)
                                     ) {
-                                        MonochromeTargetIcon(
-                                            target = target,
-                                            contentDescription = targetCd,
-                                            tintForVector = colors.onSurface,
-                                            modifier = Modifier.size(22.dp)
+                                        Text(
+                                            text = stringResource(R.string.custom_passive_tracking_title),
+                                            color = colors.onSurface,
+                                            fontSize = 13.sp,
+                                            lineHeight = 17.sp,
+                                            fontWeight = FontWeight.SemiBold
                                         )
-                                        Spacer(modifier = Modifier.width(12.dp))
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = targetName,
-                                                color = colors.onSurface,
-                                                fontSize = 14.sp,
-                                                lineHeight = 18.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                            if (isForcedLock) {
-                                                Spacer(modifier = Modifier.height(2.dp))
+                                        Text(
+                                            text = stringResource(R.string.custom_passive_tracking_subtitle),
+                                            color = colors.onSurfaceVariant,
+                                            fontSize = 11.sp,
+                                            lineHeight = 15.sp
+                                        )
+                                    }
+                                    Switch(
+                                        checked = passiveStatsTracking,
+                                        onCheckedChange = onTogglePassiveStatsTracking,
+                                        colors = monochromeSwitchColors()
+                                    )
+                                }
+                            }
+
+                            if (allActiveTargets.isNotEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.custom_stats_hint),
+                                    color = colors.onSurfaceVariant,
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp
+                                )
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(tokens.cardCornerRadius),
+                                    color = colors.surface,
+                                    border = BorderStroke(tokens.cardBorderWidth, tokens.cardBorderColor)
+                                ) {
+                                    Column(modifier = Modifier.fillMaxWidth()) {
+                                        allActiveTargets.forEachIndexed { index, target ->
+                                            val visibleInStats = target.key !in statsHiddenTargetKeys
+                                            val targetName = remember(target, configuration) {
+                                                target.getDisplayName(context)
+                                            }
+                                            val targetCd = remember(target, configuration) {
+                                                targetContentDescription(context, target)
+                                            }
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
                                                 Row(
                                                     verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                                    modifier = Modifier.weight(1f)
                                                 ) {
-                                                    LockIcon(
-                                                        modifier = Modifier.size(12.dp),
-                                                        tint = colors.onSurfaceVariant
+                                                    MonochromeTargetIcon(
+                                                        target = target,
+                                                        contentDescription = targetCd,
+                                                        tintForVector = colors.onSurface,
+                                                        modifier = Modifier.size(20.dp)
                                                     )
+                                                    Spacer(modifier = Modifier.width(12.dp))
                                                     Text(
-                                                        text = stringResource(R.string.custom_visibility_locked_note),
-                                                        color = colors.onSurfaceVariant,
-                                                        fontSize = 11.sp,
-                                                        lineHeight = 14.sp,
+                                                        text = targetName,
+                                                        color = colors.onSurface,
+                                                        fontSize = 14.sp,
+                                                        lineHeight = 18.sp,
+                                                        fontWeight = FontWeight.Medium,
                                                         maxLines = 1,
                                                         overflow = TextOverflow.Ellipsis
                                                     )
                                                 }
+                                                Spacer(modifier = Modifier.width(10.dp))
+                                                Switch(
+                                                    checked = visibleInStats,
+                                                    onCheckedChange = { checked ->
+                                                        onToggleStatsTargetVisibility(target, checked)
+                                                    },
+                                                    colors = monochromeSwitchColors()
+                                                )
+                                            }
+                                            if (index < allActiveTargets.lastIndex) {
+                                                MonochromeDivider(
+                                                    modifier = Modifier.padding(horizontal = 14.dp)
+                                                )
                                             }
                                         }
                                     }
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Switch(
-                                        checked = isVisible,
-                                        onCheckedChange = { checked ->
-                                            if (!isForcedLock) {
-                                                onToggleSpecialTargetVisibility(target, checked)
-                                            }
-                                        },
-                                        enabled = !isForcedLock,
-                                        colors = monochromeSwitchColors()
-                                    )
-                                }
-
-                                if (index < orderedSpecialTargets.lastIndex) {
-                                    MonochromeDivider(
-                                        modifier = Modifier.padding(horizontal = 14.dp)
-                                    )
                                 }
                             }
                         }
-                    }
 
-                    Button(
-                        onClick = onOpenAppPicker,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(tokens.cardCornerRadius),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = colors.surface,
-                            contentColor = colors.onSurface
-                        ),
-                        border = BorderStroke(tokens.cardBorderWidth, tokens.cardBorderColor),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                        elevation = null
-                    ) {
-                        Text(
-                            text = stringResource(R.string.blocker_manage_apps_button),
-                            fontSize = 13.sp,
-                            lineHeight = 17.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                // 2. Minimalist Themes & Colors
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    CustomizationSectionHeader(
-                        title = stringResource(R.string.custom_section_themes)
-                    )
-                    ThemePickerGrid(
-                        currentTheme = currentTheme,
-                        onSelectTheme = onSelectTheme
-                    )
-                }
-
-                // 3. Language
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    CustomizationSectionHeader(
-                        title = stringResource(R.string.settings_language_label).uppercase()
-                    )
-                    LanguageSegmentedToggle(
-                        currentLanguage = currentLanguage,
-                        onSelectLanguage = onSelectLanguage
-                    )
-                }
-
-                // 4. Stats Charts & Tracking Customization
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    CustomizationSectionHeader(
-                        title = stringResource(R.string.custom_section_stats)
-                    )
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(tokens.cardCornerRadius),
-                        color = colors.surface,
-                        border = BorderStroke(tokens.cardBorderWidth, tokens.cardBorderColor)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(end = 10.dp),
-                                verticalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.custom_passive_tracking_title),
-                                    color = colors.onSurface,
-                                    fontSize = 13.sp,
-                                    lineHeight = 17.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = stringResource(R.string.custom_passive_tracking_subtitle),
-                                    color = colors.onSurfaceVariant,
-                                    fontSize = 11.sp,
-                                    lineHeight = 15.sp
-                                )
-                            }
-                            Switch(
-                                checked = passiveStatsTracking,
-                                onCheckedChange = onTogglePassiveStatsTracking,
-                                colors = monochromeSwitchColors()
+                        MainTabId.FOCUS -> {
+                            ReorderableListCard(
+                                title = stringResource(R.string.custom_order_focus_sections),
+                                items = focusSectionOrder,
+                                labelFor = { section ->
+                                    when (section) {
+                                        FocusSectionId.ROUTINES ->
+                                            stringResource(R.string.custom_section_focus_routines)
+                                        FocusSectionId.DAILY_LIMITS ->
+                                            stringResource(R.string.custom_section_focus_limits)
+                                        FocusSectionId.POMODORO ->
+                                            stringResource(R.string.custom_section_focus_pomodoro)
+                                    }
+                                },
+                                onMove = { from, to ->
+                                    onUpdateFocusSectionOrder(moveItem(focusSectionOrder, from, to))
+                                }
                             )
                         }
                     }
-
-                    Text(
-                        text = stringResource(R.string.custom_stats_hint),
-                        color = colors.onSurfaceVariant,
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp
-                    )
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(tokens.cardCornerRadius),
-                        color = colors.surface,
-                        border = BorderStroke(tokens.cardBorderWidth, tokens.cardBorderColor)
-                    ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            allActiveTargets.forEachIndexed { index, target ->
-                                val visibleInStats = target.key !in statsHiddenTargetKeys
-                                val targetName = remember(target, configuration) { target.getDisplayName(context) }
-                                val targetCd = remember(target, configuration) { targetContentDescription(context, target) }
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        MonochromeTargetIcon(
-                                            target = target,
-                                            contentDescription = targetCd,
-                                            tintForVector = colors.onSurface,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(12.dp))
-                                        Text(
-                                            text = targetName,
-                                            color = colors.onSurface,
-                                            fontSize = 14.sp,
-                                            lineHeight = 18.sp,
-                                            fontWeight = FontWeight.Medium,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Switch(
-                                        checked = visibleInStats,
-                                        onCheckedChange = { checked ->
-                                            onToggleStatsTargetVisibility(target, checked)
-                                        },
-                                        colors = monochromeSwitchColors()
-                                    )
-                                }
-                                if (index < allActiveTargets.lastIndex) {
-                                    MonochromeDivider(
-                                        modifier = Modifier.padding(horizontal = 14.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
                 }
 
-                // 5. Custom Layout & Ordering
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                MonochromeDivider()
+
+                // Zone 2: General settings (always visible)
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     CustomizationSectionHeader(
-                        title = stringResource(R.string.custom_section_layout)
+                        title = stringResource(R.string.custom_section_general)
                     )
+
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CustomizationSectionHeader(
+                            title = stringResource(R.string.custom_section_themes)
+                        )
+                        ThemePickerGrid(
+                            currentTheme = currentTheme,
+                            onSelectTheme = onSelectTheme
+                        )
+                    }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CustomizationSectionHeader(
+                            title = stringResource(R.string.settings_language_label).uppercase()
+                        )
+                        LanguageSegmentedToggle(
+                            currentLanguage = currentLanguage,
+                            onSelectLanguage = onSelectLanguage
+                        )
+                    }
 
                     ReorderableListCard(
                         title = stringResource(R.string.custom_order_main_tabs),
@@ -409,108 +388,27 @@ fun CustomizationScreen(
                         }
                     )
 
-                    ReorderableListCard(
-                        title = stringResource(R.string.custom_order_blocker_sections),
-                        items = blockerSectionOrder,
-                        labelFor = { section ->
-                            when (section) {
-                                BlockerSectionId.SPECIAL_TARGETS -> stringResource(R.string.section_special_targets)
-                                BlockerSectionId.APPS -> stringResource(R.string.section_selected_apps)
-                            }
-                        },
-                        onMove = { from, to ->
-                            onUpdateBlockerSectionOrder(moveItem(blockerSectionOrder, from, to))
-                        }
-                    )
-
-                    ReorderableListCard(
-                        title = stringResource(R.string.custom_order_special_targets),
-                        items = orderedSpecialTargets,
-                        labelFor = { target -> remember(target, configuration) { target.getDisplayName(context) } },
-                        leadingIcon = { target ->
-                            val cd = remember(target, configuration) { targetContentDescription(context, target) }
-                            MonochromeTargetIcon(
-                                target = target,
-                                contentDescription = cd,
-                                tintForVector = colors.onSurface,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        },
-                        onMove = { from, to ->
-                            onUpdateSpecialTargetOrder(moveItem(orderedSpecialTargets, from, to))
-                        }
-                    )
-
-                    if (orderedSelectedAppTargets.size > 1) {
-                        ReorderableListCard(
-                            title = stringResource(R.string.custom_order_app_cards),
-                            items = orderedSelectedAppTargets,
-                            labelFor = { target -> remember(target, configuration) { target.getDisplayName(context) } },
-                            leadingIcon = { target ->
-                                val cd = remember(target, configuration) { targetContentDescription(context, target) }
-                                MonochromeTargetIcon(
-                                    target = target,
-                                    contentDescription = cd,
-                                    tintForVector = colors.onSurface,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            },
-                            onMove = { from, to ->
-                                onUpdateAppCardOrder(moveItem(orderedSelectedAppTargets, from, to))
-                            }
-                        )
-                    } else {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp),
-                            color = colors.surfaceVariant,
-                            border = BorderStroke(1.dp, colors.outlineVariant)
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.custom_order_app_cards),
-                                    color = colors.onSurface,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = stringResource(R.string.custom_order_apps_hint),
-                                    color = colors.onSurfaceVariant,
-                                    fontSize = 12.sp,
-                                    lineHeight = 16.sp
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Reset Display Customization
-                Spacer(modifier = Modifier.height(4.dp))
                     Button(
                         onClick = { showResetConfirmDialog = true },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(tokens.cardCornerRadius),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = colors.surface,
-                            contentColor = colors.onSurface
+                            contentColor = tokens.destructive
                         ),
                         border = BorderStroke(tokens.cardBorderWidth, tokens.cardBorderColor),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                         elevation = null
                     ) {
-                    Text(
-                        text = stringResource(R.string.custom_reset_button),
-                        fontSize = 13.sp,
-                        lineHeight = 17.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                        Text(
+                            text = stringResource(R.string.custom_reset_button),
+                            fontSize = 13.sp,
+                            lineHeight = 17.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -524,7 +422,7 @@ fun CustomizationScreen(
             containerColor = colors.surface,
             titleContentColor = colors.onSurface,
             textContentColor = colors.onSurfaceVariant,
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(tokens.cardCornerRadius),
             title = {
                 Text(
                     text = stringResource(R.string.custom_reset_dialog_title),
@@ -545,10 +443,10 @@ fun CustomizationScreen(
                         showResetConfirmDialog = false
                         onResetDefaults()
                     },
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(tokens.controlCornerRadius),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = colors.primary,
-                        contentColor = colors.onPrimary
+                        containerColor = tokens.destructive,
+                        contentColor = tokens.onDestructive
                     ),
                     elevation = null
                 ) {
@@ -640,9 +538,6 @@ private fun ThemePickerGrid(
                         onClick = { onSelectTheme(mode) },
                         modifier = Modifier.weight(1f)
                     )
-                }
-                if (rowModes.size == 1) {
-                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -837,16 +732,17 @@ private fun LanguageSegmentedToggle(
     onSelectLanguage: (String) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
     val options = listOf(
-        BlockerPreferences.LANG_FR to "FR",
-        BlockerPreferences.LANG_EN to "EN"
+        BlockerPreferences.LANG_FR to "Français",
+        BlockerPreferences.LANG_EN to "English"
     )
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(tokens.cardCornerRadius),
         color = colors.surface,
-        border = BorderStroke(1.dp, colors.outline)
+        border = BorderStroke(tokens.cardBorderWidth, tokens.cardBorderColor)
     ) {
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
             Row(
@@ -863,7 +759,7 @@ private fun LanguageSegmentedToggle(
                         modifier = Modifier
                             .weight(1f)
                             .height(38.dp),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(tokens.controlCornerRadius),
                         color = if (selected) colors.primary else Color.Transparent
                     ) {
                         Box(

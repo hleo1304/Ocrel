@@ -86,10 +86,14 @@ class BlockerPreferencesTest {
 
         val defaults = prefs.getAllManualStates()
         assertEquals(BlockTarget.builtInSpecialTargets.size, defaults.size)
+        assertEquals(6, defaults.size)
         assertTrue(defaults.getValue(BlockTarget.INSTAGRAM_REELS))
         assertTrue(defaults.getValue(BlockTarget.YOUTUBE_SHORTS))
         assertFalse(defaults.getValue(BlockTarget.YOUTUBE_VIDEOS))
         assertTrue(defaults.getValue(BlockTarget.TIKTOK))
+        assertTrue(BlockTarget.TIKTOK.isSurgical)
+        assertFalse(defaults.getValue(BlockTarget.SNAPCHAT_SPOTLIGHT))
+        assertFalse(defaults.getValue(BlockTarget.FACEBOOK_REELS))
 
         // Add dynamic generic applications
         val whatsappPkg = "com.whatsapp"
@@ -107,11 +111,15 @@ class BlockerPreferencesTest {
         assertTrue(prefs.isTargetBlocked(discordTarget))
 
         prefs.setYoutubeVideosBlocked(true)
+        prefs.setSnapchatSpotlightBlocked(true)
+        prefs.setFacebookReelsBlocked(true)
         prefs.setTargetBlocked(whatsappTarget, false)
 
         val updated = prefs.getAllManualStates()
-        assertEquals(6, updated.size)
+        assertEquals(8, updated.size)
         assertTrue(updated.getValue(BlockTarget.YOUTUBE_VIDEOS))
+        assertTrue(updated.getValue(BlockTarget.SNAPCHAT_SPOTLIGHT))
+        assertTrue(updated.getValue(BlockTarget.FACEBOOK_REELS))
         assertFalse(updated.getValue(whatsappTarget))
         assertTrue(updated.getValue(discordTarget))
     }
@@ -173,13 +181,25 @@ class BlockerPreferencesTest {
         val ownPkg = "com.shortblocker.app"
         val dynamicHomeAndDialer = setOf("com.google.android.apps.nexuslauncher", "com.oem.customdialer")
 
-        // Special packages cannot become GenericApp targets
-        assertNull(BlockTarget.forAppPackage(BlockTarget.PACKAGE_INSTAGRAM))
+        // YouTube remains exclusively managed by built-in special targets
         assertNull(BlockTarget.forAppPackage(BlockTarget.PACKAGE_YOUTUBE))
-        for (tiktokPkg in BlockTarget.TIKTOK_PACKAGES) {
-            assertNull(BlockTarget.forAppPackage(tiktokPkg))
-        }
         assertNull(BlockTarget.fromKey("app:${BlockTarget.PACKAGE_YOUTUBE}"))
+        assertTrue(InstalledAppCatalog.shouldExcludePackage(BlockTarget.PACKAGE_YOUTUBE, ownPkg, dynamicHomeAndDialer))
+
+        // Instagram, TikTok (all variants), Snapchat, and Facebook ARE allowed as full-app GenericApp targets
+        assertNotNull(BlockTarget.forAppPackage(BlockTarget.PACKAGE_INSTAGRAM))
+        assertEquals("app:${BlockTarget.PACKAGE_INSTAGRAM}", BlockTarget.forAppPackage(BlockTarget.PACKAGE_INSTAGRAM)!!.key)
+        assertFalse(InstalledAppCatalog.shouldExcludePackage(BlockTarget.PACKAGE_INSTAGRAM, ownPkg, dynamicHomeAndDialer))
+        for (tiktokPkg in BlockTarget.TIKTOK_PACKAGES) {
+            assertNotNull(BlockTarget.forAppPackage(tiktokPkg))
+            assertFalse(InstalledAppCatalog.shouldExcludePackage(tiktokPkg, ownPkg, dynamicHomeAndDialer))
+        }
+        assertNotNull(BlockTarget.forAppPackage(BlockTarget.PACKAGE_SNAPCHAT))
+        assertFalse(InstalledAppCatalog.shouldExcludePackage(BlockTarget.PACKAGE_SNAPCHAT, ownPkg, dynamicHomeAndDialer))
+        for (fbPkg in BlockTarget.FACEBOOK_PACKAGES) {
+            assertNotNull(BlockTarget.forAppPackage(fbPkg))
+            assertFalse(InstalledAppCatalog.shouldExcludePackage(fbPkg, ownPkg, dynamicHomeAndDialer))
+        }
 
         // Critical system packages cannot become GenericApp targets or appear in picker
         assertNull(BlockTarget.forAppPackage("com.android.settings"))
@@ -190,7 +210,6 @@ class BlockerPreferencesTest {
         assertTrue(InstalledAppCatalog.shouldExcludePackage("com.google.android.packageinstaller", ownPkg, dynamicHomeAndDialer))
         assertTrue(InstalledAppCatalog.shouldExcludePackage("com.google.android.apps.nexuslauncher", ownPkg, dynamicHomeAndDialer))
         assertTrue(InstalledAppCatalog.shouldExcludePackage("com.oem.customdialer", ownPkg, dynamicHomeAndDialer))
-        assertTrue(InstalledAppCatalog.shouldExcludePackage(BlockTarget.PACKAGE_INSTAGRAM, ownPkg, dynamicHomeAndDialer))
         assertTrue(InstalledAppCatalog.shouldExcludePackage(BlockTarget.PACKAGE_YOUTUBE, ownPkg, dynamicHomeAndDialer))
 
         // Valid third-party apps and historical games are accepted
@@ -199,6 +218,11 @@ class BlockerPreferencesTest {
         assertEquals(BlockTarget.BRAWL_STARS, BlockTarget.fromKey("brawl_stars"))
         assertEquals(BlockTarget.BRAWL_STARS, BlockTarget.fromKey("app:com.supercell.brawlstars"))
         assertEquals(BlockTarget.YOUTUBE_VIDEOS, BlockTarget.fromKey("youtube_videos"))
+        assertEquals(BlockTarget.TIKTOK, BlockTarget.fromKey("tiktok"))
+        assertEquals(BlockTarget.SNAPCHAT_SPOTLIGHT, BlockTarget.fromKey("snapchat_spotlight"))
+        assertEquals(BlockTarget.FACEBOOK_REELS, BlockTarget.fromKey("facebook_reels"))
+        assertTrue(BlockTarget.SNAPCHAT_SPOTLIGHT.supportsScrolls)
+        assertTrue(BlockTarget.FACEBOOK_REELS.supportsScrolls)
         assertFalse(BlockTarget.YOUTUBE_VIDEOS.supportsScrolls)
         assertNotNull(BlockTarget.fromKey("app:com.whatsapp"))
         assertFalse(BlockTarget.fromKey("app:com.whatsapp")!!.supportsScrolls)
@@ -208,7 +232,12 @@ class BlockerPreferencesTest {
         assertFalse(prefs.addSelectedApp(ownPkg))
         assertFalse(prefs.addSelectedApp("com.android.settings"))
         assertFalse(prefs.addSelectedApp(BlockTarget.PACKAGE_YOUTUBE))
-        assertTrue(prefs.getSelectedAppPackages().isEmpty())
+        assertTrue(prefs.addSelectedApp(BlockTarget.PACKAGE_INSTAGRAM, "Instagram"))
+        assertTrue(prefs.addSelectedApp(BlockTarget.PACKAGE_TIKTOK_MUSICAL, "TikTok"))
+        assertEquals(
+            listOf(BlockTarget.PACKAGE_INSTAGRAM, BlockTarget.PACKAGE_TIKTOK_MUSICAL),
+            prefs.getSelectedAppPackages()
+        )
     }
 
     @Test
@@ -314,5 +343,43 @@ class BlockerPreferencesTest {
 
         prefs.setPassiveStatsTrackingEnabled(false)
         assertFalse(prefs.isPassiveStatsTrackingEnabled())
+    }
+
+    @Test
+    fun hideBlockedNotifications_defaultsToFalsePersistsAndSurvivesDisplayReset() {
+        val store = InMemoryPrefsStore()
+        val prefs = BlockerPreferences(store)
+
+        assertFalse(prefs.isHideBlockedNotificationsEnabled())
+
+        prefs.setHideBlockedNotificationsEnabled(true)
+        assertTrue(prefs.isHideBlockedNotificationsEnabled())
+        assertTrue(BlockerPreferences(store).isHideBlockedNotificationsEnabled())
+
+        // Display customization reset must not wipe notification hiding preference
+        prefs.resetDisplayCustomization()
+        assertTrue(prefs.isHideBlockedNotificationsEnabled())
+
+        prefs.setHideBlockedNotificationsEnabled(false)
+        assertFalse(prefs.isHideBlockedNotificationsEnabled())
+    }
+
+    @Test
+    fun tikTokSurgicalMigration_preservesExistingKeyAndCoexistsWithFullAppTarget() {
+        val store = InMemoryPrefsStore()
+        // Pre-existing v1.2.1 user disabled TikTok manually under legacy key "block_tiktok"
+        store.seedInt(BlockerPreferences.KEY_BLOCK_TIKTOK, 0)
+
+        val prefs = BlockerPreferences(store, ownPackageName = "com.shortblocker.app")
+        assertFalse(prefs.isTikTokBlocked())
+        assertEquals(BlockTarget.TikTok, BlockTarget.fromKey("tiktok"))
+        assertTrue(BlockTarget.TikTok.isSurgical)
+
+        // Adding full-app TikTok does NOT collide with surgical TikTok Feed
+        assertTrue(prefs.addSelectedApp(BlockTarget.PACKAGE_TIKTOK_MUSICAL, "TikTok"))
+        val fullTikTok = BlockTarget.forAppPackage(BlockTarget.PACKAGE_TIKTOK_MUSICAL)!!
+        assertTrue(prefs.isTargetBlocked(fullTikTok))
+        assertFalse(prefs.isTargetBlocked(BlockTarget.TikTok))
+        assertFalse(fullTikTok.key == BlockTarget.TikTok.key)
     }
 }

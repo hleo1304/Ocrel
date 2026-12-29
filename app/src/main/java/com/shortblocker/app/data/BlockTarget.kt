@@ -25,7 +25,8 @@ sealed class BlockTarget : Comparable<BlockTarget> {
 
     /**
      * Kept as an alias for [supportsScrolls]: true only for vertical short-video feeds
-     * (`instagram_reels`, `youtube_shorts`, `tiktok`), never for `youtube_videos` or `app:<pkg>`.
+     * (`instagram_reels`, `youtube_shorts`, `tiktok`, `snapchat_spotlight`, `facebook_reels`),
+     * never for `youtube_videos` or `app:<pkg>`.
      */
     val isShortVideo: Boolean
         get() = supportsScrolls
@@ -93,13 +94,39 @@ sealed class BlockTarget : Comparable<BlockTarget> {
         override val key: String = KEY_TIKTOK
         override val supportsScrolls: Boolean = true
         override val isBuiltInSpecial: Boolean = true
-        override val isSurgical: Boolean = false
+        override val isSurgical: Boolean = true
         override val defaultManualBlocked: Boolean = true
-        override val fallbackDisplayName: String = "TikTok"
+        override val fallbackDisplayName: String = "TikTok Feed"
         override val packageNames: Set<String> = TIKTOK_PACKAGES
 
         @StringRes
         override fun labelResOrNull(): Int = R.string.label_tiktok
+    }
+
+    data object SnapchatSpotlight : BlockTarget() {
+        override val key: String = KEY_SNAPCHAT_SPOTLIGHT
+        override val supportsScrolls: Boolean = true
+        override val isBuiltInSpecial: Boolean = true
+        override val isSurgical: Boolean = true
+        override val defaultManualBlocked: Boolean = false
+        override val fallbackDisplayName: String = "Snapchat Spotlight"
+        override val packageNames: Set<String> = setOf(PACKAGE_SNAPCHAT)
+
+        @StringRes
+        override fun labelResOrNull(): Int = R.string.label_snapchat_spotlight
+    }
+
+    data object FacebookReels : BlockTarget() {
+        override val key: String = KEY_FACEBOOK_REELS
+        override val supportsScrolls: Boolean = true
+        override val isBuiltInSpecial: Boolean = true
+        override val isSurgical: Boolean = true
+        override val defaultManualBlocked: Boolean = false
+        override val fallbackDisplayName: String = "Facebook Reels"
+        override val packageNames: Set<String> = FACEBOOK_PACKAGES
+
+        @StringRes
+        override fun labelResOrNull(): Int = R.string.label_facebook_reels
     }
 
     data class GenericApp(val packageName: String) : BlockTarget() {
@@ -118,7 +145,7 @@ sealed class BlockTarget : Comparable<BlockTarget> {
         override val isSurgical: Boolean = false
         override val defaultManualBlocked: Boolean = true
         override val fallbackDisplayName: String =
-            LEGACY_GAME_FALLBACK_NAMES[packageName] ?: humanizePackageSegment(packageName)
+            KNOWN_APP_FALLBACK_NAMES[packageName] ?: humanizePackageSegment(packageName)
         override val packageNames: Set<String> = setOf(packageName)
 
         @StringRes
@@ -168,6 +195,8 @@ sealed class BlockTarget : Comparable<BlockTarget> {
         const val KEY_YOUTUBE_SHORTS = "youtube_shorts"
         const val KEY_YOUTUBE_VIDEOS = "youtube_videos"
         const val KEY_TIKTOK = "tiktok"
+        const val KEY_SNAPCHAT_SPOTLIGHT = "snapchat_spotlight"
+        const val KEY_FACEBOOK_REELS = "facebook_reels"
 
         const val LEGACY_KEY_BRAWL_STARS = "brawl_stars"
         const val LEGACY_KEY_CLASH_OF_CLANS = "clash_of_clans"
@@ -178,6 +207,9 @@ sealed class BlockTarget : Comparable<BlockTarget> {
         const val PACKAGE_TIKTOK_MUSICAL = "com.zhiliaoapp.musically"
         const val PACKAGE_TIKTOK_TRILL = "com.ss.android.ugc.trill"
         const val PACKAGE_TIKTOK_GO = "com.zhiliaoapp.musically.go"
+        const val PACKAGE_SNAPCHAT = "com.snapchat.android"
+        const val PACKAGE_FACEBOOK = "com.facebook.katana"
+        const val PACKAGE_FACEBOOK_LITE = "com.facebook.lite"
 
         val TIKTOK_PACKAGES: Set<String> = setOf(
             PACKAGE_TIKTOK_MUSICAL,
@@ -185,11 +217,19 @@ sealed class BlockTarget : Comparable<BlockTarget> {
             PACKAGE_TIKTOK_GO
         )
 
-        val SPECIAL_MANAGED_PACKAGES: Set<String> = buildSet {
-            add(PACKAGE_INSTAGRAM)
-            add(PACKAGE_YOUTUBE)
-            addAll(TIKTOK_PACKAGES)
-        }
+        val FACEBOOK_PACKAGES: Set<String> = setOf(
+            PACKAGE_FACEBOOK,
+            PACKAGE_FACEBOOK_LITE
+        )
+
+        /**
+         * Packages exclusively managed by built-in special targets (never offered as full-app targets).
+         * Instagram, TikTok, Snapchat, and Facebook ARE allowed as full-app GenericApp targets
+         * with deterministic priority over their surgical feed blockers.
+         */
+        val SPECIAL_MANAGED_PACKAGES: Set<String> = setOf(
+            PACKAGE_YOUTUBE
+        )
 
         /**
          * Critical system packages that must never be offered or blocked as generic apps.
@@ -232,10 +272,17 @@ sealed class BlockTarget : Comparable<BlockTarget> {
             PACKAGE_CLASH_ROYALE to LEGACY_KEY_CLASH_ROYALE
         )
 
-        private val LEGACY_GAME_FALLBACK_NAMES: Map<String, String> = mapOf(
+        private val KNOWN_APP_FALLBACK_NAMES: Map<String, String> = mapOf(
             PACKAGE_BRAWL_STARS to "Brawl Stars",
             PACKAGE_CLASH_OF_CLANS to "Clash of Clans",
-            PACKAGE_CLASH_ROYALE to "Clash Royale"
+            PACKAGE_CLASH_ROYALE to "Clash Royale",
+            PACKAGE_INSTAGRAM to "Instagram",
+            PACKAGE_TIKTOK_MUSICAL to "TikTok",
+            PACKAGE_TIKTOK_TRILL to "TikTok",
+            PACKAGE_TIKTOK_GO to "TikTok Lite",
+            PACKAGE_SNAPCHAT to "Snapchat",
+            PACKAGE_FACEBOOK to "Facebook",
+            PACKAGE_FACEBOOK_LITE to "Facebook Lite"
         )
 
         val INSTAGRAM_REELS: BlockTarget
@@ -246,6 +293,10 @@ sealed class BlockTarget : Comparable<BlockTarget> {
             get() = YoutubeVideos
         val TIKTOK: BlockTarget
             get() = TikTok
+        val SNAPCHAT_SPOTLIGHT: BlockTarget
+            get() = SnapchatSpotlight
+        val FACEBOOK_REELS: BlockTarget
+            get() = FacebookReels
 
         val BRAWL_STARS: GenericApp by lazy { GenericApp(PACKAGE_BRAWL_STARS) }
         val CLASH_OF_CLANS: GenericApp by lazy { GenericApp(PACKAGE_CLASH_OF_CLANS) }
@@ -256,7 +307,9 @@ sealed class BlockTarget : Comparable<BlockTarget> {
                 InstagramReels,
                 YoutubeShorts,
                 YoutubeVideos,
-                TikTok
+                TikTok,
+                SnapchatSpotlight,
+                FacebookReels
             )
         }
 
@@ -264,7 +317,9 @@ sealed class BlockTarget : Comparable<BlockTarget> {
             listOf(
                 InstagramReels,
                 YoutubeShorts,
-                TikTok
+                TikTok,
+                SnapchatSpotlight,
+                FacebookReels
             )
         }
 
@@ -329,6 +384,8 @@ sealed class BlockTarget : Comparable<BlockTarget> {
                 KEY_YOUTUBE_SHORTS -> YoutubeShorts
                 KEY_YOUTUBE_VIDEOS -> YoutubeVideos
                 KEY_TIKTOK -> TikTok
+                KEY_SNAPCHAT_SPOTLIGHT -> SnapchatSpotlight
+                KEY_FACEBOOK_REELS -> FacebookReels
                 LEGACY_KEY_BRAWL_STARS -> BRAWL_STARS
                 LEGACY_KEY_CLASH_OF_CLANS -> CLASH_OF_CLANS
                 LEGACY_KEY_CLASH_ROYALE -> CLASH_ROYALE
@@ -375,7 +432,9 @@ sealed class BlockTarget : Comparable<BlockTarget> {
             YoutubeShorts -> 1
             YoutubeVideos -> 2
             TikTok -> 3
-            is GenericApp -> 4
+            SnapchatSpotlight -> 4
+            FacebookReels -> 5
+            is GenericApp -> 6
         }
 
         private fun humanizePackageSegment(packageName: String): String {

@@ -17,18 +17,23 @@
       tabs: { blocker: 'Bloqueur', stats: 'Stats', focus: 'Focus' },
       secSpecial: 'VIDÉOS & FLUX',
       secApps: 'APPLICATIONS',
+      addSpecialCd: 'Gérer les vidéos et flux',
+      addAppsCd: 'Ajouter ou gérer les applications',
+      specialPickerTitle: 'Vidéos & Flux',
+      specialPickerSub: 'Choisissez les flux affichés dans votre onglet Bloqueur.',
+      specialPickerLocked: 'Verrouillé par Focus',
       emptyApps: 'Aucune application ajoutée pour le moment.',
       manageApps: '+ Ajouter / Gérer les applications',
       bulkEnable: 'Tout activer',
       bulkDisable: 'Tout désactiver',
-      bulkSettingsCd: 'Configurer les cibles du bouton rapide',
-      bulkSettingsTitle: 'Cibles du bouton rapide',
-      bulkSettingsSub: 'Choisissez quels volets sont concernés par Tout activer / Tout désactiver.',
-      bulkNoneSelected: "Aucun volet sélectionné pour l'action rapide.",
-      bulkLockedOne: '1 volet est resté verrouillé (focus, routine ou quota actif).',
-      bulkLockedMany: '{n} volets sont restés verrouillés (focus, routine ou quota actif).',
-      bulkAllEnabled: 'Toutes les cibles sélectionnées activées',
-      bulkAllDisabled: 'Cibles déverrouillées désactivées',
+      bulkSettingsCd: 'Configurer le bouton rapide',
+      bulkSettingsTitle: 'Bouton rapide',
+      bulkSettingsSub: 'Choisissez les apps et flux pilotés par Tout activer / Tout désactiver.',
+      bulkNoneSelected: 'Aucun élément sélectionné pour le bouton rapide.',
+      bulkLockedOne: '1 élément est resté verrouillé (focus, routine ou limite).',
+      bulkLockedMany: '{n} éléments sont restés verrouillés (focus, routine ou limite).',
+      bulkAllEnabled: 'Tous les éléments sélectionnés activés',
+      bulkAllDisabled: 'Éléments déverrouillés désactivés',
       selectAll: 'Tout sélectionner',
       deselectAll: 'Tout désélectionner',
       focusBanner: 'Mode Focus actif - fin dans {t}',
@@ -36,21 +41,25 @@
       lockedRoutine: 'Déblocage dans 1h20',
       quotaExhausted: 'Temps écoulé',
       quotaRemaining: 'Il reste {m} min',
-      versionUpToDate: 'v1.2.1 - À jour',
-      changelogTitle: 'Nouveautés de la mise à jour',
+      versionUpToDate: 'v1.2.2 - À jour',
+      changelogTitle: 'Nouveautés',
       changelogCd: 'Voir les nouveautés',
       changelogItems: [
+        'Blocage chirurgical étendu au Flux TikTok, Snapchat Spotlight et Facebook Reels',
+        'Blocage complet possible pour Instagram, TikTok, Snapchat et Facebook en plus de vos autres apps',
+        'Notifications masquées et différées en option (100 % local, désactivé par défaut)',
+        'Boutons [+] par section sur Bloqueur et Personnalisation contextuelle par onglet',
         '5 thèmes raffinés avec aperçu miniature (Studio Clair, Papier Éditorial, Charbon OLED, Ardoise Nordique, Forêt Sombre)',
-        "Refonte de l'écran Analyse détaillée (distribution 24h sur 7 jours glissants, moyennes par jour)",
-        'Série de protection avec période de grâce de 30 minutes (ex. app bancaire)',
-        'Option de suivi passif temps/scrolls (désactivée par défaut pour préserver la batterie)',
-        'Boîte de divulgation préalable Accessibilité et finitions UI/UX / TalkBack',
-        "Sélecteur d'applications amélioré, vidéos YouTube longues, quotas par jour et langue FR/EN"
+        'Analyse détaillée 24h sur 7 jours glissants, Auj. présélectionné dans Stats et série de protection (marge 30 min)'
       ],
       ytVideosName: 'YouTube Vidéos',
       ytVideosShort: 'YT Vidéos',
       ytShortsShort: 'YT Shorts',
-      pickerTitle: 'Choisir des applications',
+      tiktokFeedName: 'Flux TikTok',
+      tiktokShort: 'TikTok',
+      spotlightShort: 'Spotlight',
+      fbReelsShort: 'FB Reels',
+      pickerTitle: 'Applications',
       pickerSearch: 'Rechercher une application...',
       pickerEmpty: 'Aucune application correspondante.',
       pickerCount: '{n} sélectionnée(s)',
@@ -65,25 +74,46 @@
       settingsTitle: 'Paramètres',
       serviceLabel: "Service d'accessibilité",
       serviceActive: 'Actif',
-      serviceBtn: 'Paramètres',
+      serviceBtn: 'Réglages Android',
       serviceToast: "Service d'accessibilité actif - 100 % local, désactivable à tout moment",
+      blockedNotifsLabel: 'Notifications des apps bloquées',
+      blockedNotifsOff: 'Désactivé',
+      blockedNotifsOn: 'Masquées puis affichées au déblocage',
+      blockedNotifsToastOn: 'Notifications des apps bloquées masquées (100 % local)',
+      blockedNotifsToastOff: 'Notifications différées désactivées',
       customLabel: 'Personnalisation',
       versionLabel: 'Version',
       statsLabel: 'Statistiques',
-      feedbackAction: 'Proposer un feedback',
+      feedbackAction: 'Partager un retour',
       resetTitle: 'Réinitialiser les stats ?',
       resetMsg: "Tous les compteurs et l'historique local seront remis à zéro.",
       resetDone: 'Statistiques réinitialisées',
       customTitle: 'Personnalisation',
-      customThemes: 'THÈMES RAFFINÉS',
+      customOriginBlocker: 'ONGLET BLOQUEUR',
+      customOriginStats: 'ONGLET STATS',
+      customOriginFocus: 'ONGLET FOCUS',
+      customGeneral: 'GÉNÉRAL',
+      customThemes: 'THÈMES',
       customLang: 'LANGUE',
-      customVis: 'CIBLES ET VISIBILITÉ',
-      customVisNote: 'Masquer une cible intégrée désactive aussi son blocage manuel.',
-      customVisLocked: 'Verrouillée par une règle Focus active',
+      customMainTabs: 'ONGLETS PRINCIPAUX',
+      customBlockerSections: 'SECTIONS DU BLOQUEUR',
+      customFocusSections: 'SECTIONS DE FOCUS',
+      customOrderSpecial: 'VIDÉOS & FLUX',
+      customOrderApps: 'APPLICATIONS',
+      customSecSpecial: 'Vidéos & Flux',
+      customSecApps: 'Applications',
+      customSecRoutines: 'Routines',
+      customSecLimits: 'Limites quotidiennes',
+      customSecPomodoro: 'Pomodoro',
+      customMoveUp: 'Monter',
+      customMoveDown: 'Descendre',
+      customPassiveTitle: "Suivre l'activité même sans blocage actif",
+      customPassiveSub: 'Désactivé par défaut pour préserver la batterie lorsque les bloqueurs sont coupés.',
+      customVisLocked: 'Verrouillé par une règle Focus active',
       customStats: 'GRAPHIQUES ET FILTRES STATS',
-      customStatsHint: 'Choisissez les cibles affichées dans les graphiques et filtres Stats.',
-      customReset: "Réinitialiser l'affichage par défaut",
-      customResetToast: 'Affichage réinitialisé par défaut',
+      customStatsHint: 'Choisissez les apps et flux affichés dans vos statistiques.',
+      customReset: "Réinitialiser l'affichage",
+      customResetToast: 'Affichage réinitialisé',
       themeActive: 'Actif',
       themes: {
         pure_light: 'Studio Clair',
@@ -121,7 +151,7 @@
       statsJustNow: "à l'instant",
       statsMinsAgo: 'il y a 12 min',
       statsNoData: 'Aucune donnée enregistrée.',
-      statsAllHidden: 'Toutes les cibles sont masquées dans Stats. Réactivez-les dans Paramètres > Personnalisation.',
+      statsAllHidden: 'Toutes les apps et flux sont masqués dans Stats. Réactivez-les dans Paramètres > Personnalisation.',
       statsNerdHint: 'Astuce : 10 clics rapides ou appui long sur Stats',
       daysShortChart: ['Jeu', 'Ven', 'Sam', 'Dim', 'Lun', 'Mar', 'Auj.'],
       daysFullChart: ['Jeudi', 'Vendredi', 'Samedi', 'Dimanche', 'Lundi', 'Mardi', "Aujourd'hui"],
@@ -132,15 +162,15 @@
       focusPomoActive: 'Actif',
       focusPomoStart: 'Démarrer',
       focusPomoStop: 'Arrêter',
-      focusPomoNote: 'Verrouille toutes les cibles sans notification.',
+      focusPomoNote: 'Verrouille toutes vos apps et flux sans notification.',
       focusLimitNone: 'Aucune',
       focusLimitPerDayBadge: 'Par jour',
       focusLimitConsumed: "Aujourd'hui : {u} min / {l} min",
-      focusLimitTodayOff: "Aucune limite aujourd'hui (par jour)",
+      focusLimitTodayOff: "Pas de limite aujourd'hui",
       focusLimitSubtitle: 'Limite quotidienne',
       focusLimitModeUniform: 'Tous les jours',
       focusLimitModePerDay: 'Par jour',
-      focusLimitDayGroup: 'JOUR OU GROUPE',
+      focusLimitDayGroup: 'JOURS',
       focusLimitWeekdays: 'Lun - Ven',
       focusLimitWeekend: 'Sam - Dim',
       focusLimitPresets: 'DURÉES RAPIDES',
@@ -148,8 +178,8 @@
       focusRoutineNew: 'Nouvelle routine',
       focusRoutineEdit: 'Modifier la routine',
       focusRoutineName: 'Nom',
-      focusRoutineSlot: 'Créneau',
-      focusRoutineApps: 'APPLICATIONS',
+      focusRoutineSlot: 'Horaire',
+      focusRoutineApps: 'APPS & FLUX',
       focusRoutineDeleted: 'Routine supprimée',
       focusRoutineSaved: 'Routine enregistrée',
       deleteAction: 'Supprimer',
@@ -159,7 +189,7 @@
       toastQuotaOut: '{app} bloqué - Temps écoulé',
       toastLockedPomo: 'Verrouillé pendant la session Pomodoro',
       toastLockedRoutine: 'Bloqueur {app} activé - fin dans 1h20',
-      toastPomoStart: 'Pomodoro actif : toutes les cibles verrouillées',
+      toastPomoStart: 'Pomodoro actif : toutes vos apps et flux sont verrouillés',
       toastPomoStop: 'Session Pomodoro arrêtée',
       toastPomoDur: 'Durée Pomodoro réglée sur {m} min',
       toastLimitSaved: 'Limite {app} enregistrée',
@@ -167,28 +197,31 @@
       toastAppRemoved: '{app} retirée du bloqueur',
       toastTheme: 'Thème : {name}',
       nerdTitle: 'Analyse détaillée',
-      nerdSecHourly: 'DISTRIBUTION 24H',
+      nerdSecHourly: 'DISTRIBUTION 24H (7J)',
       nerdChartAria: 'Distribution sur 24 heures',
       nerdPeak: 'Pic : {p}',
       nerdTotal: 'Total : {t}',
       nerdSelectedHour: 'Sélection {h} : {v}',
       nerdHeatmap: 'Heatmap horaire',
       nerdHeatLegend: 'faible -> fort',
-      nerdSecMetrics: 'MÉTRIQUES AVANCÉES',
-      nerdScrollSpeed: 'VITESSE DE SCROLL (/MIN)',
+      nerdSecMetrics: 'MÉTRIQUES CLÉS',
+      nerdScrollSpeed: 'VITESSE DE SCROLL',
       nerdImpulsivity: "INDICE D'IMPULSIVITÉ",
       nerdBursts: 'Relances rapides (< 5 min) : {n}',
-      nerdPeakShare: 'Sur heure de pic : {p} %',
+      nerdPeakShare: "Sur l'heure de pic : {p} %",
       nerdWdWe: 'Semaine vs week-end',
       nerdWdWeRatio: 'WE x{r}',
       nerdWeekday: 'SEMAINE',
       nerdWeekend: 'WEEK-END',
+      nerdStreakTitle: 'Série de protection',
+      nerdStreakSub: 'Jours consécutifs protégés (marge de 30 min pour les pauses courtes).',
+      nerdStreakVal: '14 j',
       nerdSecInsights: 'DONNÉES CROISÉES & ANALYSES',
       nerdProtected: 'TEMPS PROTÉGÉ ESTIMÉ (7J)',
       nerdProtectedBasis: 'Estimation : 3 min gagnées par blocage.',
-      nerdTimeShare: 'Part de temps par cible',
+      nerdTimeShare: 'Répartition du temps',
       nerdTransfers: "Reports d'usage observés",
-      nerdTransferRow: 'Fort : {h} / Faible : {l} (x{x})'
+      nerdTransferRow: 'Fort blocage : {h}/j contre {l}/j (x{x})'
     },
     en: {
       demoBadge: 'Demo',
@@ -197,18 +230,23 @@
       tabs: { blocker: 'Blocker', stats: 'Stats', focus: 'Focus' },
       secSpecial: 'VIDEOS & FEEDS',
       secApps: 'APPLICATIONS',
-      emptyApps: 'No custom application added yet.',
+      addSpecialCd: 'Manage videos and feeds',
+      addAppsCd: 'Add or manage apps',
+      specialPickerTitle: 'Videos & Feeds',
+      specialPickerSub: 'Choose which video feeds appear in your Blocker tab.',
+      specialPickerLocked: 'Locked by Focus',
+      emptyApps: 'No apps added yet.',
       manageApps: '+ Add / Manage applications',
       bulkEnable: 'Enable all',
       bulkDisable: 'Disable all',
-      bulkSettingsCd: 'Configure quick toggle targets',
-      bulkSettingsTitle: 'Quick toggle targets',
-      bulkSettingsSub: 'Choose which targets are affected by Enable all / Disable all.',
-      bulkNoneSelected: 'No target selected for quick toggle.',
-      bulkLockedOne: '1 target remained locked (active focus, routine or quota).',
-      bulkLockedMany: '{n} targets remained locked (active focus, routine or quota).',
-      bulkAllEnabled: 'All selected targets enabled',
-      bulkAllDisabled: 'Unlocked targets disabled',
+      bulkSettingsCd: 'Configure quick toggle',
+      bulkSettingsTitle: 'Quick toggle',
+      bulkSettingsSub: 'Choose which apps and feeds are controlled by Enable all / Disable all.',
+      bulkNoneSelected: 'No item selected for quick toggle.',
+      bulkLockedOne: '1 item remained locked (focus, routine, or limit).',
+      bulkLockedMany: '{n} items remained locked (focus, routine, or limit).',
+      bulkAllEnabled: 'All selected items enabled',
+      bulkAllDisabled: 'Unlocked items disabled',
       selectAll: 'Select all',
       deselectAll: 'Deselect all',
       focusBanner: 'Focus mode active - ends in {t}',
@@ -216,23 +254,27 @@
       lockedRoutine: 'Unlocks in 1h20',
       quotaExhausted: "Time's up",
       quotaRemaining: '{m} min left',
-      versionUpToDate: 'v1.2.1 - Up to date',
+      versionUpToDate: 'v1.2.2 - Up to date',
       changelogTitle: "What's new",
       changelogCd: "View what's new",
       changelogItems: [
+        'Surgical blocking expanded to TikTok Feed, Snapchat Spotlight, and Facebook Reels',
+        'Optional full-app blocking for Instagram, TikTok, Snapchat, and Facebook alongside any installed app',
+        'Opt-in hidden & deferred notifications for blocked apps (100% local, off by default)',
+        'Section [+] buttons on Blocker and contextual Customization per tab',
         '5 refined themes with miniature UI previews (Pure Studio, Editorial Paper, OLED Charcoal, Nordic Slate, Deep Forest)',
-        'Overhauled Detailed insights screen with rolling 7-day 24h distribution and daily averages',
-        'Protection streak with 30-minute grace period for brief pauses (e.g. banking apps)',
-        'Optional passive tracking toggle (off by default for strict battery standby)',
-        'Prominent Accessibility disclosure dialog and UI/UX accessibility polish',
-        'Enhanced app picker, YouTube long-form toggle, per-day quotas, and FR/EN language'
+        'Rolling 7-day 24h Detailed insights, Today preselected in Stats, and 30-min protection streak buffer'
       ],
       ytVideosName: 'YouTube Videos',
       ytVideosShort: 'YT Videos',
       ytShortsShort: 'YT Shorts',
-      pickerTitle: 'Select applications',
-      pickerSearch: 'Search an application...',
-      pickerEmpty: 'No matching application found.',
+      tiktokFeedName: 'TikTok Feed',
+      tiktokShort: 'TikTok',
+      spotlightShort: 'Spotlight',
+      fbReelsShort: 'FB Reels',
+      pickerTitle: 'Select apps',
+      pickerSearch: 'Search an app...',
+      pickerEmpty: 'No matching app found.',
       pickerCount: '{n} selected',
       clearSearchAria: 'Clear search',
       done: 'Done',
@@ -245,8 +287,13 @@
       settingsTitle: 'Settings',
       serviceLabel: 'Accessibility service',
       serviceActive: 'Active',
-      serviceBtn: 'Settings',
+      serviceBtn: 'Android settings',
       serviceToast: 'Accessibility service active - 100% local, toggleable anytime',
+      blockedNotifsLabel: 'Blocked app notifications',
+      blockedNotifsOff: 'Off',
+      blockedNotifsOn: 'Hidden and shown on unlock',
+      blockedNotifsToastOn: 'Blocked app notifications hidden (100% local)',
+      blockedNotifsToastOff: 'Deferred notifications disabled',
       customLabel: 'Customization',
       versionLabel: 'Version',
       statsLabel: 'Statistics',
@@ -255,14 +302,30 @@
       resetMsg: 'All counters and local history will be reset to zero.',
       resetDone: 'Statistics reset',
       customTitle: 'Customization',
-      customThemes: 'REFINED THEMES',
+      customOriginBlocker: 'BLOCKER TAB',
+      customOriginStats: 'STATS TAB',
+      customOriginFocus: 'FOCUS TAB',
+      customGeneral: 'GENERAL',
+      customThemes: 'THEMES',
       customLang: 'LANGUAGE',
-      customVis: 'TARGETS & VISIBILITY',
-      customVisNote: 'Hiding a built-in target also disables its manual blocking.',
+      customMainTabs: 'MAIN TABS',
+      customBlockerSections: 'BLOCKER SECTIONS',
+      customFocusSections: 'FOCUS SECTIONS',
+      customOrderSpecial: 'VIDEOS & FEEDS',
+      customOrderApps: 'APPLICATIONS',
+      customSecSpecial: 'Videos & Feeds',
+      customSecApps: 'Applications',
+      customSecRoutines: 'Routines',
+      customSecLimits: 'Daily limits',
+      customSecPomodoro: 'Pomodoro',
+      customMoveUp: 'Move up',
+      customMoveDown: 'Move down',
+      customPassiveTitle: 'Track activity even when blocking is off',
+      customPassiveSub: 'Off by default to save battery when blockers are paused.',
       customVisLocked: 'Locked by active Focus rule',
       customStats: 'STATS CHARTS & FILTERS',
-      customStatsHint: 'Choose which targets appear in Stats charts and filters.',
-      customReset: 'Reset display to defaults',
+      customStatsHint: 'Choose which apps and feeds appear in Stats.',
+      customReset: 'Reset display',
       customResetToast: 'Display reset to defaults',
       themeActive: 'Active',
       themes: {
@@ -301,7 +364,7 @@
       statsJustNow: 'just now',
       statsMinsAgo: '12 min ago',
       statsNoData: 'No recorded activity.',
-      statsAllHidden: 'All targets are hidden in Stats. Re-enable them in Settings > Customization.',
+      statsAllHidden: 'All apps and feeds are hidden in Stats. Re-enable them in Settings > Customization.',
       statsNerdHint: 'Tip: 10 quick taps or long press on Stats',
       daysShortChart: ['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Today'],
       daysFullChart: ['Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Today'],
@@ -312,15 +375,15 @@
       focusPomoActive: 'Active',
       focusPomoStart: 'Start',
       focusPomoStop: 'Stop',
-      focusPomoNote: 'Locks all targets without notifications.',
+      focusPomoNote: 'Locks all your apps and feeds without notifications.',
       focusLimitNone: 'None',
       focusLimitPerDayBadge: 'By day',
       focusLimitConsumed: 'Today: {u} min / {l} min',
-      focusLimitTodayOff: 'No limit today (by day)',
+      focusLimitTodayOff: 'No limit today',
       focusLimitSubtitle: 'Daily limit',
       focusLimitModeUniform: 'Every day',
       focusLimitModePerDay: 'By day',
-      focusLimitDayGroup: 'DAY OR GROUP',
+      focusLimitDayGroup: 'DAYS',
       focusLimitWeekdays: 'Mon - Fri',
       focusLimitWeekend: 'Sat - Sun',
       focusLimitPresets: 'QUICK DURATIONS',
@@ -329,7 +392,7 @@
       focusRoutineEdit: 'Edit routine',
       focusRoutineName: 'Name',
       focusRoutineSlot: 'Schedule',
-      focusRoutineApps: 'APPLICATIONS',
+      focusRoutineApps: 'APPS & FEEDS',
       focusRoutineDeleted: 'Routine deleted',
       focusRoutineSaved: 'Routine saved',
       deleteAction: 'Delete',
@@ -339,7 +402,7 @@
       toastQuotaOut: "{app} blocked - Time's up",
       toastLockedPomo: 'Locked during Pomodoro session',
       toastLockedRoutine: '{app} blocker active - ends in 1h20',
-      toastPomoStart: 'Pomodoro active: all targets locked',
+      toastPomoStart: 'Pomodoro active: all apps and feeds locked',
       toastPomoStop: 'Pomodoro session stopped',
       toastPomoDur: 'Pomodoro duration set to {m} min',
       toastLimitSaved: '{app} limit saved',
@@ -347,15 +410,15 @@
       toastAppRemoved: '{app} removed from blocker',
       toastTheme: 'Theme: {name}',
       nerdTitle: 'Detailed insights',
-      nerdSecHourly: '24H DISTRIBUTION',
+      nerdSecHourly: '24H DISTRIBUTION (7D)',
       nerdChartAria: '24-hour distribution',
       nerdPeak: 'Peak: {p}',
       nerdTotal: 'Total: {t}',
       nerdSelectedHour: 'Selected {h}: {v}',
       nerdHeatmap: 'Hourly heatmap',
       nerdHeatLegend: 'low -> high',
-      nerdSecMetrics: 'ADVANCED METRICS',
-      nerdScrollSpeed: 'SCROLL SPEED (/MIN)',
+      nerdSecMetrics: 'KEY METRICS',
+      nerdScrollSpeed: 'SCROLL SPEED',
       nerdImpulsivity: 'IMPULSIVITY INDEX',
       nerdBursts: 'Rapid bursts (< 5 min): {n}',
       nerdPeakShare: 'Peak share: {p}%',
@@ -363,12 +426,15 @@
       nerdWdWeRatio: 'WE {r}x',
       nerdWeekday: 'WEEKDAY',
       nerdWeekend: 'WEEKEND',
+      nerdStreakTitle: 'Protection streak',
+      nerdStreakSub: 'Consecutive days protected (30-min grace buffer for short pauses).',
+      nerdStreakVal: '14 d',
       nerdSecInsights: 'CROSS-DATA & INSIGHTS',
       nerdProtected: 'ESTIMATED PROTECTED TIME (7D)',
       nerdProtectedBasis: 'Estimate: 3 min saved per block.',
-      nerdTimeShare: 'Time share by target',
+      nerdTimeShare: 'Time share',
       nerdTransfers: 'Observed usage transfers',
-      nerdTransferRow: 'High: {h} / Low: {l} ({x}x)'
+      nerdTransferRow: 'High block days: {h}/d vs {l}/d ({x}x)'
     }
   };
 
@@ -471,18 +537,58 @@
     },
     {
       id: 'tiktok',
-      name: 'TikTok',
-      shortName: 'TikTok',
+      nameKey: 'tiktokFeedName',
+      shortNameKey: 'tiktokShort',
       supportsScrolls: true,
       defaultManual: true,
       usedMin: 0,
       blocked7d: [3, 2, 2, 3, 2, 1, 3],
       time7d: [14, 9, 10, 12, 11, 9, 9],
       scrolls7d: [20, 15, 16, 18, 16, 13, 14]
+    },
+    {
+      id: 'snapchat_spotlight',
+      name: 'Snapchat Spotlight',
+      shortNameKey: 'spotlightShort',
+      supportsScrolls: true,
+      defaultManual: true,
+      usedMin: 0,
+      blocked7d: [2, 1, 2, 1, 2, 1, 2],
+      time7d: [8, 6, 7, 5, 8, 6, 5],
+      scrolls7d: [14, 10, 12, 9, 13, 10, 9]
+    },
+    {
+      id: 'facebook_reels',
+      name: 'Facebook Reels',
+      shortNameKey: 'fbReelsShort',
+      supportsScrolls: true,
+      defaultManual: false,
+      usedMin: 0,
+      blocked7d: [1, 1, 0, 1, 1, 0, 1],
+      time7d: [5, 4, 3, 6, 4, 3, 4],
+      scrolls7d: [9, 7, 5, 10, 8, 6, 7]
     }
   ];
 
   var APP_CATALOG = [
+    {
+      id: 'instagram_app',
+      icon: 'insta',
+      name: 'Instagram',
+      pkg: 'com.instagram.android',
+      usedMin: 0,
+      blocked7d: [2, 1, 2, 1, 2, 1, 2],
+      time7d: [14, 10, 12, 11, 13, 10, 9]
+    },
+    {
+      id: 'tiktok_app',
+      icon: 'tiktok',
+      name: 'TikTok',
+      pkg: 'com.zhiliaoapp.musically',
+      usedMin: 0,
+      blocked7d: [2, 1, 1, 2, 1, 1, 2],
+      time7d: [11, 8, 9, 12, 10, 8, 7]
+    },
     {
       id: 'brawl',
       name: 'Brawl Stars',
@@ -583,7 +689,14 @@
     lang: 'fr',
     theme: 'pure_light',
     activeTab: 'blocker',
-    hiddenSpecialIds: [],
+    customOriginTab: 'blocker',
+    passiveStatsTracking: false,
+    hideBlockedNotifications: false,
+    mainTabOrder: ['blocker', 'stats', 'focus'],
+    blockerSectionOrder: ['special', 'apps'],
+    focusSectionOrder: ['routines', 'quotas', 'pomodoro'],
+    specialTargetOrder: ['insta', 'yt_shorts', 'tiktok', 'snapchat_spotlight', 'facebook_reels', 'yt_videos'],
+    hiddenSpecialIds: ['yt_videos'],
     statsHiddenTargetIds: [],
     selectedAppIds: ['netflix', 'snapchat', 'twitch', 'brawl'],
     manualStates: {
@@ -591,6 +704,8 @@
       yt_shorts: false,
       yt_videos: false,
       tiktok: true,
+      snapchat_spotlight: true,
+      facebook_reels: false,
       netflix: true,
       snapchat: true,
       twitch: false,
@@ -723,8 +838,20 @@
     return target.shortName || target.name;
   }
 
+  function getOrderedSpecialTargets() {
+    var out = [];
+    for (var i = 0; i < state.specialTargetOrder.length; i++) {
+      var sp = getSpecialTarget(state.specialTargetOrder[i]);
+      if (sp) out.push(sp);
+    }
+    for (var j = 0; j < SPECIAL_TARGETS.length; j++) {
+      if (out.indexOf(SPECIAL_TARGETS[j]) === -1) out.push(SPECIAL_TARGETS[j]);
+    }
+    return out;
+  }
+
   function getVisibleSpecialTargets() {
-    return SPECIAL_TARGETS.filter(function (t) {
+    return getOrderedSpecialTargets().filter(function (t) {
       return state.hiddenSpecialIds.indexOf(t.id) === -1 || isTargetForceLocked(t.id);
     });
   }
@@ -743,7 +870,22 @@
   }
 
   function getAllConfiguredTargets() {
-    return SPECIAL_TARGETS.concat(getSelectedAppTargets());
+    return getOrderedSpecialTargets().concat(getSelectedAppTargets());
+  }
+
+  function getTargetIconId(target) {
+    if (!target) return '';
+    return target.icon || target.id;
+  }
+
+  function moveInArray(arr, fromIdx, toIdx) {
+    if (fromIdx < 0 || toIdx < 0 || fromIdx >= arr.length || toIdx >= arr.length || fromIdx === toIdx) {
+      return arr;
+    }
+    var copy = arr.slice();
+    var item = copy.splice(fromIdx, 1)[0];
+    copy.splice(toIdx, 0, item);
+    return copy;
   }
 
   function getTodayLimit(targetId) {
@@ -954,6 +1096,7 @@
           '</svg>'
         );
       case 'snapchat':
+      case 'snapchat_spotlight':
         return (
           '<svg ' + common + '>' +
           '<path d="M12 4a5 5 0 0 1 5 5v3.5c0 1.4 1.2 2.2 2 2.6-.7.8-1.8 1.1-2.8 1.2-.5 1.2-1.8 1.7-4.2 1.7s-3.7-.5-4.2-1.7c-1-.1-2.1-.4-2.8-1.2.8-.4 2-1.2 2-2.6V9a5 5 0 0 1 5-5z"></path>' +
@@ -974,6 +1117,7 @@
           '</svg>'
         );
       case 'facebook':
+      case 'facebook_reels':
         return (
           '<svg ' + common + '>' +
           '<path d="M14.5 20v-7h2.5l.5-3h-3V8.2c0-.9.4-1.5 1.6-1.5H17.5V4h-2.3C12.7 4 11.5 5.4 11.5 7.9V10H9v3h2.5v7"></path>' +
@@ -1067,13 +1211,15 @@
     var tabList = root.querySelector('.app-tabs');
     if (tabList) {
       tabList.setAttribute('aria-label', tr('tabsAria'));
-    }
-
-    var tabLabels = tr('tabs');
-    var tabBtns = root.querySelectorAll('[data-sim-tab]');
-    for (var i = 0; i < tabBtns.length; i++) {
-      var tabId = tabBtns[i].getAttribute('data-sim-tab');
-      if (tabLabels[tabId]) tabBtns[i].textContent = tabLabels[tabId];
+      var tabLabels = tr('tabs');
+      for (var t = 0; t < state.mainTabOrder.length; t++) {
+        var tid = state.mainTabOrder[t];
+        var btn = tabList.querySelector('[data-sim-tab="' + tid + '"]');
+        if (btn) {
+          if (tabLabels[tid]) btn.textContent = tabLabels[tid];
+          tabList.appendChild(btn);
+        }
+      }
     }
   }
 
@@ -1136,7 +1282,7 @@
 
     return (
       '<div class="app-row">' +
-      '<div class="app-row-icon">' + svgIcon(target.id, 16) + '</div>' +
+      '<div class="app-row-icon">' + svgIcon(getTargetIconId(target), 16) + '</div>' +
       '<div class="app-row-info">' +
       '<div class="app-row-title">' + escapeHtml(name) + '</div>' +
       subHtml +
@@ -1192,31 +1338,53 @@
       '</div>'
     );
 
-    if (visibleSpecials.length > 0) {
-      parts.push('<div class="app-section-label">' + escapeHtml(tr('secSpecial')) + '</div>');
-      parts.push(
-        '<div class="app-list-card">' +
-        visibleSpecials.map(renderBlockerRow).join('') +
-        '</div>'
-      );
+    for (var sIdx = 0; sIdx < state.blockerSectionOrder.length; sIdx++) {
+      var secId = state.blockerSectionOrder[sIdx];
+      if (secId === 'special') {
+        parts.push(
+          '<div class="app-section-head">' +
+          '<div class="app-section-label">' + escapeHtml(tr('secSpecial')) + '</div>' +
+          '<button type="button" class="app-section-add" data-open-modal="special_picker" aria-label="' +
+          escapeHtml(tr('addSpecialCd')) +
+          '" title="' +
+          escapeHtml(tr('addSpecialCd')) +
+          '">+</button>' +
+          '</div>'
+        );
+        if (visibleSpecials.length > 0) {
+          parts.push(
+            '<div class="app-list-card">' +
+            visibleSpecials.map(renderBlockerRow).join('') +
+            '</div>'
+          );
+        }
+      } else if (secId === 'apps') {
+        parts.push(
+          '<div class="app-section-head">' +
+          '<div class="app-section-label">' + escapeHtml(tr('secApps')) + '</div>' +
+          '<button type="button" class="app-section-add" data-open-modal="app_picker" aria-label="' +
+          escapeHtml(tr('addAppsCd')) +
+          '" title="' +
+          escapeHtml(tr('addAppsCd')) +
+          '">+</button>' +
+          '</div>'
+        );
+        if (selectedApps.length === 0) {
+          parts.push('<div class="app-empty-card">' + escapeHtml(tr('emptyApps')) + '</div>');
+          parts.push(
+            '<button type="button" class="app-outline-cta" data-open-modal="app_picker">' +
+            escapeHtml(tr('manageApps')) +
+            '</button>'
+          );
+        } else {
+          parts.push(
+            '<div class="app-list-card">' +
+            selectedApps.map(renderBlockerRow).join('') +
+            '</div>'
+          );
+        }
+      }
     }
-
-    parts.push('<div class="app-section-label">' + escapeHtml(tr('secApps')) + '</div>');
-    if (selectedApps.length === 0) {
-      parts.push('<div class="app-empty-card">' + escapeHtml(tr('emptyApps')) + '</div>');
-    } else {
-      parts.push(
-        '<div class="app-list-card">' +
-        selectedApps.map(renderBlockerRow).join('') +
-        '</div>'
-      );
-    }
-
-    parts.push(
-      '<button type="button" class="app-outline-cta" data-open-modal="app_picker">' +
-      escapeHtml(tr('manageApps')) +
-      '</button>'
-    );
 
     parts.push(
       '<div class="app-version-footer">' +
@@ -1237,7 +1405,7 @@
   // ---------------------------------------------------------------------------
   function getEligibleStatsTargets(metric) {
     var base = metric === 'scrolls'
-      ? SPECIAL_TARGETS.filter(function (t) {
+      ? getVisibleSpecialTargets().filter(function (t) {
           return t.supportsScrolls;
         })
       : getAllVisibleTargets();
@@ -1331,6 +1499,10 @@
       '<rect width="5" height="5" fill="var(--ph-bg)"></rect>' +
       '<line x1="0" y1="0" x2="0" y2="5" stroke="var(--ph-ink)" stroke-width="1.8"></line>' +
       '</pattern>' +
+      '<pattern id="sim-horiz-hatch" width="5" height="5" patternUnits="userSpaceOnUse">' +
+      '<rect width="5" height="5" fill="var(--ph-bg)"></rect>' +
+      '<line x1="0" y1="2.5" x2="5" y2="2.5" stroke="var(--ph-ink)" stroke-width="1.5"></line>' +
+      '</pattern>' +
       '</defs>'
     );
 
@@ -1369,8 +1541,8 @@
         var recList = daySeries[i];
         var barCount = recList.length;
         if (barCount > 0) {
-          var bw = barCount === 1 ? 14 : (barCount === 2 ? 9 : 7);
-          var gap = 2;
+          var bw = barCount === 1 ? 14 : (barCount === 2 ? 9 : (barCount === 3 ? 7 : 4.6));
+          var gap = barCount > 3 ? 1.4 : 2;
           var startX = cx - (bw * barCount + gap * (barCount - 1)) / 2;
           for (var b = 0; b < barCount; b++) {
             var item = recList[b];
@@ -1382,12 +1554,16 @@
                 barFill = 'fill="url(#sim-yt-hatch)" stroke="var(--ph-ink)" stroke-width="1"';
               } else if (item.id === 'tiktok') {
                 barFill = 'fill="var(--ph-bg)" stroke="var(--ph-ink)" stroke-width="1.2"';
+              } else if (item.id === 'snapchat_spotlight') {
+                barFill = 'fill="url(#sim-horiz-hatch)" stroke="var(--ph-ink)" stroke-width="1"';
+              } else if (item.id === 'facebook_reels') {
+                barFill = 'fill="var(--ph-bar-secondary)" stroke="var(--ph-ink)" stroke-width="0.9"';
               } else {
                 barFill = 'fill="var(--ph-ink)"';
               }
             }
             parts.push(
-              '<rect x="' + bx.toFixed(1) + '" y="' + (plotBottom - hBar).toFixed(1) + '" width="' + bw + '" height="' + hBar.toFixed(1) + '" rx="1.5" ' + barFill + '></rect>'
+              '<rect x="' + bx.toFixed(1) + '" y="' + (plotBottom - hBar).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hBar.toFixed(1) + '" rx="1.5" ' + barFill + '></rect>'
             );
           }
         }
@@ -1400,6 +1576,10 @@
           fillAttr = 'fill="url(#sim-yt-hatch)" stroke="var(--ph-ink)" stroke-width="1.1"';
         } else if (val > 0 && filter === 'tiktok') {
           fillAttr = 'fill="var(--ph-bg)" stroke="var(--ph-ink)" stroke-width="1.3"';
+        } else if (val > 0 && filter === 'snapchat_spotlight') {
+          fillAttr = 'fill="url(#sim-horiz-hatch)" stroke="var(--ph-ink)" stroke-width="1.1"';
+        } else if (val > 0 && filter === 'facebook_reels') {
+          fillAttr = 'fill="var(--ph-bar-secondary)" stroke="var(--ph-ink)" stroke-width="1"';
         }
         parts.push(
           '<rect x="' + (cx - singleW / 2).toFixed(1) + '" y="' + (plotBottom - hS).toFixed(1) + '" width="' + singleW + '" height="' + hS.toFixed(1) + '" rx="2" ' + fillAttr + '></rect>'
@@ -1529,7 +1709,13 @@
             var swClass =
               t.id === 'yt_shorts'
                 ? 'stats-legend-swatch--hatched'
-                : (t.id === 'tiktok' ? 'stats-legend-swatch--outline' : 'stats-legend-swatch--solid');
+                : (t.id === 'tiktok'
+                  ? 'stats-legend-swatch--outline'
+                  : (t.id === 'snapchat_spotlight'
+                    ? 'stats-legend-swatch--horiz'
+                    : (t.id === 'facebook_reels'
+                      ? 'stats-legend-swatch--soft'
+                      : 'stats-legend-swatch--solid')));
             return (
               '<span class="stats-legend-item"><span class="stats-legend-swatch ' +
               swClass +
@@ -1580,7 +1766,7 @@
         });
         return (
           '<div class="stats-app-row">' +
-          '<div class="app-row-icon">' + svgIcon(t.id, 15) + '</div>' +
+          '<div class="app-row-icon">' + svgIcon(getTargetIconId(t), 15) + '</div>' +
           '<div class="app-row-info"><div class="app-row-title">' + escapeHtml(getTargetName(t)) + '</div></div>' +
           '<div class="stats-app-count">' + escapeHtml(periodStr) + '</div>' +
           '</div>'
@@ -1663,7 +1849,8 @@
         var overflow = Math.max(0, validTargets.length - shown.length);
         var iconsHtml = shown
           .map(function (tid) {
-            return '<span class="focus-routine-mini-icon">' + svgIcon(tid, 11) + '</span>';
+            var tObj = getTargetById(tid);
+            return '<span class="focus-routine-mini-icon">' + svgIcon(getTargetIconId(tObj) || tid, 11) + '</span>';
           })
           .join('');
         if (overflow > 0) {
@@ -1718,7 +1905,7 @@
 
         return (
           '<div class="focus-quota-row" data-open-limit="' + escapeHtml(t.id) + '">' +
-          '<div class="app-row-icon">' + svgIcon(t.id, 15) + '</div>' +
+          '<div class="app-row-icon">' + svgIcon(getTargetIconId(t), 15) + '</div>' +
           '<div class="app-row-info">' +
           '<div class="app-row-title">' + escapeHtml(getTargetName(t)) + '</div>' +
           subLine +
@@ -1743,51 +1930,61 @@
       })
       .join('');
 
-    panel.innerHTML =
-      '<div class="focus-accordion' + (routinesOpen ? ' is-open' : '') + '">' +
-      '<div class="focus-acc-header" role="button" tabindex="0" aria-expanded="' + (routinesOpen ? 'true' : 'false') + '" data-acc-toggle="routines">' +
-      '<div class="focus-acc-title-wrap">' +
-      '<span class="focus-acc-title">' + escapeHtml(tr('focusRoutines')) + '</span>' +
-      '<span class="focus-acc-badge">' + state.routines.length + '</span>' +
-      '</div>' +
-      '<div class="focus-acc-actions">' +
-      '<button type="button" class="focus-acc-add" data-routine-add="1" aria-label="' + escapeHtml(tr('focusRoutineNew')) + '">+</button>' +
-      '<span class="focus-acc-chevron" aria-hidden="true">' + svgIcon('chevron', 15) + '</span>' +
-      '</div>' +
-      '</div>' +
-      '<div class="focus-acc-body"><div class="focus-acc-inner">' + routinesHtml + '</div></div>' +
-      '</div>' +
-      '<div class="focus-accordion' + (quotasOpen ? ' is-open' : '') + '">' +
-      '<div class="focus-acc-header" role="button" tabindex="0" aria-expanded="' + (quotasOpen ? 'true' : 'false') + '" data-acc-toggle="quotas">' +
-      '<div class="focus-acc-title-wrap">' +
-      '<span class="focus-acc-title">' + escapeHtml(tr('focusLimits')) + '</span>' +
-      (setQuotaCount > 0 ? '<span class="focus-acc-badge">' + setQuotaCount + '</span>' : '') +
-      '</div>' +
-      '<div class="focus-acc-actions">' +
-      '<span class="focus-acc-chevron" aria-hidden="true">' + svgIcon('chevron', 15) + '</span>' +
-      '</div>' +
-      '</div>' +
-      '<div class="focus-acc-body"><div class="focus-acc-inner">' + quotasHtml + '</div></div>' +
-      '</div>' +
-      '<div class="focus-accordion' + (pomoOpen ? ' is-open' : '') + '">' +
-      '<div class="focus-acc-header" role="button" tabindex="0" aria-expanded="' + (pomoOpen ? 'true' : 'false') + '" data-acc-toggle="pomodoro">' +
-      '<div class="focus-acc-title-wrap">' +
-      '<span class="focus-acc-title">' + escapeHtml(tr('focusPomo')) + '</span>' +
-      (pomo.running ? '<span class="focus-acc-badge is-highlight">' + escapeHtml(tr('focusPomoActive')) + '</span>' : '') +
-      '</div>' +
-      '<div class="focus-acc-actions">' +
-      '<span class="focus-acc-chevron" aria-hidden="true">' + svgIcon('chevron', 15) + '</span>' +
-      '</div>' +
-      '</div>' +
-      '<div class="focus-acc-body"><div class="focus-acc-inner">' +
-      '<div class="focus-pomo-durations">' + pomoDurations + '</div>' +
-      '<div class="focus-pomo-timer" id="sim-pomo-timer">' + formatMMSS(pomo.remainingSec) + '</div>' +
-      '<button type="button" class="focus-pomo-cta' + (pomo.running ? ' is-running' : '') + '" id="sim-pomo-cta">' +
-      escapeHtml(pomo.running ? tr('focusPomoStop') : tr('focusPomoStart')) +
-      '</button>' +
-      '<p class="focus-pomo-note">' + escapeHtml(tr('focusPomoNote')) + '</p>' +
-      '</div></div>' +
-      '</div>';
+    var sectionBlocks = {
+      routines:
+        '<div class="focus-accordion' + (routinesOpen ? ' is-open' : '') + '">' +
+        '<div class="focus-acc-header" role="button" tabindex="0" aria-expanded="' + (routinesOpen ? 'true' : 'false') + '" data-acc-toggle="routines">' +
+        '<div class="focus-acc-title-wrap">' +
+        '<span class="focus-acc-title">' + escapeHtml(tr('focusRoutines')) + '</span>' +
+        '<span class="focus-acc-badge">' + state.routines.length + '</span>' +
+        '</div>' +
+        '<div class="focus-acc-actions">' +
+        '<button type="button" class="focus-acc-add" data-routine-add="1" aria-label="' + escapeHtml(tr('focusRoutineNew')) + '">+</button>' +
+        '<span class="focus-acc-chevron" aria-hidden="true">' + svgIcon('chevron', 15) + '</span>' +
+        '</div>' +
+        '</div>' +
+        '<div class="focus-acc-body"><div class="focus-acc-inner">' + routinesHtml + '</div></div>' +
+        '</div>',
+      quotas:
+        '<div class="focus-accordion' + (quotasOpen ? ' is-open' : '') + '">' +
+        '<div class="focus-acc-header" role="button" tabindex="0" aria-expanded="' + (quotasOpen ? 'true' : 'false') + '" data-acc-toggle="quotas">' +
+        '<div class="focus-acc-title-wrap">' +
+        '<span class="focus-acc-title">' + escapeHtml(tr('focusLimits')) + '</span>' +
+        (setQuotaCount > 0 ? '<span class="focus-acc-badge">' + setQuotaCount + '</span>' : '') +
+        '</div>' +
+        '<div class="focus-acc-actions">' +
+        '<span class="focus-acc-chevron" aria-hidden="true">' + svgIcon('chevron', 15) + '</span>' +
+        '</div>' +
+        '</div>' +
+        '<div class="focus-acc-body"><div class="focus-acc-inner">' + quotasHtml + '</div></div>' +
+        '</div>',
+      pomodoro:
+        '<div class="focus-accordion' + (pomoOpen ? ' is-open' : '') + '">' +
+        '<div class="focus-acc-header" role="button" tabindex="0" aria-expanded="' + (pomoOpen ? 'true' : 'false') + '" data-acc-toggle="pomodoro">' +
+        '<div class="focus-acc-title-wrap">' +
+        '<span class="focus-acc-title">' + escapeHtml(tr('focusPomo')) + '</span>' +
+        (pomo.running ? '<span class="focus-acc-badge is-highlight">' + escapeHtml(tr('focusPomoActive')) + '</span>' : '') +
+        '</div>' +
+        '<div class="focus-acc-actions">' +
+        '<span class="focus-acc-chevron" aria-hidden="true">' + svgIcon('chevron', 15) + '</span>' +
+        '</div>' +
+        '</div>' +
+        '<div class="focus-acc-body"><div class="focus-acc-inner">' +
+        '<div class="focus-pomo-durations">' + pomoDurations + '</div>' +
+        '<div class="focus-pomo-timer" id="sim-pomo-timer">' + formatMMSS(pomo.remainingSec) + '</div>' +
+        '<button type="button" class="focus-pomo-cta' + (pomo.running ? ' is-running' : '') + '" id="sim-pomo-cta">' +
+        escapeHtml(pomo.running ? tr('focusPomoStop') : tr('focusPomoStart')) +
+        '</button>' +
+        '<p class="focus-pomo-note">' + escapeHtml(tr('focusPomoNote')) + '</p>' +
+        '</div></div>' +
+        '</div>'
+    };
+
+    panel.innerHTML = state.focusSectionOrder
+      .map(function (secKey) {
+        return sectionBlocks[secKey] || '';
+      })
+      .join('');
   }
 
   // ---------------------------------------------------------------------------
@@ -1819,6 +2016,18 @@
         '<button type="button" class="sim-btn" data-settings-service="1">' + escapeHtml(tr('serviceBtn')) + '</button>' +
         '</div>' +
         '<div class="sim-setting-row">' +
+        '<div>' +
+        '<div class="sim-setting-label">' + escapeHtml(tr('blockedNotifsLabel')) + '</div>' +
+        '<div class="sim-setting-status">' + escapeHtml(state.hideBlockedNotifications ? tr('blockedNotifsOn') : tr('blockedNotifsOff')) + '</div>' +
+        '</div>' +
+        renderSwitch(
+          state.hideBlockedNotifications,
+          tr('blockedNotifsLabel'),
+          'data-settings-notifs-toggle="1"',
+          false
+        ) +
+        '</div>' +
+        '<div class="sim-setting-row">' +
         '<div class="sim-setting-label">' + escapeHtml(tr('customLabel')) + '</div>' +
         '<button type="button" class="sim-btn sim-btn--primary" data-open-overlay="customization">' + escapeHtml(tr('open')) + '</button>' +
         '</div>' +
@@ -1840,6 +2049,35 @@
         '<button type="button" class="sim-btn sim-btn--ghost" data-close-modal="1">' + escapeHtml(tr('close')) + '</button>' +
         '</div>' +
         '</div>';
+    } else if (m.type === 'special_picker') {
+      var spRows = SPECIAL_TARGETS.map(function (t) {
+        var locked = isTargetForceLocked(t.id);
+        var visible = locked || state.hiddenSpecialIds.indexOf(t.id) === -1;
+        return (
+          '<div class="sim-picker-row" data-vis-toggle="' + escapeHtml(t.id) + '">' +
+          '<div class="app-row-icon">' + svgIcon(getTargetIconId(t), 15) + '</div>' +
+          '<div class="app-row-info">' +
+          '<div class="app-row-title">' + escapeHtml(getTargetName(t)) + '</div>' +
+          (locked ? '<div class="app-row-sub is-locked">' + escapeHtml(tr('specialPickerLocked')) + '</div>' : '') +
+          '</div>' +
+          renderSwitch(visible, getTargetName(t), 'tabindex="-1"', locked) +
+          '</div>'
+        );
+      }).join('');
+
+      html =
+        '<div class="sim-modal" role="dialog" aria-modal="true">' +
+        '<div class="sim-modal-head"><div>' +
+        '<div class="sim-modal-title">' + escapeHtml(tr('specialPickerTitle')) + '</div>' +
+        '<div class="sim-modal-sub">' + escapeHtml(tr('specialPickerSub')) + '</div>' +
+        '</div></div>' +
+        '<div class="sim-modal-body">' +
+        '<div class="sim-picker-list">' + spRows + '</div>' +
+        '</div>' +
+        '<div class="sim-modal-foot">' +
+        '<button type="button" class="sim-btn sim-btn--primary" data-close-modal="1">' + escapeHtml(tr('done')) + '</button>' +
+        '</div>' +
+        '</div>';
     } else if (m.type === 'reset_confirm') {
       html =
         '<div class="sim-modal" role="dialog" aria-modal="true">' +
@@ -1856,7 +2094,7 @@
         '<div class="sim-modal" role="dialog" aria-modal="true">' +
         '<div class="sim-modal-head"><div>' +
         '<div class="sim-modal-title">' + escapeHtml(tr('changelogTitle')) + '</div>' +
-        '<div class="sim-modal-sub">v1.2.0</div>' +
+        '<div class="sim-modal-sub">v1.2.2</div>' +
         '</div></div>' +
         '<div class="sim-modal-body">' +
         '<ul class="sim-changelog-list">' +
@@ -1886,7 +2124,7 @@
                 var selected = state.selectedAppIds.indexOf(app.id) !== -1;
                 return (
                   '<div class="sim-picker-row" data-picker-toggle="' + escapeHtml(app.id) + '">' +
-                  '<div class="app-row-icon">' + svgIcon(app.id, 15) + '</div>' +
+                  '<div class="app-row-icon">' + svgIcon(getTargetIconId(app), 15) + '</div>' +
                   '<div class="app-row-info"><div class="app-row-title">' + escapeHtml(app.name) + '</div></div>' +
                   renderSwitch(selected, app.name, 'tabindex="-1"', false) +
                   '</div>'
@@ -1919,7 +2157,7 @@
           var isIncl = draftIncl.indexOf(t.id) !== -1;
           return (
             '<div class="sim-picker-row" data-bulk-draft-toggle="' + escapeHtml(t.id) + '">' +
-            '<div class="app-row-icon">' + svgIcon(t.id, 15) + '</div>' +
+            '<div class="app-row-icon">' + svgIcon(getTargetIconId(t), 15) + '</div>' +
             '<div class="app-row-info"><div class="app-row-title">' + escapeHtml(getTargetName(t)) + '</div></div>' +
             renderSwitch(isIncl, getTargetName(t), 'tabindex="-1"', false) +
             '</div>'
@@ -2034,7 +2272,7 @@
         '<div class="sim-modal" role="dialog" aria-modal="true">' +
         '<div class="sim-modal-head">' +
         '<div style="display:flex;align-items:center;gap:9px;min-width:0;">' +
-        '<div class="app-row-icon">' + svgIcon(target.id, 15) + '</div>' +
+        '<div class="app-row-icon">' + svgIcon(getTargetIconId(target), 15) + '</div>' +
         '<div>' +
         '<div class="sim-modal-sub">' + escapeHtml(tr('focusLimitSubtitle')) + '</div>' +
         '<div class="sim-modal-title">' + escapeHtml(getTargetName(target)) + '</div>' +
@@ -2059,7 +2297,7 @@
           var sel = rTargets.indexOf(t.id) !== -1;
           return (
             '<div class="sim-picker-row" data-routine-target-toggle="' + escapeHtml(t.id) + '">' +
-            '<div class="app-row-icon">' + svgIcon(t.id, 14) + '</div>' +
+            '<div class="app-row-icon">' + svgIcon(getTargetIconId(t), 14) + '</div>' +
             '<div class="app-row-info"><div class="app-row-title">' + escapeHtml(getTargetName(t)) + '</div></div>' +
             renderSwitch(sel, getTargetName(t), 'tabindex="-1"', false) +
             '</div>'
@@ -2108,7 +2346,133 @@
   // ---------------------------------------------------------------------------
   // Full-Screen Overlays (CustomizationScreen & NerdStatsScreen)
   // ---------------------------------------------------------------------------
+  function renderReorderCard(title, listKind, items, labelFn, iconFn) {
+    var rows = items
+      .map(function (item, idx) {
+        var isFirst = idx === 0;
+        var isLast = idx === items.length - 1;
+        return (
+          '<div class="sim-reorder-row">' +
+          (iconFn ? '<div class="app-row-icon">' + iconFn(item) + '</div>' : '') +
+          '<div class="app-row-info"><div class="app-row-title">' + escapeHtml(labelFn(item)) + '</div></div>' +
+          '<div class="sim-reorder-btns">' +
+          '<button type="button" class="sim-reorder-btn" data-reorder-list="' + listKind + '" data-reorder-from="' + idx + '" data-reorder-dir="-1" aria-label="' + escapeHtml(tr('customMoveUp')) + '"' + (isFirst ? ' disabled' : '') + '>&#8593;</button>' +
+          '<button type="button" class="sim-reorder-btn" data-reorder-list="' + listKind + '" data-reorder-from="' + idx + '" data-reorder-dir="1" aria-label="' + escapeHtml(tr('customMoveDown')) + '"' + (isLast ? ' disabled' : '') + '>&#8595;</button>' +
+          '</div>' +
+          '</div>'
+        );
+      })
+      .join('');
+    return (
+      '<div class="sim-reorder-card">' +
+      '<div class="sim-reorder-head">' + escapeHtml(title) + '</div>' +
+      rows +
+      '</div>'
+    );
+  }
+
   function renderCustomizationOverlay() {
+    var origin = state.customOriginTab || state.activeTab || 'blocker';
+    var originHeader =
+      origin === 'stats'
+        ? tr('customOriginStats')
+        : (origin === 'focus' ? tr('customOriginFocus') : tr('customOriginBlocker'));
+
+    var contextualHtml = '';
+    if (origin === 'blocker') {
+      contextualHtml += renderReorderCard(
+        tr('customBlockerSections'),
+        'blocker_sections',
+        state.blockerSectionOrder,
+        function (sec) {
+          return sec === 'special' ? tr('customSecSpecial') : tr('customSecApps');
+        },
+        null
+      );
+
+      var visSpecial = getVisibleSpecialTargets();
+      if (visSpecial.length > 1) {
+        contextualHtml += renderReorderCard(
+          tr('customOrderSpecial'),
+          'special_targets',
+          visSpecial,
+          function (t) {
+            return getTargetName(t);
+          },
+          function (t) {
+            return svgIcon(getTargetIconId(t), 14);
+          }
+        );
+      }
+
+      var selApps = getSelectedAppTargets();
+      if (selApps.length > 1) {
+        contextualHtml += renderReorderCard(
+          tr('customOrderApps'),
+          'app_cards',
+          selApps,
+          function (t) {
+            return getTargetName(t);
+          },
+          function (t) {
+            return svgIcon(getTargetIconId(t), 14);
+          }
+        );
+      }
+    } else if (origin === 'stats') {
+      contextualHtml +=
+        '<div class="app-list-card" style="margin-bottom:10px;">' +
+        '<div class="app-row">' +
+        '<div class="app-row-info">' +
+        '<div class="app-row-title" style="white-space:normal;">' + escapeHtml(tr('customPassiveTitle')) + '</div>' +
+        '<div class="app-row-sub" style="white-space:normal;font-family:var(--font-sans);">' + escapeHtml(tr('customPassiveSub')) + '</div>' +
+        '</div>' +
+        renderSwitch(
+          state.passiveStatsTracking,
+          tr('customPassiveTitle'),
+          'data-passive-tracking-toggle="1"',
+          false
+        ) +
+        '</div>' +
+        '</div>';
+
+      var statsVisRows = getAllVisibleTargets()
+        .map(function (t) {
+          var visibleInStats = state.statsHiddenTargetIds.indexOf(t.id) === -1;
+          return (
+            '<div class="app-row">' +
+            '<div class="app-row-icon">' + svgIcon(getTargetIconId(t), 15) + '</div>' +
+            '<div class="app-row-info">' +
+            '<div class="app-row-title">' + escapeHtml(getTargetName(t)) + '</div>' +
+            '</div>' +
+            renderSwitch(
+              visibleInStats,
+              getTargetName(t),
+              'data-stats-vis-toggle="' + escapeHtml(t.id) + '"',
+              false
+            ) +
+            '</div>'
+          );
+        })
+        .join('');
+
+      contextualHtml +=
+        '<p class="sim-note-text">' + escapeHtml(tr('customStatsHint')) + '</p>' +
+        '<div class="app-list-card">' + statsVisRows + '</div>';
+    } else if (origin === 'focus') {
+      contextualHtml += renderReorderCard(
+        tr('customFocusSections'),
+        'focus_sections',
+        state.focusSectionOrder,
+        function (sec) {
+          if (sec === 'routines') return tr('customSecRoutines');
+          if (sec === 'quotas') return tr('customSecLimits');
+          return tr('customSecPomodoro');
+        },
+        null
+      );
+    }
+
     var themeNames = tr('themes');
     var themeCards = THEME_META.map(function (th) {
       var sel = state.theme === th.id;
@@ -2144,45 +2508,16 @@
       );
     }).join('');
 
-    var visRows = SPECIAL_TARGETS.map(function (t) {
-      var locked = isTargetForceLocked(t.id);
-      var visible = locked || state.hiddenSpecialIds.indexOf(t.id) === -1;
-      return (
-        '<div class="app-row">' +
-        '<div class="app-row-icon">' + svgIcon(t.id, 15) + '</div>' +
-        '<div class="app-row-info">' +
-        '<div class="app-row-title">' + escapeHtml(getTargetName(t)) + '</div>' +
-        (locked
-          ? '<div class="app-row-sub is-locked"><span class="app-lock-inline">' + svgIcon('lock', 10) + '</span><span>' + escapeHtml(tr('customVisLocked')) + '</span></div>'
-          : '') +
-        '</div>' +
-        renderSwitch(
-          visible,
-          getTargetName(t),
-          'data-vis-toggle="' + escapeHtml(t.id) + '"',
-          locked
-        ) +
-        '</div>'
-      );
-    }).join('');
-
-    var statsVisRows = getAllConfiguredTargets().map(function (t) {
-      var visibleInStats = state.statsHiddenTargetIds.indexOf(t.id) === -1;
-      return (
-        '<div class="app-row">' +
-        '<div class="app-row-icon">' + svgIcon(t.id, 15) + '</div>' +
-        '<div class="app-row-info">' +
-        '<div class="app-row-title">' + escapeHtml(getTargetName(t)) + '</div>' +
-        '</div>' +
-        renderSwitch(
-          visibleInStats,
-          getTargetName(t),
-          'data-stats-vis-toggle="' + escapeHtml(t.id) + '"',
-          false
-        ) +
-        '</div>'
-      );
-    }).join('');
+    var tabLabels = tr('tabs');
+    var mainTabsReorder = renderReorderCard(
+      tr('customMainTabs'),
+      'main_tabs',
+      state.mainTabOrder,
+      function (tabId) {
+        return tabLabels[tabId] || tabId;
+      },
+      null
+    );
 
     return (
       '<div class="sim-overlay-bar">' +
@@ -2194,21 +2529,17 @@
       '</div>' +
       '</div>' +
       '<div class="sim-overlay-body">' +
-      '<div class="app-section-label">' + escapeHtml(tr('customThemes')) + '</div>' +
+      '<div class="app-section-label">' + escapeHtml(originHeader) + '</div>' +
+      contextualHtml +
+      '<div class="app-section-label">' + escapeHtml(tr('customGeneral')) + '</div>' +
       '<div class="sim-theme-grid">' + themeCards + '</div>' +
+      mainTabsReorder +
       '<div class="app-section-label">' + escapeHtml(tr('customLang')) + '</div>' +
       '<div class="sim-lang-toggle">' +
       '<button type="button" class="sim-lang-btn' + (state.lang === 'fr' ? ' is-active' : '') + '" data-select-lang="fr">FR</button>' +
       '<button type="button" class="sim-lang-btn' + (state.lang === 'en' ? ' is-active' : '') + '" data-select-lang="en">EN</button>' +
       '</div>' +
-      '<div class="app-section-label">' + escapeHtml(tr('customVis')) + '</div>' +
-      '<p class="sim-note-text">' + escapeHtml(tr('customVisNote')) + '</p>' +
-      '<div class="app-list-card">' + visRows + '</div>' +
-      '<button type="button" class="app-outline-cta" data-open-modal="app_picker">' + escapeHtml(tr('manageApps')) + '</button>' +
-      '<div class="app-section-label">' + escapeHtml(tr('customStats')) + '</div>' +
-      '<p class="sim-note-text">' + escapeHtml(tr('customStatsHint')) + '</p>' +
-      '<div class="app-list-card">' + statsVisRows + '</div>' +
-      '<button type="button" class="app-outline-cta" data-custom-reset="1" style="margin-top:12px;">' + escapeHtml(tr('customReset')) + '</button>' +
+      '<button type="button" class="app-outline-cta" data-custom-reset="1" style="margin-top:8px;">' + escapeHtml(tr('customReset')) + '</button>' +
       '</div>'
     );
   }
@@ -2383,6 +2714,13 @@
       '<div class="nerd-mini-line"><span>' + escapeHtml(metricLabels.time) + '</span><strong>' + (state.stats.resetZero ? '0m' : '65m') + '</strong></div>' +
       '</div>' +
       '</div>' +
+      '</div>' +
+      '<div class="nerd-card">' +
+      '<div class="nerd-row-between">' +
+      '<span class="nerd-wdwe-title">' + escapeHtml(tr('nerdStreakTitle')) + '</span>' +
+      '<span class="nerd-mono" style="font-size:0.85rem;font-weight:700;">' + escapeHtml(state.stats.resetZero ? '0 j' : tr('nerdStreakVal')) + '</span>' +
+      '</div>' +
+      '<div style="font-size:0.625rem;color:var(--ph-muted);margin-top:3px;">' + escapeHtml(tr('nerdStreakSub')) + '</div>' +
       '</div>' +
       '<div class="app-section-label">' + escapeHtml(tr('nerdSecInsights')) + '</div>' +
       '<div class="nerd-card nerd-card--strong">' +
@@ -2690,8 +3028,12 @@
 
       var openOverlayBtn = target.closest('[data-open-overlay]');
       if (openOverlayBtn) {
+        var nextOverlay = openOverlayBtn.getAttribute('data-open-overlay');
+        if (nextOverlay === 'customization') {
+          state.customOriginTab = state.activeTab || 'blocker';
+        }
         state.modal = null;
-        state.overlay = openOverlayBtn.getAttribute('data-open-overlay');
+        state.overlay = nextOverlay;
         renderModalLayer();
         renderOverlayLayer();
         return;
@@ -2719,6 +3061,47 @@
 
       if (target.closest('[data-settings-service]')) {
         showToast(tr('serviceToast'));
+        return;
+      }
+
+      if (target.closest('[data-settings-notifs-toggle]')) {
+        state.hideBlockedNotifications = !state.hideBlockedNotifications;
+        renderModalLayer();
+        showToast(state.hideBlockedNotifications ? tr('blockedNotifsToastOn') : tr('blockedNotifsToastOff'));
+        return;
+      }
+
+      if (target.closest('[data-passive-tracking-toggle]')) {
+        state.passiveStatsTracking = !state.passiveStatsTracking;
+        renderOverlayLayer();
+        return;
+      }
+
+      var reorderBtn = target.closest('[data-reorder-list]');
+      if (reorderBtn && !reorderBtn.disabled) {
+        var listKind = reorderBtn.getAttribute('data-reorder-list');
+        var fromIdx = parseInt(reorderBtn.getAttribute('data-reorder-from'), 10);
+        var dir = parseInt(reorderBtn.getAttribute('data-reorder-dir'), 10);
+        var toIdx = fromIdx + dir;
+        if (listKind === 'main_tabs') {
+          state.mainTabOrder = moveInArray(state.mainTabOrder, fromIdx, toIdx);
+        } else if (listKind === 'blocker_sections') {
+          state.blockerSectionOrder = moveInArray(state.blockerSectionOrder, fromIdx, toIdx);
+        } else if (listKind === 'focus_sections') {
+          state.focusSectionOrder = moveInArray(state.focusSectionOrder, fromIdx, toIdx);
+        } else if (listKind === 'special_targets') {
+          var visIdsOrder = getVisibleSpecialTargets().map(function (t) {
+            return t.id;
+          });
+          var reorderedVis = moveInArray(visIdsOrder, fromIdx, toIdx);
+          var hiddenTail = state.specialTargetOrder.filter(function (id) {
+            return reorderedVis.indexOf(id) === -1;
+          });
+          state.specialTargetOrder = reorderedVis.concat(hiddenTail);
+        } else if (listKind === 'app_cards') {
+          state.selectedAppIds = moveInArray(state.selectedAppIds, fromIdx, toIdx);
+        }
+        renderAll();
         return;
       }
 
@@ -2899,7 +3282,12 @@
       if (target.closest('[data-custom-reset]')) {
         state.theme = 'pure_light';
         state.lang = 'fr';
-        state.hiddenSpecialIds = [];
+        state.passiveStatsTracking = false;
+        state.mainTabOrder = ['blocker', 'stats', 'focus'];
+        state.blockerSectionOrder = ['special', 'apps'];
+        state.focusSectionOrder = ['routines', 'quotas', 'pomodoro'];
+        state.specialTargetOrder = ['insta', 'yt_shorts', 'tiktok', 'snapchat_spotlight', 'facebook_reels', 'yt_videos'];
+        state.hiddenSpecialIds = ['yt_videos'];
         state.statsHiddenTargetIds = [];
         renderAll();
         showToast(tr('customResetToast'));

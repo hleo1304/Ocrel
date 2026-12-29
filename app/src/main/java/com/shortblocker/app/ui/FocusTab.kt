@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -72,6 +73,7 @@ import com.shortblocker.app.data.BlockerStatsCalculator
 import com.shortblocker.app.data.DailyLimitSchedule
 import com.shortblocker.app.data.DailyQuotaPreferences
 import com.shortblocker.app.data.FocusScheduleEngine
+import com.shortblocker.app.data.FocusSectionId
 import com.shortblocker.app.data.Routine
 import com.shortblocker.app.ui.theme.LocalShortBlockerThemeTokens
 import java.time.DayOfWeek
@@ -156,6 +158,7 @@ private enum class TimePickerField {
 @Composable
 fun FocusTabContent(
     activeTargets: List<BlockTarget>,
+    focusSectionOrder: List<FocusSectionId> = FocusSectionId.DEFAULT_ORDER,
     routines: List<Routine>,
     limitSchedules: Map<BlockTarget, DailyLimitSchedule>,
     dailyLimitsMinutes: Map<BlockTarget, Int>,
@@ -174,6 +177,8 @@ fun FocusTabContent(
 ) {
     val isPomodoroActive = focusEndEpochMs > nowEpochMs
     val colors = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
+    val activeTargetsSet = remember(activeTargets) { activeTargets.toSet() }
 
     var routinesExpanded by rememberSaveable { mutableStateOf(true) }
     var limitsExpanded by rememberSaveable { mutableStateOf(false) }
@@ -189,91 +194,103 @@ fun FocusTabContent(
         }
     }
 
+    val activeLimitsCount = remember(activeTargets, limitSchedules, dailyLimitsMinutes) {
+        activeTargets.count { target ->
+            (limitSchedules[target]?.hasAnyLimit == true) || ((dailyLimitsMinutes[target] ?: 0) > 0)
+        }
+    }
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        AccordionSectionCard(
-            title = stringResource(R.string.focus_section_routines_title),
-            expanded = routinesExpanded,
-            onToggleExpanded = { routinesExpanded = !routinesExpanded },
-            badgeText = routines.size.takeIf { it > 0 }?.toString(),
-            trailingAction = {
-                val addRoutineCd = stringResource(R.string.focus_add_routine_cd)
-                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-                    Surface(
-                        onClick = {
-                            editingRoutine = null
-                            showRoutineDialog = true
-                        },
-                        modifier = Modifier
-                            .size(28.dp)
-                            .semantics { contentDescription = addRoutineCd },
-                        shape = RoundedCornerShape(8.dp),
-                        color = Color.Transparent,
-                        border = BorderStroke(1.dp, colors.outline)
-                    ) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "+",
-                                color = colors.onSurface,
-                                fontSize = 17.sp,
-                                lineHeight = 17.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
+        focusSectionOrder.forEach { sectionId ->
+            when (sectionId) {
+                FocusSectionId.ROUTINES -> {
+                    AccordionSectionCard(
+                        title = stringResource(R.string.focus_section_routines_title),
+                        expanded = routinesExpanded,
+                        onToggleExpanded = { routinesExpanded = !routinesExpanded },
+                        badgeText = routines.size.takeIf { it > 0 }?.toString(),
+                        trailingAction = {
+                            val addRoutineCd = stringResource(R.string.focus_add_routine_cd)
+                            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                                Surface(
+                                    onClick = {
+                                        editingRoutine = null
+                                        showRoutineDialog = true
+                                    },
+                                    modifier = Modifier
+                                        .size(28.dp)
+                                        .semantics { contentDescription = addRoutineCd },
+                                    shape = RoundedCornerShape(tokens.controlCornerRadius),
+                                    color = Color.Transparent,
+                                    border = BorderStroke(1.dp, colors.outline)
+                                ) {
+                                    Box(
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = "+",
+                                            color = colors.onSurface,
+                                            fontSize = 17.sp,
+                                            lineHeight = 17.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+                                }
+                            }
                         }
+                    ) {
+                        RoutinesSectionBody(
+                            routines = routines,
+                            activeTargetsSet = activeTargetsSet,
+                            onEditRoutine = { routine ->
+                                editingRoutine = routine
+                                showRoutineDialog = true
+                            },
+                            onToggleRoutineEnabled = onToggleRoutineEnabled
+                        )
+                    }
+                }
+
+                FocusSectionId.DAILY_LIMITS -> {
+                    AccordionSectionCard(
+                        title = stringResource(R.string.focus_section_limits_title),
+                        expanded = limitsExpanded,
+                        onToggleExpanded = { limitsExpanded = !limitsExpanded },
+                        badgeText = activeLimitsCount.takeIf { it > 0 }?.toString()
+                    ) {
+                        DailyLimitsSectionBody(
+                            activeTargets = activeTargets,
+                            limitSchedules = limitSchedules,
+                            dailyLimitsMinutes = dailyLimitsMinutes,
+                            consumedSecondsToday = consumedSecondsToday,
+                            onSelectTarget = { target -> limitDialogTarget = target }
+                        )
+                    }
+                }
+
+                FocusSectionId.POMODORO -> {
+                    AccordionSectionCard(
+                        title = stringResource(R.string.focus_section_pomodoro_title),
+                        expanded = pomodoroExpanded,
+                        onToggleExpanded = { pomodoroExpanded = !pomodoroExpanded },
+                        badgeText = if (isPomodoroActive) stringResource(R.string.focus_pomodoro_active_badge) else null,
+                        badgeHighlighted = isPomodoroActive
+                    ) {
+                        PomodoroSectionBody(
+                            selectedMinutes = selectedPomodoroMinutes,
+                            onSelectMinutes = onSelectPomodoroMinutes,
+                            focusEndEpochMs = focusEndEpochMs,
+                            nowEpochMs = nowEpochMs,
+                            onStart = onStartPomodoro,
+                            onStop = onStopPomodoro
+                        )
                     }
                 }
             }
-        ) {
-            RoutinesSectionBody(
-                routines = routines,
-                onEditRoutine = { routine ->
-                    editingRoutine = routine
-                    showRoutineDialog = true
-                },
-                onToggleRoutineEnabled = onToggleRoutineEnabled
-            )
-        }
-
-        val activeLimitsCount = remember(activeTargets, limitSchedules, dailyLimitsMinutes) {
-            activeTargets.count { target ->
-                (limitSchedules[target]?.hasAnyLimit == true) || ((dailyLimitsMinutes[target] ?: 0) > 0)
-            }
-        }
-        AccordionSectionCard(
-            title = stringResource(R.string.focus_section_limits_title),
-            expanded = limitsExpanded,
-            onToggleExpanded = { limitsExpanded = !limitsExpanded },
-            badgeText = activeLimitsCount.takeIf { it > 0 }?.toString()
-        ) {
-            DailyLimitsSectionBody(
-                activeTargets = activeTargets,
-                limitSchedules = limitSchedules,
-                dailyLimitsMinutes = dailyLimitsMinutes,
-                consumedSecondsToday = consumedSecondsToday,
-                onSelectTarget = { target -> limitDialogTarget = target }
-            )
-        }
-
-        AccordionSectionCard(
-            title = stringResource(R.string.focus_section_pomodoro_title),
-            expanded = pomodoroExpanded,
-            onToggleExpanded = { pomodoroExpanded = !pomodoroExpanded },
-            badgeText = if (isPomodoroActive) stringResource(R.string.focus_pomodoro_active_badge) else null,
-            badgeHighlighted = isPomodoroActive
-        ) {
-            PomodoroSectionBody(
-                selectedMinutes = selectedPomodoroMinutes,
-                onSelectMinutes = onSelectPomodoroMinutes,
-                focusEndEpochMs = focusEndEpochMs,
-                nowEpochMs = nowEpochMs,
-                onStart = onStartPomodoro,
-                onStop = onStopPomodoro
-            )
         }
     }
 
@@ -411,6 +428,7 @@ private fun AccordionSectionCard(
 @Composable
 private fun RoutinesSectionBody(
     routines: List<Routine>,
+    activeTargetsSet: Set<BlockTarget>,
     onEditRoutine: (Routine) -> Unit,
     onToggleRoutineEnabled: (String, Boolean) -> Unit
 ) {
@@ -437,6 +455,7 @@ private fun RoutinesSectionBody(
                 }
                 RoutineRow(
                     routine = routine,
+                    activeTargetsSet = activeTargetsSet,
                     onClick = onEdit,
                     onToggleEnabled = onToggle
                 )
@@ -451,6 +470,7 @@ private fun RoutinesSectionBody(
 @Composable
 private fun RoutineRow(
     routine: Routine,
+    activeTargetsSet: Set<BlockTarget>,
     onClick: () -> Unit,
     onToggleEnabled: (Boolean) -> Unit
 ) {
@@ -459,8 +479,8 @@ private fun RoutineRow(
     val colors = MaterialTheme.colorScheme
     val contentAlpha = if (routine.enabled) 1f else 0.45f
     val iconAlpha = if (routine.enabled) 0.85f else 0.35f
-    val orderedTargets = remember(routine.targets) {
-        routine.targets.sorted()
+    val orderedTargets = remember(routine.targets, activeTargetsSet) {
+        routine.targets.filter { it in activeTargetsSet }.sorted()
     }
     val visibleTargets = remember(orderedTargets) {
         orderedTargets.take(MAX_ROUTINE_ROW_ICONS)
@@ -860,8 +880,11 @@ private fun RoutineEditorDialog(
     val colors = MaterialTheme.colorScheme
     val tokens = LocalShortBlockerThemeTokens.current
     val isEditing = initialRoutine != null
-    val availableTargets = remember(activeTargets, initialRoutine) {
-        (activeTargets + (initialRoutine?.targets ?: emptySet())).distinct()
+    val availableTargets = remember(activeTargets) {
+        activeTargets.distinct()
+    }
+    val availableTargetsSet = remember(availableTargets) {
+        availableTargets.toSet()
     }
     val targetRows = remember(availableTargets) {
         availableTargets.chunked(2)
@@ -878,8 +901,9 @@ private fun RoutineEditorDialog(
     var selectedDays by remember(initialRoutine) {
         mutableStateOf(initialRoutine?.daysOfWeek ?: WEEKDAYS_SET)
     }
-    var selectedTargets by remember(initialRoutine, activeTargets) {
-        mutableStateOf(initialRoutine?.targets ?: activeTargets.toSet())
+    var selectedTargets by remember(initialRoutine, availableTargetsSet) {
+        val initial = initialRoutine?.targets?.intersect(availableTargetsSet)
+        mutableStateOf(initial ?: availableTargetsSet)
     }
     var errorMessageRes by remember(initialRoutine) { mutableStateOf<Int?>(null) }
     var activeTimePickerField by remember(initialRoutine) { mutableStateOf<TimePickerField?>(null) }
@@ -1251,7 +1275,7 @@ private fun RoutineEditorDialog(
                             modifier = Modifier.weight(1f, fill = false),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
                             colors = ButtonDefaults.textButtonColors(
-                                contentColor = colors.onSurfaceVariant
+                                contentColor = tokens.destructive
                             )
                         ) {
                             Text(
@@ -1352,7 +1376,7 @@ private fun RoutineEditorDialog(
             containerColor = colors.surface,
             titleContentColor = colors.onSurface,
             textContentColor = colors.onSurfaceVariant,
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(tokens.cardCornerRadius),
             title = {
                 Text(
                     text = stringResource(R.string.focus_routine_delete_confirm_title),
@@ -1376,10 +1400,10 @@ private fun RoutineEditorDialog(
                         showDeleteConfirmDialog = false
                         onDelete(initialRoutine.id)
                     },
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(tokens.controlCornerRadius),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = colors.primary,
-                        contentColor = colors.onPrimary
+                        containerColor = tokens.destructive,
+                        contentColor = tokens.onDestructive
                     ),
                     elevation = null
                 ) {
@@ -1441,10 +1465,11 @@ private fun TimeCardButton(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
     Surface(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(tokens.controlCornerRadius),
         color = Color.Transparent,
         border = BorderStroke(1.dp, colors.outline)
     ) {
@@ -1638,52 +1663,58 @@ private fun DailyLimitDialog(
         if (values.size == 1) values.first() else null
     }
 
-    AlertDialog(
+    Dialog(
         onDismissRequest = onDismiss,
-        containerColor = colors.surface,
-        titleContentColor = colors.onSurface,
-        textContentColor = colors.onSurface,
-        shape = RoundedCornerShape(tokens.cardCornerRadius),
-        title = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                MonochromeTargetIcon(
-                    target = target,
-                    contentDescription = iconCd,
-                    tintForVector = colors.onSurface,
-                    modifier = Modifier.size(22.dp)
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = stringResource(R.string.focus_limit_dialog_subtitle),
-                        color = colors.onSurfaceVariant,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = label,
-                        color = colors.onSurface,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-        },
-        text = {
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier
+                .widthIn(max = 480.dp)
+                .fillMaxWidth(0.94f),
+            shape = RoundedCornerShape(tokens.cardCornerRadius),
+            color = colors.surface,
+            border = BorderStroke(tokens.cardBorderWidth, tokens.cardBorderColor)
+        ) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    MonochromeTargetIcon(
+                        target = target,
+                        contentDescription = iconCd,
+                        tintForVector = colors.onSurface,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = stringResource(R.string.focus_limit_dialog_subtitle),
+                            color = colors.onSurfaceVariant,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = label,
+                            color = colors.onSurface,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
                 Column(
                     modifier = Modifier
-                        .weight(1f, fill = false)
                         .fillMaxWidth()
+                        .heightIn(max = 460.dp)
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -1754,7 +1785,7 @@ private fun DailyLimitDialog(
                                             uniformCustomInput = ""
                                             customError = false
                                         },
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = RoundedCornerShape(tokens.controlCornerRadius),
                                         color = if (isSelected) colors.primary else Color.Transparent,
                                         border = BorderStroke(1.dp, colors.outline)
                                     ) {
@@ -1788,7 +1819,9 @@ private fun DailyLimitDialog(
                             label = {
                                 Text(
                                     text = stringResource(R.string.focus_limit_custom_label),
-                                    fontSize = 12.sp
+                                    fontSize = 12.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             },
                             placeholder = {
@@ -1798,7 +1831,7 @@ private fun DailyLimitDialog(
                                     color = colors.onSurfaceVariant.copy(alpha = 0.7f)
                                 )
                             },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(tokens.controlCornerRadius),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = colors.outline,
                                 unfocusedBorderColor = colors.outlineVariant,
@@ -1842,23 +1875,33 @@ private fun DailyLimitDialog(
                                 )
                             }
 
-                            FlowRow(
+                            Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 DayOfWeek.entries.forEach { day ->
                                     val isSelected = day in selectedDays
                                     val dayMinutes = draftPerDay[day] ?: 0
                                     val dayShort = BlockerStatsCalculator.dayShort(context, day)
+                                    val dayValueLabel = when {
+                                        dayMinutes <= 0 -> "-"
+                                        dayMinutes % 60 == 0 -> "${dayMinutes / 60}h"
+                                        else -> "${dayMinutes}m"
+                                    }
                                     Surface(
                                         onClick = {
-                                            val nextSelected = setOf(day)
+                                            val nextSelected = if (isSelected) {
+                                                if (selectedDays.size > 1) selectedDays - day else selectedDays
+                                            } else {
+                                                selectedDays + day
+                                            }
                                             selectedDays = nextSelected
                                             perDayCustomInput = resolvePerDayCustomInput(draftPerDay, nextSelected, presets)
                                             customError = false
                                         },
-                                        shape = RoundedCornerShape(8.dp),
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(tokens.controlCornerRadius),
                                         color = if (isSelected) colors.primary else Color.Transparent,
                                         border = BorderStroke(
                                             1.dp,
@@ -1866,28 +1909,32 @@ private fun DailyLimitDialog(
                                         )
                                     ) {
                                         Column(
-                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 1.dp, vertical = 6.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
                                             Text(
                                                 text = dayShort,
                                                 color = if (isSelected) colors.onPrimary else colors.onSurface,
-                                                fontSize = 11.sp,
+                                                fontSize = 10.sp,
                                                 fontWeight = FontWeight.SemiBold,
                                                 maxLines = 1,
-                                                softWrap = false
+                                                softWrap = false,
+                                                overflow = TextOverflow.Clip
                                             )
                                             Text(
-                                                text = if (dayMinutes > 0) "${dayMinutes}m" else "-",
+                                                text = dayValueLabel,
                                                 color = if (isSelected) {
                                                     colors.onPrimary.copy(alpha = 0.85f)
                                                 } else {
                                                     colors.onSurfaceVariant
                                                 },
-                                                fontSize = 10.sp,
+                                                fontSize = 9.sp,
                                                 fontWeight = FontWeight.Medium,
                                                 maxLines = 1,
-                                                softWrap = false
+                                                softWrap = false,
+                                                overflow = TextOverflow.Clip
                                             )
                                         }
                                     }
@@ -1913,7 +1960,7 @@ private fun DailyLimitDialog(
                                             perDayCustomInput = ""
                                             customError = false
                                         },
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = RoundedCornerShape(tokens.controlCornerRadius),
                                         color = if (isSelected) colors.primary else Color.Transparent,
                                         border = BorderStroke(1.dp, colors.outline)
                                     ) {
@@ -1935,86 +1982,57 @@ private fun DailyLimitDialog(
                             }
                         }
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            OutlinedTextField(
-                                value = perDayCustomInput,
-                                onValueChange = { raw ->
-                                    perDayCustomInput = raw.filter { it.isDigit() }.take(3)
-                                    customError = false
-                                },
-                                modifier = Modifier.weight(1f),
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                label = {
-                                    Text(
-                                        text = stringResource(R.string.focus_limit_custom_label),
-                                        fontSize = 11.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                },
-                                placeholder = {
-                                    Text(
-                                        text = stringResource(R.string.focus_limit_custom_placeholder),
-                                        fontSize = 13.sp,
-                                        color = colors.onSurfaceVariant.copy(alpha = 0.7f)
-                                    )
-                                },
-                                shape = RoundedCornerShape(10.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = colors.outline,
-                                    unfocusedBorderColor = colors.outlineVariant,
-                                    cursorColor = colors.primary,
-                                    focusedTextColor = colors.onSurface,
-                                    unfocusedTextColor = colors.onSurface,
-                                    focusedLabelColor = colors.onSurface,
-                                    unfocusedLabelColor = colors.onSurfaceVariant
-                                )
-                            )
-                            Button(
-                                onClick = {
-                                    val parsed = perDayCustomInput.trim().toIntOrNull()
-                                    if (parsed == null || parsed !in 1..600) {
-                                        customError = true
-                                        return@Button
-                                    }
-                                    val updatedDraft = draftPerDay.toMutableMap().apply {
+                        OutlinedTextField(
+                            value = perDayCustomInput,
+                            onValueChange = { raw ->
+                                val cleaned = raw.filter { it.isDigit() }.take(3)
+                                perDayCustomInput = cleaned
+                                customError = false
+                                val parsed = cleaned.toIntOrNull()
+                                if (parsed != null && parsed in 1..600) {
+                                    draftPerDay = draftPerDay.toMutableMap().apply {
                                         for (d in selectedDays) {
                                             this[d] = parsed
                                         }
                                     }
-                                    draftPerDay = updatedDraft
-                                    perDayCustomInput = resolvePerDayCustomInput(updatedDraft, selectedDays, presets)
-                                    customError = false
-                                },
-                                shape = RoundedCornerShape(8.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = colors.primary,
-                                    contentColor = colors.onPrimary
-                                ),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                                elevation = null
-                            ) {
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            label = {
                                 Text(
-                                    text = stringResource(R.string.focus_limit_apply_button),
+                                    text = stringResource(R.string.focus_limit_custom_label),
                                     fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
-                                    softWrap = false
+                                    overflow = TextOverflow.Ellipsis
                                 )
-                            }
-                        }
+                            },
+                            placeholder = {
+                                Text(
+                                    text = stringResource(R.string.focus_limit_custom_placeholder),
+                                    fontSize = 13.sp,
+                                    color = colors.onSurfaceVariant.copy(alpha = 0.7f)
+                                )
+                            },
+                            shape = RoundedCornerShape(tokens.controlCornerRadius),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = colors.outline,
+                                unfocusedBorderColor = colors.outlineVariant,
+                                cursorColor = colors.primary,
+                                focusedTextColor = colors.onSurface,
+                                unfocusedTextColor = colors.onSurface,
+                                focusedLabelColor = colors.onSurface,
+                                unfocusedLabelColor = colors.onSurfaceVariant
+                            )
+                        )
                     }
                 }
 
                 if (customError) {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(tokens.controlCornerRadius),
                         color = colors.surfaceVariant,
                         border = BorderStroke(1.dp, colors.outline)
                     ) {
@@ -2028,73 +2046,77 @@ private fun DailyLimitDialog(
                         )
                     }
                 }
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    if (!isPerDayMode) {
-                        val trimmed = uniformCustomInput.trim()
-                        if (trimmed.isNotEmpty()) {
-                            val parsed = trimmed.toIntOrNull()
-                            if (parsed == null || parsed !in 1..600) {
-                                customError = true
-                                return@Button
-                            }
-                            onConfirm(DailyLimitSchedule.uniform(parsed))
-                        } else {
-                            onConfirm(DailyLimitSchedule.uniform(selectedUniformLimit))
-                        }
-                    } else {
-                        val trimmed = perDayCustomInput.trim()
-                        val finalMap = if (trimmed.isNotEmpty()) {
-                            val parsed = trimmed.toIntOrNull()
-                            if (parsed == null || parsed !in 1..600) {
-                                customError = true
-                                return@Button
-                            }
-                            draftPerDay.toMutableMap().apply {
-                                for (d in selectedDays) {
-                                    this[d] = parsed
-                                }
-                            }
-                        } else {
-                            draftPerDay
-                        }
-                        onConfirm(DailyLimitSchedule.perDay(finalMap))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(
+                        onClick = onDismiss,
+                        colors = ButtonDefaults.textButtonColors(contentColor = colors.onSurface)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.focus_picker_cancel),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            softWrap = false
+                        )
                     }
-                },
-                shape = RoundedCornerShape(8.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.primary,
-                    contentColor = colors.onPrimary
-                ),
-                elevation = null
-            ) {
-                Text(
-                    text = stringResource(R.string.focus_routine_save),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                colors = ButtonDefaults.textButtonColors(contentColor = colors.onSurface)
-            ) {
-                Text(
-                    text = stringResource(R.string.focus_picker_cancel),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    softWrap = false
-                )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Button(
+                        onClick = {
+                            if (!isPerDayMode) {
+                                val trimmed = uniformCustomInput.trim()
+                                if (trimmed.isNotEmpty()) {
+                                    val parsed = trimmed.toIntOrNull()
+                                    if (parsed == null || parsed !in 1..600) {
+                                        customError = true
+                                        return@Button
+                                    }
+                                    onConfirm(DailyLimitSchedule.uniform(parsed))
+                                } else {
+                                    onConfirm(DailyLimitSchedule.uniform(selectedUniformLimit))
+                                }
+                            } else {
+                                val trimmed = perDayCustomInput.trim()
+                                val finalMap = if (trimmed.isNotEmpty()) {
+                                    val parsed = trimmed.toIntOrNull()
+                                    if (parsed == null || parsed !in 1..600) {
+                                        customError = true
+                                        return@Button
+                                    }
+                                    draftPerDay.toMutableMap().apply {
+                                        for (d in selectedDays) {
+                                            this[d] = parsed
+                                        }
+                                    }
+                                } else {
+                                    draftPerDay
+                                }
+                                onConfirm(DailyLimitSchedule.perDay(finalMap))
+                            }
+                        },
+                        shape = RoundedCornerShape(tokens.controlCornerRadius),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.primary,
+                            contentColor = colors.onPrimary
+                        ),
+                        elevation = null
+                    ) {
+                        Text(
+                            text = stringResource(R.string.focus_routine_save),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
             }
         }
-    )
+    }
 }
 
 @Composable
@@ -2105,10 +2127,11 @@ private fun DailyLimitModePill(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
     Surface(
         onClick = onClick,
         modifier = modifier.height(34.dp),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(tokens.controlCornerRadius),
         color = if (selected) colors.primary else Color.Transparent,
         border = BorderStroke(1.dp, colors.outline)
     ) {

@@ -19,14 +19,14 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Short Blocker - Bloqueur d'applications Android minimaliste pour Reels, Shorts, vidéos YouTube, TikTok et vos apps">
+  <meta property="og:image:alt" content="Short Blocker - Bloqueur d'applications Android minimaliste pour Reels, Shorts, Flux TikTok, Snapchat Spotlight et vos apps">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://hleo1304.github.io/short-blocker/privacy.html">
   <meta name="twitter:title" content="Politique de confidentialité - Short Blocker Android">
   <meta name="twitter:description" content="Short Blocker est conçu selon une architecture strictement locale, sans pub et sans compte : aucune donnée personnelle ne quitte votre appareil.">
   <meta name="twitter:image" content="https://hleo1304.github.io/short-blocker/og-preview.png">
-  <meta name="twitter:image:alt" content="Short Blocker - Bloqueur d'applications Android minimaliste pour Reels, Shorts, vidéos YouTube, TikTok et vos apps">
+  <meta name="twitter:image:alt" content="Short Blocker - Bloqueur d'applications Android minimaliste pour Reels, Shorts, Flux TikTok, Snapchat Spotlight et vos apps">
 
   <link rel="icon" href="https://hleo1304.github.io/short-blocker/favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="https://hleo1304.github.io/short-blocker/favicon.svg">
@@ -47,7 +47,7 @@
     "name": "Politique de confidentialité - Short Blocker",
     "inLanguage": "fr-FR",
     "description": "Politique de confidentialité officielle de Short Blocker : zéro collecte de données, zéro télémétrie, sans pub, sans compte, traitement strictement local sur Android.",
-    "dateModified": "2026-12-25",
+    "dateModified": "2026-12-29",
     "isPartOf": {
       "@id": "https://hleo1304.github.io/short-blocker/#website"
     }
@@ -118,20 +118,33 @@
             Short Blocker utilise le service d'accessibilité Android uniquement sur votre téléphone pour :
           </p>
           <ul>
-            <li>Repérer l'ouverture d'un flux vidéo court (<strong>Instagram Reels</strong>, <strong>YouTube Shorts</strong> ou <strong>TikTok</strong>), des <strong>vidéos YouTube longues</strong> (en option) ou le lancement de <strong>n'importe quelle application Android installée</strong> que vous avez choisie et activée.</li>
-            <li>Vous rediriger immédiatement hors de ce flux (retour à l'onglet Accueil de l'application ou à l'écran d'accueil de votre téléphone).</li>
+            <li>Repérer l'ouverture d'un flux vidéo court (<strong>Instagram Reels</strong>, <strong>YouTube Shorts</strong>, <strong>Flux TikTok</strong>, <strong>Snapchat Spotlight</strong> ou <strong>Facebook Reels</strong>), des <strong>vidéos YouTube longues</strong> (en option) ou le lancement de <strong>n'importe quelle application Android installée</strong> que vous avez choisie et activée (y compris Instagram, TikTok, Snapchat ou Facebook en blocage complet).</li>
+            <li>Vous rediriger immédiatement hors de ce flux (retour à l'onglet Accueil ou à la messagerie de l'application, retour arrière ou retour à l'écran d'accueil de votre téléphone).</li>
           </ul>
           <p>Garanties de confidentialité :</p>
           <ul>
-            <li>Le service écoute uniquement les applications ciblées et configurées par l'utilisateur (avec mise en veille stricte lorsque les bloqueurs sont désactivés, sauf si vous activez l'option de suivi passif temps/scrolls).</li>
-            <li>La détection se fait instantanément en mémoire sans rien enregistrer : Short Blocker ne lit jamais vos messages privés, vos mots de passe, vos applications bancaires ou toute autre application non ciblée.</li>
-            <li>Vos réglages, quotas quotidiens par jour de la semaine, routines multi-apps, sessions Pomodoro, thèmes/personnalisation et statistiques sur 7 jours restent stockés uniquement dans la mémoire locale de votre téléphone.</li>
+            <li>Le service écoute uniquement les applications et flux choisis par l'utilisateur (avec mise en veille stricte lorsque les bloqueurs sont coupés, sauf si vous activez l'option « Suivre l'activité même sans blocage actif » dans Personnalisation).</li>
+            <li>La détection se fait instantanément en mémoire sans rien enregistrer : Short Blocker ne lit jamais vos messages privés, vos mots de passe, vos applications bancaires ou toute autre application non choisie.</li>
+            <li>Vos réglages, limites quotidiennes par jour de la semaine, routines multi-apps, sessions Pomodoro, thèmes/personnalisation et statistiques sur 7 jours restent stockés uniquement dans la mémoire locale de votre téléphone (<code>android:allowBackup="false"</code>).</li>
             <li>Le service d'accessibilité lui-même n'accède jamais à Internet et ne transmet aucune donnée.</li>
           </ul>
         </section>
 
         <section class="privacy-section">
-          <h2>3. Usage unique de l'accès Internet</h2>
+          <h2>3. Option facultative d'accès aux notifications (NotificationListenerService)</h2>
+          <p>
+            Short Blocker propose une option <strong>désactivée par défaut</strong> dans <strong>Paramètres &gt; Notifications des apps bloquées</strong> permettant de masquer automatiquement les notifications des applications entièrement bloquées puis d'afficher un récapitulatif local dès leur déblocage.
+          </p>
+          <ul>
+            <li><strong>100 % volontaire (opt-in) :</strong> le service <code>NotificationListenerService</code> reste inactif tant que vous n'avez pas explicitement activé cette option et validé la fenêtre d'information préalable avant l'ouverture des réglages Android. Vous pouvez la désactiver à tout moment.</li>
+            <li><strong>Périmètre strict :</strong> seules les notifications des applications actuellement en <strong>blocage complet</strong> (manuel, limite quotidienne atteinte, routine active ou Pomodoro) sont masquées. Les appels, alarmes, minuteurs en cours, notifications persistantes, itinéraires, contrôles média, alertes système, flux chirurgicaux seuls et applications non bloquées ne sont jamais touchés.</li>
+            <li><strong>Données minimales et éphémères, 100 % locales :</strong> en attente du déblocage, Short Blocker conserve uniquement en local (<code>SharedPreferences</code>) le nom de l'application, le nombre de notifications reçues, l'horodatage et éventuellement le dernier titre raccourci (60 caractères max), <strong>jamais le contenu des messages</strong>. Chaque entrée est supprimée immédiatement dès l'affichage du récapitulatif au déblocage.</li>
+            <li><strong>Zéro réseau :</strong> ce service n'accède jamais à Internet et ne transmet aucune information hors de votre appareil.</li>
+          </ul>
+        </section>
+
+        <section class="privacy-section">
+          <h2>4. Usage unique de l'accès Internet</h2>
           <p>
             Short Blocker demande l'accès Internet pour une seule et unique raison :
           </p>
@@ -144,7 +157,7 @@
         </section>
 
         <section class="privacy-section">
-          <h2>4. Contact, suppression locale et code source</h2>
+          <h2>5. Contact, suppression locale et code source</h2>
           <p>
             Vos statistiques locales peuvent être remises à zéro à tout moment dans <strong>Paramètres &gt; Statistiques &gt; Réinitialiser</strong>. Vous pouvez aussi effacer l'ensemble des préférences et compteurs en supprimant les données de l'application dans les paramètres Android ou en la désinstallant.
           </p>
@@ -186,7 +199,7 @@
       <div class="footer-legal">
         <p>Copyright 2026 hleo1304 - usage personnel uniquement. Code source visible pour inspection.</p>
         <p>
-          Projet indépendant, non affilié et non approuvé par Meta Platforms, Inc. (Instagram, Reels), Google LLC (YouTube, YouTube Shorts, Android), ByteDance Ltd. (TikTok) ni Supercell Oy (Brawl Stars, Clash of Clans, Clash Royale).
+          Projet indépendant, non affilié et non approuvé par Meta Platforms, Inc. (Instagram, Reels, Facebook), Google LLC (YouTube, YouTube Shorts, Android), ByteDance Ltd. (TikTok), Snap Inc. (Snapchat, Spotlight) ni Supercell Oy (Brawl Stars, Clash of Clans, Clash Royale).
         </p>
       </div>
     </div>

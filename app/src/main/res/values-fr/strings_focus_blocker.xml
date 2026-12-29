@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="blocker_lock_cd">Cible verrouillée</string>
+    <string name="blocker_lock_cd">Élément verrouillé</string>
 
     <string name="focus_section_routines_title">ROUTINES</string>
     <string name="focus_section_limits_title">LIMITES QUOTIDIENNES</string>
@@ -9,7 +9,7 @@
 
     <string name="focus_routines_empty">Aucune routine configurée. Appuyez sur + pour en créer une.</string>
     <string name="focus_routine_default_name">Routine</string>
-    <string name="focus_targets_empty">Aucune cible active. Ajoutez une application dans l\'onglet Bloqueur ou réactivez une cible dans Personnalisation.</string>
+    <string name="focus_targets_empty">Aucune app ni flux actif. Ajoutez-en depuis l\'onglet Bloqueur avec le bouton +.</string>
 
     <string name="focus_routine_dialog_title_add">Nouvelle routine</string>
     <string name="focus_routine_dialog_title_edit">Modifier la routine</string>
@@ -24,7 +24,7 @@
     <string name="focus_preset_night_subtitle">22:30 - 07:00</string>
 
     <string name="focus_routine_name_label">Nom (optionnel)</string>
-    <string name="focus_routine_name_placeholder">Ex : Révisions, Soirée...</string>
+    <string name="focus_routine_name_placeholder">Ex. : Révisions, Soirée...</string>
     <string name="focus_routine_schedule_label">HORAIRE</string>
     <string name="focus_routine_start_label">Début</string>
     <string name="focus_routine_end_label">Fin</string>
@@ -33,7 +33,7 @@
     <string name="focus_days_weekend">Week-end</string>
     <string name="focus_days_all">Tous les jours</string>
     <string name="focus_days_weekdays_range">Lun - Ven</string>
-    <string name="focus_routine_apps_label">APPLICATIONS</string>
+    <string name="focus_routine_apps_label">APPS &amp; FLUX</string>
     <string name="focus_routine_apps_more_format">+%1$d</string>
     <string name="focus_apps_select_all">Tout sélectionner</string>
     <string name="focus_apps_deselect_all">Tout désélectionner</string>
@@ -56,22 +56,22 @@
     <string name="focus_limit_custom_error">Entrez une valeur entre 1 et 600 minutes.</string>
     <string name="focus_limit_mode_uniform">Tous les jours</string>
     <string name="focus_limit_mode_per_day">Par jour</string>
-    <string name="focus_limit_day_selection_label">JOUR OU GROUPE</string>
+    <string name="focus_limit_day_selection_label">JOURS</string>
     <string name="focus_limit_group_weekdays">Lun - Ven</string>
     <string name="focus_limit_group_weekend">Sam - Dim</string>
     <string name="focus_limit_per_day_badge">Par jour</string>
-    <string name="focus_limit_today_off_per_day">Aucune limite aujourd\'hui (par jour)</string>
+    <string name="focus_limit_today_off_per_day">Pas de limite aujourd\'hui</string>
     <string name="focus_limit_apply_button">Appliquer</string>
 
     <!-- Quick bulk toggle on Blocker tab -->
     <string name="blocker_bulk_enable_all">Tout activer</string>
     <string name="blocker_bulk_disable_all">Tout désactiver</string>
-    <string name="blocker_bulk_settings_cd">Configurer les cibles du bouton rapide</string>
-    <string name="blocker_bulk_settings_title">Cibles du bouton rapide</string>
-    <string name="blocker_bulk_settings_subtitle">Choisissez quels volets sont concernés par le bouton Tout activer / Tout désactiver.</string>
-    <string name="blocker_bulk_locked_one">1 volet est resté verrouillé (focus, routine ou quota actif).</string>
-    <string name="blocker_bulk_locked_many_format">%1$d volets sont restés verrouillés (focus, routine ou quota actif).</string>
-    <string name="blocker_bulk_none_selected">Aucun volet sélectionné pour l\'action rapide.</string>
+    <string name="blocker_bulk_settings_cd">Configurer le bouton rapide</string>
+    <string name="blocker_bulk_settings_title">Bouton rapide</string>
+    <string name="blocker_bulk_settings_subtitle">Choisissez les apps et flux pilotés par Tout activer / Tout désactiver.</string>
+    <string name="blocker_bulk_locked_one">1 élément est resté verrouillé (focus, routine ou limite).</string>
+    <string name="blocker_bulk_locked_many_format">%1$d éléments sont restés verrouillés (focus, routine ou limite).</string>
+    <string name="blocker_bulk_none_selected">Aucun élément sélectionné pour le bouton rapide.</string>
 
     <!-- Blocker card subtitles & block toasts -->
     <string name="blocker_subtitle_unlock_in_format">Déblocage dans %1$s</string>
@@ -86,7 +86,7 @@
     <string name="blocker_toast_active_format">Bloqueur %1$s activé</string>
     <string name="blocker_toast_opening_quota_format">%1$s : encore %2$s aujourd\'hui</string>
     <string name="blocker_toast_opening_routine_format">%1$s : blocage prévu à %2$02d:%3$02d (dans %4$s)</string>
-    <string name="blocker_toast_prewarning_quota_format">%1$s : 1 min restante sur votre quota</string>
+    <string name="blocker_toast_prewarning_quota_format">%1$s : plus que 1 min aujourd\'hui</string>
     <string name="blocker_toast_prewarning_routine_format">%1$s : blocage programmé dans 1 min</string>
     <string name="blocker_toast_milestone_format">%1$s : encore %2$s (%3$d%%)</string>
 </resources>

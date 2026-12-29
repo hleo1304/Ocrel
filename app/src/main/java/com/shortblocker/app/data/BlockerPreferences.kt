@@ -48,6 +48,21 @@ enum class BlockerSectionId(val prefKey: String) {
     }
 }
 
+enum class FocusSectionId(val prefKey: String) {
+    ROUTINES("routines"),
+    DAILY_LIMITS("daily_limits"),
+    POMODORO("pomodoro");
+
+    companion object {
+        val DEFAULT_ORDER: List<FocusSectionId> = listOf(ROUTINES, DAILY_LIMITS, POMODORO)
+
+        fun fromKey(raw: String?): FocusSectionId? {
+            val normalized = raw?.trim()?.lowercase(Locale.ROOT) ?: return null
+            return entries.firstOrNull { it.prefKey == normalized }
+        }
+    }
+}
+
 /**
  * Stores user toggle states, selected generic apps, cached app labels, and onboarding completion
  * in [SharedPreferences] with transparent zero-loss migration of the 3 historical games.
@@ -96,6 +111,13 @@ class BlockerPreferences internal constructor(
 
     fun setPassiveStatsTrackingEnabled(enabled: Boolean) {
         putBooleanPref(KEY_PASSIVE_STATS_TRACKING, enabled)
+    }
+
+    fun isHideBlockedNotificationsEnabled(): Boolean =
+        getBooleanPref(KEY_HIDE_BLOCKED_NOTIFICATIONS, DEFAULT_HIDE_BLOCKED_NOTIFICATIONS)
+
+    fun setHideBlockedNotificationsEnabled(enabled: Boolean) {
+        putBooleanPref(KEY_HIDE_BLOCKED_NOTIFICATIONS, enabled)
     }
 
     fun hasCompletedOnboarding(): Boolean =
@@ -339,6 +361,44 @@ class BlockerPreferences internal constructor(
         }
     }
 
+    fun getFocusSectionOrder(): List<FocusSectionId> {
+        val raw = store.getString(KEY_FOCUS_SECTION_ORDER, "") ?: ""
+        val ordered = ArrayList<FocusSectionId>(FocusSectionId.DEFAULT_ORDER.size)
+        val seen = HashSet<FocusSectionId>()
+        if (raw.isNotBlank()) {
+            for (token in raw.split(',')) {
+                val id = FocusSectionId.fromKey(token) ?: continue
+                if (seen.add(id)) {
+                    ordered.add(id)
+                }
+            }
+        }
+        for (defaultId in FocusSectionId.DEFAULT_ORDER) {
+            if (seen.add(defaultId)) {
+                ordered.add(defaultId)
+            }
+        }
+        return ordered
+    }
+
+    fun setFocusSectionOrder(order: List<FocusSectionId>) {
+        val normalized = ArrayList<FocusSectionId>(FocusSectionId.DEFAULT_ORDER.size)
+        val seen = HashSet<FocusSectionId>()
+        for (id in order) {
+            if (seen.add(id)) {
+                normalized.add(id)
+            }
+        }
+        for (defaultId in FocusSectionId.DEFAULT_ORDER) {
+            if (seen.add(defaultId)) {
+                normalized.add(defaultId)
+            }
+        }
+        store.edit {
+            putString(KEY_FOCUS_SECTION_ORDER, normalized.joinToString(",") { it.prefKey })
+        }
+    }
+
     fun getMainTabOrder(): List<MainTabId> {
         val raw = store.getString(KEY_MAIN_TAB_ORDER, "") ?: ""
         val ordered = ArrayList<MainTabId>(MainTabId.DEFAULT_ORDER.size)
@@ -385,6 +445,7 @@ class BlockerPreferences internal constructor(
             remove(KEY_SPECIAL_TARGET_ORDER)
             remove(KEY_APP_CARD_ORDER)
             remove(KEY_BLOCKER_SECTION_ORDER)
+            remove(KEY_FOCUS_SECTION_ORDER)
             remove(KEY_MAIN_TAB_ORDER)
         }
     }
@@ -434,6 +495,20 @@ class BlockerPreferences internal constructor(
         putBooleanPref(KEY_BLOCK_TIKTOK, enabled)
     }
 
+    fun isSnapchatSpotlightBlocked(): Boolean =
+        getBooleanPref(KEY_BLOCK_SNAPCHAT_SPOTLIGHT, DEFAULT_SNAPCHAT_SPOTLIGHT_ENABLED)
+
+    fun setSnapchatSpotlightBlocked(enabled: Boolean) {
+        putBooleanPref(KEY_BLOCK_SNAPCHAT_SPOTLIGHT, enabled)
+    }
+
+    fun isFacebookReelsBlocked(): Boolean =
+        getBooleanPref(KEY_BLOCK_FACEBOOK_REELS, DEFAULT_FACEBOOK_REELS_ENABLED)
+
+    fun setFacebookReelsBlocked(enabled: Boolean) {
+        putBooleanPref(KEY_BLOCK_FACEBOOK_REELS, enabled)
+    }
+
     fun isTargetBlocked(target: BlockTarget): Boolean {
         ensureLegacyGamesMigrated()
         return when (target) {
@@ -441,6 +516,8 @@ class BlockerPreferences internal constructor(
             BlockTarget.YoutubeShorts -> isYoutubeShortsBlocked()
             BlockTarget.YoutubeVideos -> isYoutubeVideosBlocked()
             BlockTarget.TikTok -> isTikTokBlocked()
+            BlockTarget.SnapchatSpotlight -> isSnapchatSpotlightBlocked()
+            BlockTarget.FacebookReels -> isFacebookReelsBlocked()
             is BlockTarget.GenericApp ->
                 getBooleanPref(targetToggleKey(target), target.defaultManualBlocked)
         }
@@ -453,6 +530,8 @@ class BlockerPreferences internal constructor(
             BlockTarget.YoutubeShorts -> setYoutubeShortsBlocked(enabled)
             BlockTarget.YoutubeVideos -> setYoutubeVideosBlocked(enabled)
             BlockTarget.TikTok -> setTikTokBlocked(enabled)
+            BlockTarget.SnapchatSpotlight -> setSnapchatSpotlightBlocked(enabled)
+            BlockTarget.FacebookReels -> setFacebookReelsBlocked(enabled)
             is BlockTarget.GenericApp -> putBooleanPref(targetToggleKey(target), enabled)
         }
     }
@@ -760,8 +839,10 @@ class BlockerPreferences internal constructor(
         const val KEY_SPECIAL_TARGET_ORDER = "special_target_order"
         const val KEY_APP_CARD_ORDER = "app_card_order"
         const val KEY_BLOCKER_SECTION_ORDER = "blocker_section_order"
+        const val KEY_FOCUS_SECTION_ORDER = "focus_section_order"
         const val KEY_MAIN_TAB_ORDER = "main_tab_order"
         const val KEY_PASSIVE_STATS_TRACKING = "passive_stats_tracking"
+        const val KEY_HIDE_BLOCKED_NOTIFICATIONS = "hide_blocked_notifications"
 
         fun isForcedLockStatus(statusKind: TargetCardStatusKind?): Boolean =
             statusKind == TargetCardStatusKind.LOCKED_POMODORO ||
@@ -775,6 +856,8 @@ class BlockerPreferences internal constructor(
         const val KEY_BLOCK_YOUTUBE_SHORTS = "block_youtube_shorts"
         const val KEY_BLOCK_YOUTUBE_VIDEOS = "block_youtube_videos"
         const val KEY_BLOCK_TIKTOK = "block_tiktok"
+        const val KEY_BLOCK_SNAPCHAT_SPOTLIGHT = "block_snapchat_spotlight"
+        const val KEY_BLOCK_FACEBOOK_REELS = "block_facebook_reels"
 
         const val KEY_BLOCK_BRAWL_STARS = "block_brawl_stars"
         const val KEY_BLOCK_CLASH_OF_CLANS = "block_clash_of_clans"
@@ -785,14 +868,19 @@ class BlockerPreferences internal constructor(
 
         const val DEFAULT_ENABLED = true
         const val DEFAULT_YOUTUBE_VIDEOS_ENABLED = false
+        const val DEFAULT_SNAPCHAT_SPOTLIGHT_ENABLED = false
+        const val DEFAULT_FACEBOOK_REELS_ENABLED = false
         const val DEFAULT_ONBOARDING_COMPLETED = false
         const val DEFAULT_PASSIVE_STATS_TRACKING = false
+        const val DEFAULT_HIDE_BLOCKED_NOTIFICATIONS = false
 
         fun targetToggleKey(target: BlockTarget): String = when (target) {
             BlockTarget.InstagramReels -> KEY_BLOCK_INSTAGRAM_REELS
             BlockTarget.YoutubeShorts -> KEY_BLOCK_YOUTUBE_SHORTS
             BlockTarget.YoutubeVideos -> KEY_BLOCK_YOUTUBE_VIDEOS
             BlockTarget.TikTok -> KEY_BLOCK_TIKTOK
+            BlockTarget.SnapchatSpotlight -> KEY_BLOCK_SNAPCHAT_SPOTLIGHT
+            BlockTarget.FacebookReels -> KEY_BLOCK_FACEBOOK_REELS
             is BlockTarget.GenericApp -> "$PREFIX_BLOCK_TARGET${target.key}"
         }
 

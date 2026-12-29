@@ -136,6 +136,7 @@ fun OnboardingScreen(
         OnboardingBottomBar(
             currentStep = currentStep,
             totalSteps = TOTAL_ONBOARDING_STEPS,
+            isServiceEnabled = isServiceEnabled,
             onBack = {
                 if (currentStep > 0) {
                     currentStep -= 1
@@ -392,7 +393,7 @@ private fun ActivationStepContent(
                             .clip(CircleShape)
                             .then(
                                 if (isServiceEnabled) {
-                                    Modifier.background(colors.onSurface)
+                                    Modifier.background(colors.primary)
                                 } else {
                                     Modifier.border(1.5.dp, colors.outline, CircleShape)
                                 }
@@ -545,12 +546,12 @@ private fun ActivationStepCard(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
-                    .background(colors.primary)
+                    .background(if (isPrimaryButton) colors.primary else colors.surfaceVariant)
                     .padding(horizontal = 8.dp, vertical = 3.dp)
             ) {
                 Text(
                     text = badge,
-                    color = colors.onPrimary,
+                    color = if (isPrimaryButton) colors.onPrimary else colors.onSurfaceVariant,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp
@@ -575,12 +576,12 @@ private fun ActivationStepCard(
             Button(
                 onClick = onClick,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(tokens.controlCornerRadius),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (isPrimaryButton) colors.primary else Color.Transparent,
                     contentColor = if (isPrimaryButton) colors.onPrimary else colors.onSurface
                 ),
-                border = BorderStroke(1.dp, colors.outline),
+                border = BorderStroke(1.dp, if (isPrimaryButton) colors.primary else colors.outline),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                 elevation = null
             ) {
@@ -601,12 +602,15 @@ private fun ActivationStepCard(
 private fun OnboardingBottomBar(
     currentStep: Int,
     totalSteps: Int,
+    isServiceEnabled: Boolean,
     onBack: () -> Unit,
     onNext: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
     val isFirstStep = currentStep == 0
     val isLastStep = currentStep >= totalSteps - 1
+    val emphasizeNext = !isLastStep || isServiceEnabled
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -617,7 +621,7 @@ private fun OnboardingBottomBar(
             Button(
                 onClick = onBack,
                 modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(tokens.controlCornerRadius),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.Transparent,
                     contentColor = colors.onSurface
@@ -640,11 +644,12 @@ private fun OnboardingBottomBar(
         Button(
             onClick = onNext,
             modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(tokens.controlCornerRadius),
             colors = ButtonDefaults.buttonColors(
-                containerColor = colors.primary,
-                contentColor = colors.onPrimary
+                containerColor = if (emphasizeNext) colors.primary else Color.Transparent,
+                contentColor = if (emphasizeNext) colors.onPrimary else colors.onSurface
             ),
+            border = if (emphasizeNext) null else BorderStroke(1.dp, colors.outline),
             contentPadding = PaddingValues(vertical = 13.dp),
             elevation = null
         ) {

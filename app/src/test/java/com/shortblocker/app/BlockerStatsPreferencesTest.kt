@@ -533,4 +533,64 @@ class BlockerStatsPreferencesTest {
         // Legacy all-time session_count=120 MUST NOT leak when rolling day has time without day-local session start
         assertEquals(1, raw.sessionCountsByTarget[BlockTarget.InstagramReels])
     }
+
+    @Test
+    fun strictTargets_excludesHiddenBuiltInsAndRemovedStoredApps() {
+        val store = InMemoryStatsStore()
+        val stats = BlockerStatsPreferences(store)
+        val today = LocalDate.of(2026, 12, 29)
+        val removedApp = BlockTarget.forAppPackage("com.removed.app")!!
+        val keptApp = BlockTarget.forAppPackage("com.kept.app")!!
+
+        stats.recordBlock(BlockTarget.InstagramReels, date = today, hourOfDay = 10, nowEpochMs = 1_000L)
+        stats.recordBlock(BlockTarget.TikTok, date = today, hourOfDay = 11, nowEpochMs = 2_000L)
+        stats.recordBlock(removedApp, date = today, hourOfDay = 12, nowEpochMs = 3_000L)
+        stats.recordBlock(keptApp, date = today, hourOfDay = 13, nowEpochMs = 4_000L)
+        stats.recordTimeSeconds(BlockTarget.TikTok, deltaSeconds = 600, date = today, hourOfDay = 11, nowEpochMs = 2_500L)
+        stats.recordTimeSeconds(removedApp, deltaSeconds = 300, date = today, hourOfDay = 12, nowEpochMs = 3_500L)
+        stats.recordTimeSeconds(keptApp, deltaSeconds = 120, date = today, hourOfDay = 13, nowEpochMs = 4_500L)
+
+        val visibleInstalled = listOf(BlockTarget.InstagramReels, keptApp)
+        val strictSnap = stats.getSnapshot(
+            today = today,
+            configuredTargets = visibleInstalled,
+            strictTargets = true
+        )
+        assertEquals(visibleInstalled, strictSnap.byTarget.keys.toList())
+        assertEquals(2, strictSnap.todayTotalFor(StatsMetric.BLOCKS))
+        assertEquals(120, strictSnap.todayTotalFor(StatsMetric.TIME_SECONDS))
+
+        val strictNerd = stats.getNerdStatsRawData(
+            today = today,
+            configuredTargets = visibleInstalled,
+            nowEpochMs = 5_000L,
+            strictTargets = true
+        )
+        assertEquals(visibleInstalled, strictNerd.targets)
+        assertEquals(2, strictNerd.globalHourlyByMetric[StatsMetric.BLOCKS]?.sum())
+        assertEquals(120, strictNerd.globalHourlyByMetric[StatsMetric.TIME_SECONDS]?.sum())
+    }
+
+    @Test
+    fun clearTargetData_purgesOnlySpecifiedTargetAcrossAllStatsAndArchive() {
+        val store = InMemoryStatsStore()
+        val stats = BlockerStatsPreferences(store)
+        val today = LocalDate.of(2026, 12, 29)
+        val uninstalledApp = BlockTarget.forAppPackage("com.uninstalled.app")!!
+        val keptApp = BlockTarget.forAppPackage("com.kept.app")!!
+
+        stats.recordBlock(uninstalledApp, date = today, hourOfDay = 14, nowEpochMs = 10_000L)
+        stats.recordBlock(uninstalledApp, date = today, hourOfDay = 14, nowEpochMs = 20_000L)
+        stats.recordTimeSeconds(uninstalledApp, deltaSeconds = 240, date = today, hourOfDay = 14, nowEpochMs = 25_000L)
+        stats.recordBlock(keptApp, date = today, hourOfDay = 15, nowEpochMs = 30_000L)
+        stats.recordTimeSeconds(keptApp, deltaSeconds = 180, date = today, hourOfDay = 15, nowEpochMs = 35_000L)
+
+        stats.clearTargetData(uninstalledApp)
+
+        val snap = stats.getSnapshot(today = today, configuredTargets = listOf(uninstalledApp, keptApp), strictTargets = true)
+        assertEquals(0, snap.todayTotalFor(StatsMetric.BLOCKS, uninstalledApp))
+        assertEquals(0, snap.todayTotalFor(StatsMetric.TIME_SECONDS, uninstalledApp))
+        assertEquals(1, snap.todayTotalFor(StatsMetric.BLOCKS, keptApp))
+        assertEquals(180, snap.todayTotalFor(StatsMetric.TIME_SECONDS, keptApp))
+    }
 }

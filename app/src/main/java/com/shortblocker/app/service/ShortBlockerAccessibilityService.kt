@@ -90,6 +90,7 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
     private var sawInstagramNonReelsScreen = false
     private var consecutiveInstagramBackAttempts = 0
     private var consecutiveYoutubeBackAttempts = 0
+    private var lastFacebookActivityClass: String? = null
 
     private var activeSession: ActiveSession? = null
     private var isFlushingOrHandlingExpiry = false
@@ -325,6 +326,23 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
 
             val stillInTarget =
                 currentPkg != null && isStillInTargetSession(session.target, currentPkg, root)
+
+            // Full-app priority check during an active surgical session: if a full-app block
+            // (e.g. routine, quota, Pomodoro) just became active on the same package, enforce it immediately.
+            if (currentPkg != null && session.target.isSurgical && currentPkg in selectedAppPackages) {
+                val fullAppTarget = BlockTarget.forAppPackage(currentPkg)
+                if (fullAppTarget != null) {
+                    val fullDecision = evaluateTargetBlock(fullAppTarget, nowDateTime = nowDateTime)
+                    if (BlockerSelectors.resolvePackageEnforcementAction(true, fullDecision) ==
+                        PackageEnforcementAction.BLOCK_FULL_APP
+                    ) {
+                        flushAndEndSession()
+                        executeBlockFromForeground(fullAppTarget, root, fullDecision)
+                        return@Runnable
+                    }
+                }
+            }
+
             if (!stillInTarget) {
                 val sameSurgicalApp = currentPkg == session.packageName && session.target.isSurgical
                 val confirmedNonTarget = sameSurgicalApp && when (session.target) {
@@ -337,7 +355,17 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
                         isYoutubeShortsActive(root) ||
                             isConfirmedNonYoutubeVideoScreen(root, isShortsTabSelected = false)
 
-                    BlockTarget.TikTok,
+                    BlockTarget.TikTok ->
+                        inspectTikTokScreen(root, currentPkg ?: session.packageName) ==
+                            TikTokFeedScreenState.ALLOWED_SCREEN
+
+                    BlockTarget.SnapchatSpotlight ->
+                        inspectSnapchatScreen(root) == SnapchatScreenState.ALLOWED_SCREEN
+
+                    BlockTarget.FacebookReels ->
+                        inspectFacebookScreen(root, currentPkg ?: session.packageName) ==
+                            FacebookScreenState.ALLOWED_SCREEN
+
                     is BlockTarget.GenericApp -> false
                 }
                 if (sameSurgicalApp && !confirmedNonTarget) {
@@ -464,6 +492,7 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
         sawInstagramNonReelsScreen = false
         consecutiveInstagramBackAttempts = 0
         consecutiveYoutubeBackAttempts = 0
+        lastFacebookActivityClass = null
         lastRedirectElapsedByTarget.clear()
         lastScrollElapsedByTarget.clear()
         selectedAppPackages = emptySet()
@@ -631,27 +660,52 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
             flushAndEndSession()
         }
 
-        // 1. User-selected generic app blockers & session tracking (strictly TYPE_WINDOW_STATE_CHANGED).
-        if (packageName in selectedAppPackages) {
-            handleGenericAppEvent(eventType, packageName, event.className)
-            return
+        // 1. Deterministic full-app priority for any selected app (including Instagram, TikTok, Snapchat, Facebook).
+        val isFullAppSelected = packageName in selectedAppPackages
+        val fullAppTarget = if (isFullAppSelected) BlockTarget.forAppPackage(packageName) else null
+        if (fullAppTarget != null) {
+            val fullAppDecision = evaluateTargetBlock(fullAppTarget)
+            if (BlockerSelectors.resolvePackageEnforcementAction(true, fullAppDecision) ==
+                PackageEnforcementAction.BLOCK_FULL_APP
+            ) {
+                handleBlockedFullAppEvent(eventType, packageName, event.className, event.contentChangeTypes, fullAppTarget, fullAppDecision)
+                return
+            }
         }
 
-        // 2. TikTok blocker, session tracking, and scroll counting.
+        // 2. Surgical TikTok Feed (Accueil, Amis, and fullscreen DM video overlays).
         if (BlockerSelectors.isTikTokPackage(packageName)) {
-            handleTikTokEvent(event, eventType, packageName)
+            handleTikTokEvent(event, eventType, packageName, fullAppTarget)
             return
         }
 
-        // 3. Instagram Reels.
+        // 3. Surgical Instagram Reels.
         if (packageName == BlockerSelectors.PACKAGE_INSTAGRAM) {
-            handleInstagramEvent(event, eventType, packageName)
+            handleInstagramEvent(event, eventType, packageName, fullAppTarget)
             return
         }
 
-        // 4. YouTube (Shorts and standard long-form videos handled independently).
+        // 4. Surgical Snapchat Spotlight.
+        if (BlockerSelectors.isSnapchatPackage(packageName)) {
+            handleSnapchatEvent(event, eventType, packageName, fullAppTarget)
+            return
+        }
+
+        // 5. Surgical Facebook Reels.
+        if (BlockerSelectors.isFacebookPackage(packageName)) {
+            handleFacebookEvent(event, eventType, packageName, fullAppTarget)
+            return
+        }
+
+        // 6. YouTube (Shorts and standard long-form videos handled independently).
         if (packageName == BlockerSelectors.PACKAGE_YOUTUBE) {
             handleYoutubeEvent(event, eventType, packageName)
+            return
+        }
+
+        // 7. Standard generic apps (session tracking when unblocked).
+        if (fullAppTarget != null) {
+            handleUnblockedGenericAppEvent(eventType, packageName, event.className, fullAppTarget)
         }
     }
 
@@ -660,6 +714,22 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
         val root = rootInActiveWindow ?: return
         try {
             val currentPkg = root.packageName?.toString() ?: return
+            if (currentPkg in selectedAppPackages) {
+                val fullAppTarget = BlockTarget.forAppPackage(currentPkg)
+                if (fullAppTarget != null) {
+                    val fullDecision = evaluateTargetBlock(fullAppTarget)
+                    if (BlockerSelectors.resolvePackageEnforcementAction(true, fullDecision) ==
+                        PackageEnforcementAction.BLOCK_FULL_APP
+                    ) {
+                        flushAndEndSession()
+                        val now = SystemClock.elapsedRealtime()
+                        if (!isTargetInCooldown(fullAppTarget, now)) {
+                            executeBlockFromForeground(fullAppTarget, root, fullDecision)
+                        }
+                        return
+                    }
+                }
+            }
             val target = resolveActiveForegroundTarget(currentPkg, root) ?: return
             val decision = evaluateTargetBlock(target)
             if (decision.isBlocked) {
@@ -687,103 +757,139 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
                 else -> null
             }
         }
-        val candidate = BlockerSelectors.resolveSinglePackageTarget(currentPackage, selectedAppPackages)
-            ?: return null
-        return candidate.takeIf { isStillInTargetSession(it, currentPackage, root) }
+        val surgical = BlockerSelectors.surgicalTargetForPackage(currentPackage)
+        if (surgical != null && isStillInTargetSession(surgical, currentPackage, root)) {
+            return surgical
+        }
+        if (currentPackage in selectedAppPackages) {
+            return BlockTarget.forAppPackage(currentPackage)
+        }
+        return null
     }
 
-    private fun handleGenericAppEvent(
+    private fun handleBlockedFullAppEvent(
         eventType: Int,
         packageName: String,
-        className: CharSequence?
+        className: CharSequence?,
+        contentChangeTypes: Int,
+        appTarget: BlockTarget.GenericApp,
+        decision: ActiveBlockDecision
     ) {
-        if (eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
-        if (isTransientWidgetClass(className)) return
-        val appTarget = BlockTarget.forAppPackage(packageName) ?: return
-        val decision = evaluateTargetBlock(appTarget)
-        if (!decision.isBlocked) {
-            if (appTarget in subscribedTargets) {
-                startOrContinueSession(appTarget, packageName)
-            }
+        if (eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            if (isTransientWidgetClass(className)) return
+            flushAndEndSession()
+            val now = SystemClock.elapsedRealtime()
+            if (isTargetInCooldown(appTarget, now)) return
+            markTargetRedirect(appTarget, now)
+            performGlobalAction(GLOBAL_ACTION_HOME)
+            recordBlockSafely(appTarget)
+            showBriefBlockToast(appTarget, decision)
             return
         }
 
-        flushAndEndSession()
-        val now = SystemClock.elapsedRealtime()
-        if (isTargetInCooldown(appTarget, now)) return
-        markTargetRedirect(appTarget, now)
-        performGlobalAction(GLOBAL_ACTION_HOME)
-        recordBlockSafely(appTarget)
-        showBriefBlockToast(appTarget, decision)
+        if (eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+            if (isIgnorableContentTick(contentChangeTypes, className)) return
+            val now = SystemClock.elapsedRealtime()
+            if (isTargetInCooldown(appTarget, now)) return
+            val root = rootInActiveWindow ?: return
+            try {
+                if (root.packageName?.toString() != packageName) return
+                flushAndEndSession()
+                markTargetRedirect(appTarget, now)
+                performGlobalAction(GLOBAL_ACTION_HOME)
+                recordBlockSafely(appTarget)
+                showBriefBlockToast(appTarget, decision)
+            } finally {
+                root.safeRecycle()
+            }
+        }
+    }
+
+    private fun handleUnblockedGenericAppEvent(
+        eventType: Int,
+        packageName: String,
+        className: CharSequence?,
+        appTarget: BlockTarget.GenericApp
+    ) {
+        if (eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        if (isTransientWidgetClass(className)) return
+        if (appTarget in subscribedTargets) {
+            startOrContinueSession(appTarget, packageName)
+        }
+    }
+
+    private fun maybeStartCompanionFullAppSession(
+        fullAppTarget: BlockTarget.GenericApp?,
+        packageName: String
+    ) {
+        if (fullAppTarget != null && fullAppTarget in subscribedTargets) {
+            startOrContinueSession(fullAppTarget, packageName)
+        }
     }
 
     private fun handleTikTokEvent(
         event: AccessibilityEvent,
         eventType: Int,
-        packageName: String
+        packageName: String,
+        fullAppTarget: BlockTarget.GenericApp?
     ) {
+        val target = BlockTarget.TikTok
+        val decision = evaluateTargetBlock(target)
+
         if (eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
-            val decision = evaluateTargetBlock(BlockTarget.TIKTOK)
-            if (!decision.isBlocked && BlockTarget.TIKTOK in subscribedTargets) {
-                handleVideoScrollEvent(event, BlockTarget.TIKTOK, packageName)
+            if (!decision.isBlocked && target in subscribedTargets) {
+                handleVideoScrollEvent(event, target, packageName)
             }
             return
         }
 
-        if (eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
-            if (isIgnorableContentTick(event.contentChangeTypes, event.className)) return
-            val decision = evaluateTargetBlock(BlockTarget.TIKTOK)
-            if (decision.isBlocked) {
-                val now = SystemClock.elapsedRealtime()
-                if (isTargetInCooldown(BlockTarget.TIKTOK, now)) return
-                val root = rootInActiveWindow ?: return
-                try {
-                    if (!BlockerSelectors.isTikTokPackage(root.packageName?.toString())) return
-                    flushAndEndSession()
-                    markTargetRedirect(BlockTarget.TIKTOK, now)
-                    performGlobalAction(GLOBAL_ACTION_HOME)
-                    recordBlockSafely(BlockTarget.TIKTOK)
-                    showBriefBlockToast(BlockTarget.TIKTOK, decision)
-                } finally {
-                    root.safeRecycle()
-                }
-            } else if (activeSession?.target != BlockTarget.TIKTOK && BlockTarget.TIKTOK in subscribedTargets) {
-                val root = rootInActiveWindow ?: return
-                try {
-                    if (BlockerSelectors.isTikTokPackage(root.packageName?.toString())) {
-                        startOrContinueSession(BlockTarget.TIKTOK, packageName)
+        val className = event.className
+        if (eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED &&
+            isIgnorableContentTick(event.contentChangeTypes, className)
+        ) {
+            return
+        }
+
+        val root = rootInActiveWindow ?: return
+        try {
+            if (root.packageName?.toString() != packageName) return
+            val nowElapsedMs = SystemClock.elapsedRealtime()
+            val screenState = inspectTikTokScreen(root, packageName)
+
+            if (screenState != TikTokFeedScreenState.ALLOWED_SCREEN) {
+                if (decision.isBlocked) {
+                    if (activeSession?.target == target) {
+                        flushAndEndSession()
                     }
-                } finally {
-                    root.safeRecycle()
+                    if (!isTargetInCooldown(target, nowElapsedMs)) {
+                        markTargetRedirect(target, nowElapsedMs)
+                        performTikTokFeedBlock(root, screenState, decision)
+                    }
+                } else if (target in subscribedTargets) {
+                    startOrContinueSession(target, packageName)
+                    activeSession?.takeIf { it.target == target }?.inactiveSinceElapsedMs = 0L
+                } else {
+                    maybeStartCompanionFullAppSession(fullAppTarget, packageName)
                 }
+                return
             }
-            return
-        }
 
-        if (eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
-        if (isTransientWidgetClass(event.className)) return
-
-        val decision = evaluateTargetBlock(BlockTarget.TIKTOK)
-        if (!decision.isBlocked) {
-            if (BlockTarget.TIKTOK in subscribedTargets) {
-                startOrContinueSession(BlockTarget.TIKTOK, packageName)
+            // Allowed screen (Messages/Inbox, DM conversation chat, Profile, Create)
+            val current = activeSession
+            if (current != null && current.target == target) {
+                flushAndEndSession()
             }
-            return
+            maybeStartCompanionFullAppSession(fullAppTarget, packageName)
+        } finally {
+            root.safeRecycle()
         }
-
-        flushAndEndSession()
-        val now = SystemClock.elapsedRealtime()
-        if (isTargetInCooldown(BlockTarget.TIKTOK, now)) return
-        markTargetRedirect(BlockTarget.TIKTOK, now)
-        performGlobalAction(GLOBAL_ACTION_HOME)
-        recordBlockSafely(BlockTarget.TIKTOK)
-        showBriefBlockToast(BlockTarget.TIKTOK, decision)
     }
 
     private fun handleInstagramEvent(
         event: AccessibilityEvent,
         eventType: Int,
-        packageName: String
+        packageName: String,
+        fullAppTarget: BlockTarget.GenericApp?
     ) {
         val target = BlockTarget.InstagramReels
         val decision = evaluateTargetBlock(target)
@@ -814,7 +920,10 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
             val root = rootInActiveWindow ?: return
             try {
                 if (root.packageName?.toString() != packageName) return
-                handleInstagramBlocked(root, now, decision)
+                val wasBlocked = handleInstagramBlocked(root, now, decision)
+                if (!wasBlocked) {
+                    maybeStartCompanionFullAppSession(fullAppTarget, packageName)
+                }
             } finally {
                 root.safeRecycle()
             }
@@ -825,6 +934,7 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
             if (activeSession?.target == target) {
                 flushAndEndSession()
             }
+            maybeStartCompanionFullAppSession(fullAppTarget, packageName)
             return
         }
 
@@ -851,6 +961,139 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
                 } else {
                     markInstagramNonReelsScreen(root)
                 }
+                if (activeSession == null) {
+                    maybeStartCompanionFullAppSession(fullAppTarget, packageName)
+                }
+            }
+        } finally {
+            root.safeRecycle()
+        }
+    }
+
+    private fun handleSnapchatEvent(
+        event: AccessibilityEvent,
+        eventType: Int,
+        packageName: String,
+        fullAppTarget: BlockTarget.GenericApp?
+    ) {
+        val target = BlockTarget.SnapchatSpotlight
+        val decision = evaluateTargetBlock(target)
+
+        if (eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
+            if (!decision.isBlocked && target in subscribedTargets) {
+                handleVideoScrollEvent(event, target, packageName)
+            }
+            return
+        }
+
+        val className = event.className
+        if (eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED &&
+            isIgnorableContentTick(event.contentChangeTypes, className)
+        ) {
+            return
+        }
+
+        val root = rootInActiveWindow ?: return
+        try {
+            if (root.packageName?.toString() != packageName) return
+            val nowElapsedMs = SystemClock.elapsedRealtime()
+            val screenState = inspectSnapchatScreen(root)
+
+            if (screenState != SnapchatScreenState.ALLOWED_SCREEN) {
+                if (decision.isBlocked) {
+                    if (activeSession?.target == target) {
+                        flushAndEndSession()
+                    }
+                    if (!isTargetInCooldown(target, nowElapsedMs)) {
+                        markTargetRedirect(target, nowElapsedMs)
+                        performSnapchatSpotlightBlock(root, screenState, decision)
+                    }
+                } else if (target in subscribedTargets) {
+                    startOrContinueSession(target, packageName)
+                    activeSession?.takeIf { it.target == target }?.inactiveSinceElapsedMs = 0L
+                } else {
+                    maybeStartCompanionFullAppSession(fullAppTarget, packageName)
+                }
+                return
+            }
+
+            val current = activeSession
+            if (current != null && current.target == target) {
+                flushAndEndSession()
+            }
+            maybeStartCompanionFullAppSession(fullAppTarget, packageName)
+        } finally {
+            root.safeRecycle()
+        }
+    }
+
+    private fun handleFacebookEvent(
+        event: AccessibilityEvent,
+        eventType: Int,
+        packageName: String,
+        fullAppTarget: BlockTarget.GenericApp?
+    ) {
+        val target = BlockTarget.FacebookReels
+        val decision = evaluateTargetBlock(target)
+
+        if (eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
+            if (!decision.isBlocked && target in subscribedTargets) {
+                handleVideoScrollEvent(event, target, packageName)
+            }
+            return
+        }
+
+        val className = event.className
+        if (eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED &&
+            isIgnorableContentTick(event.contentChangeTypes, className)
+        ) {
+            return
+        }
+
+        if (eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+            !className.isNullOrEmpty() &&
+            !isTransientWidgetClass(className)
+        ) {
+            lastFacebookActivityClass = className.toString()
+        }
+
+        val root = rootInActiveWindow ?: return
+        try {
+            if (root.packageName?.toString() != packageName) return
+            val nowElapsedMs = SystemClock.elapsedRealtime()
+            val screenState = inspectFacebookScreen(root, packageName)
+
+            if (screenState != FacebookScreenState.ALLOWED_SCREEN) {
+                if (decision.isBlocked) {
+                    if (activeSession?.target == target) {
+                        flushAndEndSession()
+                    }
+                    if (!isTargetInCooldown(target, nowElapsedMs)) {
+                        markTargetRedirect(target, nowElapsedMs)
+                        performFacebookReelsBlock(root, screenState, decision)
+                    }
+                } else if (target in subscribedTargets) {
+                    startOrContinueSession(target, packageName)
+                    activeSession?.takeIf { it.target == target }?.inactiveSinceElapsedMs = 0L
+                } else {
+                    maybeStartCompanionFullAppSession(fullAppTarget, packageName)
+                }
+                return
+            }
+
+            val current = activeSession
+            if (current != null && current.target == target) {
+                val confirmedLeave =
+                    eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+                        !isTransientWidgetClass(className)
+                handleInactiveSurgicalSession(
+                    current = current,
+                    confirmedLeave = confirmedLeave,
+                    nowElapsedMs = nowElapsedMs
+                )
+            }
+            if (activeSession == null) {
+                maybeStartCompanionFullAppSession(fullAppTarget, packageName)
             }
         } finally {
             root.safeRecycle()
@@ -989,8 +1232,8 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
         if (!BlockerSelectors.isVideoFeedScrollEvent(target, sourceViewId, event.className)) {
             return
         }
-        if (target != BlockTarget.TIKTOK && activeSession?.target != target) {
-            if (!isShortPlayerVisibleInRoot(packageName, target == BlockTarget.INSTAGRAM_REELS)) {
+        if (activeSession?.target != target) {
+            if (!isShortPlayerVisibleInRoot(packageName, target)) {
                 return
             }
         }
@@ -1024,14 +1267,24 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun isShortPlayerVisibleInRoot(packageName: String, isInstagram: Boolean): Boolean {
+    private fun isShortPlayerVisibleInRoot(packageName: String, target: BlockTarget): Boolean {
         val root = rootInActiveWindow ?: return false
         try {
             if (root.packageName?.toString() != packageName) return false
-            return if (isInstagram) {
-                isInstagramReelsActive(root)
-            } else {
-                isYoutubeShortsActive(root)
+            return when (target) {
+                BlockTarget.InstagramReels -> isInstagramReelsActive(root)
+                BlockTarget.YoutubeShorts -> isYoutubeShortsActive(root)
+                BlockTarget.TikTok ->
+                    inspectTikTokScreen(root, packageName) != TikTokFeedScreenState.ALLOWED_SCREEN
+
+                BlockTarget.SnapchatSpotlight ->
+                    inspectSnapchatScreen(root) != SnapchatScreenState.ALLOWED_SCREEN
+
+                BlockTarget.FacebookReels ->
+                    inspectFacebookScreen(root, packageName) != FacebookScreenState.ALLOWED_SCREEN
+
+                BlockTarget.YoutubeVideos,
+                is BlockTarget.GenericApp -> false
             }
         } finally {
             root.safeRecycle()
@@ -1130,6 +1383,11 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
 
         val wasFlushing = isFlushingOrHandlingExpiry
         isFlushingOrHandlingExpiry = true
+        val companionFullApp = if (session.target.isSurgical && session.packageName in selectedAppPackages) {
+            BlockTarget.forAppPackage(session.packageName)
+        } else {
+            null
+        }
         try {
             for (slice in slices) {
                 if (::quotaPreferences.isInitialized && !slice.date.isBefore(currentToday)) {
@@ -1138,6 +1396,15 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
                         deltaSeconds = slice.seconds,
                         today = slice.date
                     )
+                    if (companionFullApp != null &&
+                        quotaPreferences.getDailyLimitMinutes(companionFullApp, slice.date.dayOfWeek) > 0
+                    ) {
+                        quotaPreferences.addConsumedSeconds(
+                            target = companionFullApp,
+                            deltaSeconds = slice.seconds,
+                            today = slice.date
+                        )
+                    }
                 }
                 if (::statsPreferences.isInitialized) {
                     statsPreferences.recordTimeSeconds(
@@ -1340,7 +1607,16 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
             currentPackage == BlockerSelectors.PACKAGE_YOUTUBE && isYoutubeLongVideoActive(root)
 
         BlockTarget.TikTok ->
-            BlockerSelectors.isTikTokPackage(currentPackage)
+            BlockerSelectors.isTikTokPackage(currentPackage) &&
+                inspectTikTokScreen(root, currentPackage) != TikTokFeedScreenState.ALLOWED_SCREEN
+
+        BlockTarget.SnapchatSpotlight ->
+            BlockerSelectors.isSnapchatPackage(currentPackage) &&
+                inspectSnapchatScreen(root) != SnapchatScreenState.ALLOWED_SCREEN
+
+        BlockTarget.FacebookReels ->
+            BlockerSelectors.isFacebookPackage(currentPackage) &&
+                inspectFacebookScreen(root, currentPackage) != FacebookScreenState.ALLOWED_SCREEN
 
         is BlockTarget.GenericApp ->
             currentPackage in selectedAppPackages && currentPackage == target.packageName
@@ -1368,7 +1644,23 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
                 performYoutubeVideoBlock(decision)
             }
 
-            BlockTarget.TikTok,
+            BlockTarget.TikTok -> {
+                val pkg = root.packageName?.toString() ?: BlockerSelectors.PACKAGE_TIKTOK_MUSICAL
+                val state = inspectTikTokScreen(root, pkg)
+                performTikTokFeedBlock(root, state, decision)
+            }
+
+            BlockTarget.SnapchatSpotlight -> {
+                val state = inspectSnapchatScreen(root)
+                performSnapchatSpotlightBlock(root, state, decision)
+            }
+
+            BlockTarget.FacebookReels -> {
+                val pkg = root.packageName?.toString() ?: BlockerSelectors.PACKAGE_FACEBOOK
+                val state = inspectFacebookScreen(root, pkg)
+                performFacebookReelsBlock(root, state, decision)
+            }
+
             is BlockTarget.GenericApp -> {
                 performGlobalAction(GLOBAL_ACTION_HOME)
                 recordBlockSafely(target)
@@ -1547,7 +1839,7 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
         root: AccessibilityNodeInfo,
         now: Long,
         decision: ActiveBlockDecision
-    ) {
+    ): Boolean {
         val isReelsTabSelected = isNodeSelectedAndVisible(root, BlockerSelectors.INSTAGRAM_REELS_TAB_ID)
         val isReelsActive = isReelsTabSelected ||
             hasAnyVisibleNodeWithId(root, BlockerSelectors.INSTAGRAM_REELS_VIEW_IDS)
@@ -1557,7 +1849,7 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
             if (activeSession?.target == BlockTarget.INSTAGRAM_REELS) {
                 flushAndEndSession()
             }
-            return
+            return false
         }
 
         if (activeSession?.target == BlockTarget.INSTAGRAM_REELS) {
@@ -1565,6 +1857,7 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
         }
         markTargetRedirect(BlockTarget.INSTAGRAM_REELS, now)
         performInstagramBlock(root, isReelsTabSelected, decision)
+        return true
     }
 
     private fun performInstagramBlock(
@@ -1796,6 +2089,721 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
         }
     }
 
+    // -------------------------------------------------------------------------
+    // TikTok Feed surgical detection & blocking
+    // -------------------------------------------------------------------------
+
+    private data class TikTokBottomNavScan(
+        var bottomTabsFound: Int = 0,
+        var isHomeTabSelected: Boolean = false,
+        var isFriendsTabSelected: Boolean = false,
+        var visitedNodes: Int = 0
+    )
+
+    private fun inspectTikTokScreen(
+        root: AccessibilityNodeInfo,
+        packageName: String
+    ): TikTokFeedScreenState {
+        val rootBounds = Rect()
+        root.getBoundsInScreen(rootBounds)
+        val scan = TikTokBottomNavScan()
+        scanTikTokBottomNav(
+            node = root,
+            rootTop = rootBounds.top,
+            rootHeight = rootBounds.height(),
+            remainingDepth = MAX_TIKTOK_NAV_DEPTH,
+            scan = scan,
+            reusableBounds = Rect()
+        )
+        val hasBottomNavBar = scan.bottomTabsFound >= 2
+        if (hasBottomNavBar) {
+            return BlockerSelectors.classifyTikTokScreenState(
+                hasBottomNavBar = true,
+                isHomeTabSelected = scan.isHomeTabSelected,
+                isFriendsTabSelected = scan.isFriendsTabSelected,
+                hasPlayerView = false,
+                hasVideoContainerArea = false,
+                hasVideoSeekBar = false,
+                hasViewPager = false
+            )
+        }
+
+        val hasPlayerView = hasVisibleNodeWithId(
+            root,
+            BlockerSelectors.tikTokViewId(packageName, BlockerSelectors.TIKTOK_PLAYER_VIEW_SUFFIX)
+        )
+        val hasVideoContainerArea = hasVisibleNodeWithId(
+            root,
+            BlockerSelectors.tikTokViewId(packageName, BlockerSelectors.TIKTOK_VIDEO_CONTAINER_AREA_SUFFIX)
+        )
+        val hasVideoSeekBar = hasVisibleNodeWithId(
+            root,
+            BlockerSelectors.tikTokViewId(packageName, BlockerSelectors.TIKTOK_VIDEO_SEEK_BAR_SUFFIX)
+        )
+        val hasViewPager = hasVisibleNodeWithId(
+            root,
+            BlockerSelectors.tikTokViewId(packageName, BlockerSelectors.TIKTOK_VIEWPAGER_SUFFIX)
+        )
+
+        return BlockerSelectors.classifyTikTokScreenState(
+            hasBottomNavBar = false,
+            isHomeTabSelected = false,
+            isFriendsTabSelected = false,
+            hasPlayerView = hasPlayerView,
+            hasVideoContainerArea = hasVideoContainerArea,
+            hasVideoSeekBar = hasVideoSeekBar,
+            hasViewPager = hasViewPager
+        )
+    }
+
+    private fun scanTikTokBottomNav(
+        node: AccessibilityNodeInfo,
+        rootTop: Int,
+        rootHeight: Int,
+        remainingDepth: Int,
+        scan: TikTokBottomNavScan,
+        reusableBounds: Rect
+    ) {
+        if (remainingDepth <= 0 || scan.visitedNodes >= MAX_TIKTOK_SCAN_NODES) return
+        if (!node.isVisibleToUser) return
+        scan.visitedNodes += 1
+
+        val viewId = node.viewIdResourceName
+        if (viewId != null && (
+                viewId.endsWith(":id/tab_content") ||
+                    viewId.endsWith(":id/viewpager_container") ||
+                    viewId.endsWith(":id/widget_container")
+                )
+        ) {
+            return
+        }
+
+        node.getBoundsInScreen(reusableBounds)
+        if (rootHeight > 0 && reusableBounds.bottom < rootTop + (rootHeight * 75) / 100) {
+            return
+        }
+
+        val inBottomStrip = BlockerSelectors.isInBottomNavBarRegion(
+            nodeTop = reusableBounds.top,
+            nodeBottom = reusableBounds.bottom,
+            rootTop = rootTop,
+            rootHeight = rootHeight
+        )
+        if (inBottomStrip && node.isClickable) {
+            val matchedLabel = resolveNodeOrDirectChildTabLabel(node)
+            if (matchedLabel != null &&
+                BlockerSelectors.matchesTabLabel(matchedLabel, BlockerSelectors.TIKTOK_ALL_BOTTOM_TAB_DESCRIPTIONS)
+            ) {
+                scan.bottomTabsFound += 1
+                val selected = node.isSelected || hasSelectedDirectChild(node)
+                if (selected) {
+                    if (BlockerSelectors.matchesTabLabel(matchedLabel, BlockerSelectors.TIKTOK_HOME_TAB_DESCRIPTIONS)) {
+                        scan.isHomeTabSelected = true
+                    } else if (BlockerSelectors.matchesTabLabel(matchedLabel, BlockerSelectors.TIKTOK_FRIENDS_TAB_DESCRIPTIONS)) {
+                        scan.isFriendsTabSelected = true
+                    }
+                }
+                return
+            }
+        }
+
+        val count = node.childCount
+        for (i in 0 until count) {
+            if (scan.visitedNodes >= MAX_TIKTOK_SCAN_NODES) return
+            val child = node.getChild(i) ?: continue
+            try {
+                scanTikTokBottomNav(
+                    node = child,
+                    rootTop = rootTop,
+                    rootHeight = rootHeight,
+                    remainingDepth = remainingDepth - 1,
+                    scan = scan,
+                    reusableBounds = reusableBounds
+                )
+            } finally {
+                child.safeRecycle()
+            }
+        }
+    }
+
+    private fun performTikTokFeedBlock(
+        root: AccessibilityNodeInfo,
+        screenState: TikTokFeedScreenState,
+        decision: ActiveBlockDecision
+    ) {
+        when (screenState) {
+            TikTokFeedScreenState.MAIN_FEED_TAB -> {
+                val switched = tryClickTikTokBottomTab(root, BlockerSelectors.TIKTOK_INBOX_TAB_DESCRIPTIONS) ||
+                    tryClickTikTokBottomTab(root, BlockerSelectors.TIKTOK_PROFILE_TAB_DESCRIPTIONS)
+                if (!switched) {
+                    performGlobalAction(GLOBAL_ACTION_BACK)
+                }
+            }
+
+            TikTokFeedScreenState.FULLSCREEN_VIDEO_OVERLAY -> {
+                performGlobalAction(GLOBAL_ACTION_BACK)
+            }
+
+            TikTokFeedScreenState.ALLOWED_SCREEN -> return
+        }
+        recordBlockSafely(BlockTarget.TikTok)
+        showBriefBlockToast(BlockTarget.TikTok, decision)
+    }
+
+    private fun tryClickTikTokBottomTab(
+        root: AccessibilityNodeInfo,
+        targetDescriptions: Set<String>
+    ): Boolean {
+        val rootBounds = Rect()
+        root.getBoundsInScreen(rootBounds)
+        return clickBottomStripTab(
+            node = root,
+            rootTop = rootBounds.top,
+            rootHeight = rootBounds.height(),
+            targetDescriptions = targetDescriptions,
+            remainingDepth = MAX_TIKTOK_NAV_DEPTH,
+            skipTikTokContentSubtrees = true,
+            budget = intArrayOf(MAX_TIKTOK_SCAN_NODES),
+            reusableBounds = Rect()
+        )
+    }
+
+    // -------------------------------------------------------------------------
+    // Snapchat Spotlight surgical detection & blocking
+    // -------------------------------------------------------------------------
+
+    private fun inspectSnapchatScreen(root: AccessibilityNodeInfo): SnapchatScreenState {
+        val isSpotlightTabSelected =
+            BlockerSelectors.SNAPCHAT_SPOTLIGHT_TAB_IDS.any { isNodeSelectedAndVisible(root, it) } ||
+                hasSelectedTabInContainers(
+                    root,
+                    BlockerSelectors.SNAPCHAT_NAV_BAR_IDS,
+                    BlockerSelectors.SNAPCHAT_SPOTLIGHT_DESCRIPTIONS
+                ) ||
+                hasSelectedBottomStripTab(root, BlockerSelectors.SNAPCHAT_SPOTLIGHT_DESCRIPTIONS)
+
+        val isSafeTabSelected =
+            BlockerSelectors.SNAPCHAT_CHAT_TAB_IDS.any { isNodeSelectedAndVisible(root, it) } ||
+                BlockerSelectors.SNAPCHAT_CAMERA_TAB_IDS.any { isNodeSelectedAndVisible(root, it) } ||
+                hasSelectedTabInContainers(
+                    root,
+                    BlockerSelectors.SNAPCHAT_NAV_BAR_IDS,
+                    BlockerSelectors.SNAPCHAT_SAFE_TAB_DESCRIPTIONS
+                ) ||
+                hasSelectedBottomStripTab(root, BlockerSelectors.SNAPCHAT_SAFE_TAB_DESCRIPTIONS)
+
+        val hasSpotlightContainer = hasAnyVisibleNodeWithId(root, BlockerSelectors.SNAPCHAT_SPOTLIGHT_VIEW_IDS)
+
+        return BlockerSelectors.classifySnapchatScreenState(
+            isSpotlightTabSelected = isSpotlightTabSelected,
+            isSafeTabSelected = isSafeTabSelected,
+            hasSpotlightContainer = hasSpotlightContainer
+        )
+    }
+
+    private fun performSnapchatSpotlightBlock(
+        root: AccessibilityNodeInfo,
+        screenState: SnapchatScreenState,
+        decision: ActiveBlockDecision
+    ) {
+        when (screenState) {
+            SnapchatScreenState.SPOTLIGHT_TAB -> {
+                val switched = tryClickSnapchatTab(
+                    root,
+                    BlockerSelectors.SNAPCHAT_CHAT_TAB_IDS,
+                    BlockerSelectors.SNAPCHAT_CHAT_DESCRIPTIONS
+                ) || tryClickSnapchatTab(
+                    root,
+                    BlockerSelectors.SNAPCHAT_CAMERA_TAB_IDS,
+                    BlockerSelectors.SNAPCHAT_CAMERA_DESCRIPTIONS
+                )
+                if (!switched) {
+                    performGlobalAction(GLOBAL_ACTION_BACK)
+                }
+            }
+
+            SnapchatScreenState.SPOTLIGHT_OVERLAY -> {
+                performGlobalAction(GLOBAL_ACTION_BACK)
+            }
+
+            SnapchatScreenState.ALLOWED_SCREEN -> return
+        }
+        recordBlockSafely(BlockTarget.SnapchatSpotlight)
+        showBriefBlockToast(BlockTarget.SnapchatSpotlight, decision)
+    }
+
+    private fun tryClickSnapchatTab(
+        root: AccessibilityNodeInfo,
+        tabIds: Array<String>,
+        descriptions: Set<String>
+    ): Boolean {
+        for (tabId in tabIds) {
+            val nodes = root.findAccessibilityNodeInfosByViewId(tabId)
+            if (nodes.isEmpty()) continue
+            try {
+                for (i in nodes.indices) {
+                    val node = nodes[i]
+                    if (node.isVisibleToUser && !node.isSelected && clickSelfOrClickableAncestor(node)) {
+                        return true
+                    }
+                }
+            } finally {
+                nodes.recycleAll()
+            }
+        }
+        for (navBarId in BlockerSelectors.SNAPCHAT_NAV_BAR_IDS) {
+            val navBars = root.findAccessibilityNodeInfosByViewId(navBarId)
+            if (navBars.isEmpty()) continue
+            try {
+                for (i in navBars.indices) {
+                    if (clickMatchingTabInSubtree(navBars[i], descriptions)) {
+                        return true
+                    }
+                }
+            } finally {
+                navBars.recycleAll()
+            }
+        }
+        val rootBounds = Rect()
+        root.getBoundsInScreen(rootBounds)
+        return clickBottomStripTab(
+            node = root,
+            rootTop = rootBounds.top,
+            rootHeight = rootBounds.height(),
+            targetDescriptions = descriptions,
+            remainingDepth = MAX_GENERIC_NAV_DEPTH,
+            skipTikTokContentSubtrees = false,
+            budget = intArrayOf(MAX_GENERIC_SCAN_NODES),
+            reusableBounds = Rect()
+        )
+    }
+
+    // -------------------------------------------------------------------------
+    // Facebook Reels surgical detection & blocking
+    // -------------------------------------------------------------------------
+
+    private data class FacebookScreenScan(
+        var mainNavTabsFound: Int = 0,
+        var isReelsTabSelected: Boolean = false,
+        var hasReelsLabel: Boolean = false,
+        var hasCreateReelButton: Boolean = false,
+        var playerActionMatches: Int = 0,
+        var visitedNodes: Int = 0
+    )
+
+    private fun inspectFacebookScreen(
+        root: AccessibilityNodeInfo,
+        packageName: String
+    ): FacebookScreenState {
+        val reelsIds = BlockerSelectors.facebookViewIds(
+            packageName,
+            BlockerSelectors.FACEBOOK_REELS_VIEW_ID_SUFFIXES
+        )
+        val hasReelsPlayerContainer = hasAnyVisibleNodeWithId(root, reelsIds)
+        val isReelsViewerActivity = BlockerSelectors.isFacebookReelsActivity(lastFacebookActivityClass)
+
+        val rootBounds = Rect()
+        root.getBoundsInScreen(rootBounds)
+        val scan = FacebookScreenScan()
+        scanFacebookTree(
+            node = root,
+            rootTop = rootBounds.top,
+            rootHeight = rootBounds.height(),
+            remainingDepth = MAX_GENERIC_NAV_DEPTH,
+            scan = scan,
+            reusableBounds = Rect()
+        )
+
+        val hasMainNavBar = scan.mainNavTabsFound >= 2
+        val hasFullscreenReelsOverlayMarkers =
+            !hasMainNavBar && scan.hasReelsLabel &&
+                (scan.hasCreateReelButton || scan.playerActionMatches >= 2)
+
+        return BlockerSelectors.classifyFacebookScreenState(
+            hasMainNavBar = hasMainNavBar,
+            isReelsTabSelected = scan.isReelsTabSelected,
+            hasReelsPlayerContainer = hasReelsPlayerContainer,
+            isReelsViewerActivity = isReelsViewerActivity,
+            hasFullscreenReelsOverlayMarkers = hasFullscreenReelsOverlayMarkers
+        )
+    }
+
+    private fun scanFacebookTree(
+        node: AccessibilityNodeInfo,
+        rootTop: Int,
+        rootHeight: Int,
+        remainingDepth: Int,
+        scan: FacebookScreenScan,
+        reusableBounds: Rect
+    ) {
+        if (remainingDepth <= 0 || scan.visitedNodes >= MAX_FACEBOOK_SCAN_NODES) return
+        if (!node.isVisibleToUser) return
+        scan.visitedNodes += 1
+
+        node.getBoundsInScreen(reusableBounds)
+        val inEdgeNavStrip = rootHeight > 0 && reusableBounds.bottom > reusableBounds.top && (
+            (reusableBounds.bottom - rootTop) <= (rootHeight * 22) / 100 ||
+                BlockerSelectors.isInBottomNavBarRegion(
+                    nodeTop = reusableBounds.top,
+                    nodeBottom = reusableBounds.bottom,
+                    rootTop = rootTop,
+                    rootHeight = rootHeight
+                )
+            )
+
+        val cd = node.contentDescription
+        val text = node.text
+
+        if (inEdgeNavStrip && (node.isClickable || node.isSelected)) {
+            val isMainNav = BlockerSelectors.matchesTabLabel(cd, BlockerSelectors.FACEBOOK_MAIN_NAV_DESCRIPTIONS) ||
+                BlockerSelectors.matchesTabLabel(text, BlockerSelectors.FACEBOOK_MAIN_NAV_DESCRIPTIONS)
+            if (isMainNav) {
+                scan.mainNavTabsFound += 1
+            } else if (BlockerSelectors.matchesTabLabel(cd, BlockerSelectors.FACEBOOK_REELS_TAB_DESCRIPTIONS) ||
+                BlockerSelectors.matchesTabLabel(text, BlockerSelectors.FACEBOOK_REELS_TAB_DESCRIPTIONS)
+            ) {
+                if (node.isSelected) {
+                    scan.isReelsTabSelected = true
+                }
+            }
+        }
+
+        if (BlockerSelectors.matchesTabLabel(cd, BlockerSelectors.FACEBOOK_REELS_TAB_DESCRIPTIONS) ||
+            BlockerSelectors.matchesTabLabel(text, BlockerSelectors.FACEBOOK_REELS_TAB_DESCRIPTIONS)
+        ) {
+            scan.hasReelsLabel = true
+        }
+        if (BlockerSelectors.matchesTabLabel(cd, BlockerSelectors.FACEBOOK_REELS_CREATE_DESCRIPTIONS) ||
+            BlockerSelectors.matchesTabLabel(text, BlockerSelectors.FACEBOOK_REELS_CREATE_DESCRIPTIONS)
+        ) {
+            scan.hasCreateReelButton = true
+        }
+        if (node.isClickable && (
+                BlockerSelectors.matchesTabLabel(cd, BlockerSelectors.FACEBOOK_REELS_PLAYER_ACTION_DESCRIPTIONS) ||
+                    BlockerSelectors.matchesTabLabel(text, BlockerSelectors.FACEBOOK_REELS_PLAYER_ACTION_DESCRIPTIONS)
+                )
+        ) {
+            scan.playerActionMatches += 1
+        }
+
+        val count = node.childCount
+        for (i in 0 until count) {
+            if (scan.visitedNodes >= MAX_FACEBOOK_SCAN_NODES) return
+            val child = node.getChild(i) ?: continue
+            try {
+                scanFacebookTree(
+                    node = child,
+                    rootTop = rootTop,
+                    rootHeight = rootHeight,
+                    remainingDepth = remainingDepth - 1,
+                    scan = scan,
+                    reusableBounds = reusableBounds
+                )
+            } finally {
+                child.safeRecycle()
+            }
+        }
+    }
+
+    private fun performFacebookReelsBlock(
+        root: AccessibilityNodeInfo,
+        screenState: FacebookScreenState,
+        decision: ActiveBlockDecision
+    ) {
+        when (screenState) {
+            FacebookScreenState.REELS_TAB -> {
+                if (!tryClickFacebookHomeTab(root)) {
+                    performGlobalAction(GLOBAL_ACTION_BACK)
+                }
+            }
+
+            FacebookScreenState.REELS_PLAYER -> {
+                performGlobalAction(GLOBAL_ACTION_BACK)
+            }
+
+            FacebookScreenState.ALLOWED_SCREEN -> return
+        }
+        recordBlockSafely(BlockTarget.FacebookReels)
+        showBriefBlockToast(BlockTarget.FacebookReels, decision)
+    }
+
+    private fun tryClickFacebookHomeTab(root: AccessibilityNodeInfo): Boolean {
+        val rootBounds = Rect()
+        root.getBoundsInScreen(rootBounds)
+        return clickEdgeNavTab(
+            node = root,
+            rootTop = rootBounds.top,
+            rootHeight = rootBounds.height(),
+            targetDescriptions = BlockerSelectors.FACEBOOK_HOME_TAB_DESCRIPTIONS,
+            remainingDepth = MAX_GENERIC_NAV_DEPTH,
+            budget = intArrayOf(MAX_GENERIC_SCAN_NODES),
+            reusableBounds = Rect()
+        )
+    }
+
+    // -------------------------------------------------------------------------
+    // Shared bounded navigation helpers
+    // -------------------------------------------------------------------------
+
+    private fun hasVisibleNodeWithId(root: AccessibilityNodeInfo, viewId: String): Boolean {
+        val nodes = root.findAccessibilityNodeInfosByViewId(viewId)
+        if (nodes.isEmpty()) return false
+        try {
+            for (i in nodes.indices) {
+                if (nodes[i].isVisibleToUser) return true
+            }
+            return false
+        } finally {
+            nodes.recycleAll()
+        }
+    }
+
+    private fun hasSelectedTabInContainers(
+        root: AccessibilityNodeInfo,
+        containerIds: Array<String>,
+        targets: Set<String>
+    ): Boolean {
+        for (containerId in containerIds) {
+            val containers = root.findAccessibilityNodeInfosByViewId(containerId)
+            if (containers.isEmpty()) continue
+            try {
+                for (i in containers.indices) {
+                    if (hasSelectedTabInSubtree(containers[i], targets)) return true
+                }
+            } finally {
+                containers.recycleAll()
+            }
+        }
+        return false
+    }
+
+    private fun hasSelectedBottomStripTab(
+        root: AccessibilityNodeInfo,
+        targetDescriptions: Set<String>
+    ): Boolean {
+        val rootBounds = Rect()
+        root.getBoundsInScreen(rootBounds)
+        return findSelectedBottomStripTab(
+            node = root,
+            rootTop = rootBounds.top,
+            rootHeight = rootBounds.height(),
+            targetDescriptions = targetDescriptions,
+            remainingDepth = MAX_GENERIC_NAV_DEPTH,
+            budget = intArrayOf(MAX_GENERIC_SCAN_NODES),
+            reusableBounds = Rect()
+        )
+    }
+
+    private fun findSelectedBottomStripTab(
+        node: AccessibilityNodeInfo,
+        rootTop: Int,
+        rootHeight: Int,
+        targetDescriptions: Set<String>,
+        remainingDepth: Int,
+        budget: IntArray,
+        reusableBounds: Rect
+    ): Boolean {
+        if (remainingDepth <= 0 || budget[0] <= 0 || !node.isVisibleToUser) return false
+        budget[0] -= 1
+
+        node.getBoundsInScreen(reusableBounds)
+        if (rootHeight > 0 && reusableBounds.bottom < rootTop + (rootHeight * 75) / 100) {
+            return false
+        }
+
+        val inBottomStrip = BlockerSelectors.isInBottomNavBarRegion(
+            nodeTop = reusableBounds.top,
+            nodeBottom = reusableBounds.bottom,
+            rootTop = rootTop,
+            rootHeight = rootHeight
+        )
+        if (inBottomStrip && (node.isSelected || hasSelectedDirectChild(node))) {
+            val label = resolveNodeOrDirectChildTabLabel(node)
+            if (label != null && BlockerSelectors.matchesTabLabel(label, targetDescriptions)) {
+                return true
+            }
+        }
+
+        val count = node.childCount
+        for (i in 0 until count) {
+            if (budget[0] <= 0) return false
+            val child = node.getChild(i) ?: continue
+            try {
+                if (findSelectedBottomStripTab(
+                        node = child,
+                        rootTop = rootTop,
+                        rootHeight = rootHeight,
+                        targetDescriptions = targetDescriptions,
+                        remainingDepth = remainingDepth - 1,
+                        budget = budget,
+                        reusableBounds = reusableBounds
+                    )
+                ) {
+                    return true
+                }
+            } finally {
+                child.safeRecycle()
+            }
+        }
+        return false
+    }
+
+    private fun clickBottomStripTab(
+        node: AccessibilityNodeInfo,
+        rootTop: Int,
+        rootHeight: Int,
+        targetDescriptions: Set<String>,
+        remainingDepth: Int,
+        skipTikTokContentSubtrees: Boolean,
+        budget: IntArray,
+        reusableBounds: Rect
+    ): Boolean {
+        if (remainingDepth <= 0 || budget[0] <= 0 || !node.isVisibleToUser) return false
+        budget[0] -= 1
+
+        if (skipTikTokContentSubtrees) {
+            val viewId = node.viewIdResourceName
+            if (viewId != null && (
+                    viewId.endsWith(":id/tab_content") ||
+                        viewId.endsWith(":id/viewpager_container") ||
+                        viewId.endsWith(":id/widget_container")
+                    )
+            ) {
+                return false
+            }
+        }
+
+        node.getBoundsInScreen(reusableBounds)
+        if (rootHeight > 0 && reusableBounds.bottom < rootTop + (rootHeight * 75) / 100) {
+            return false
+        }
+
+        val inBottomStrip = BlockerSelectors.isInBottomNavBarRegion(
+            nodeTop = reusableBounds.top,
+            nodeBottom = reusableBounds.bottom,
+            rootTop = rootTop,
+            rootHeight = rootHeight
+        )
+        if (inBottomStrip && !node.isSelected) {
+            val label = resolveNodeOrDirectChildTabLabel(node)
+            if (label != null &&
+                BlockerSelectors.matchesTabLabel(label, targetDescriptions) &&
+                clickSelfOrClickableAncestor(node)
+            ) {
+                return true
+            }
+        }
+
+        val count = node.childCount
+        for (i in 0 until count) {
+            if (budget[0] <= 0) return false
+            val child = node.getChild(i) ?: continue
+            try {
+                if (clickBottomStripTab(
+                        node = child,
+                        rootTop = rootTop,
+                        rootHeight = rootHeight,
+                        targetDescriptions = targetDescriptions,
+                        remainingDepth = remainingDepth - 1,
+                        skipTikTokContentSubtrees = skipTikTokContentSubtrees,
+                        budget = budget,
+                        reusableBounds = reusableBounds
+                    )
+                ) {
+                    return true
+                }
+            } finally {
+                child.safeRecycle()
+            }
+        }
+        return false
+    }
+
+    private fun clickEdgeNavTab(
+        node: AccessibilityNodeInfo,
+        rootTop: Int,
+        rootHeight: Int,
+        targetDescriptions: Set<String>,
+        remainingDepth: Int,
+        budget: IntArray,
+        reusableBounds: Rect
+    ): Boolean {
+        if (remainingDepth <= 0 || budget[0] <= 0 || !node.isVisibleToUser) return false
+        budget[0] -= 1
+
+        node.getBoundsInScreen(reusableBounds)
+        val inEdgeNavStrip = rootHeight > 0 && reusableBounds.bottom > reusableBounds.top && (
+            (reusableBounds.bottom - rootTop) <= (rootHeight * 22) / 100 ||
+                BlockerSelectors.isInBottomNavBarRegion(
+                    nodeTop = reusableBounds.top,
+                    nodeBottom = reusableBounds.bottom,
+                    rootTop = rootTop,
+                    rootHeight = rootHeight
+                )
+            )
+        if (inEdgeNavStrip && !node.isSelected) {
+            val label = resolveNodeOrDirectChildTabLabel(node)
+            if (label != null &&
+                BlockerSelectors.matchesTabLabel(label, targetDescriptions) &&
+                clickSelfOrClickableAncestor(node)
+            ) {
+                return true
+            }
+        }
+
+        val count = node.childCount
+        for (i in 0 until count) {
+            if (budget[0] <= 0) return false
+            val child = node.getChild(i) ?: continue
+            try {
+                if (clickEdgeNavTab(
+                        node = child,
+                        rootTop = rootTop,
+                        rootHeight = rootHeight,
+                        targetDescriptions = targetDescriptions,
+                        remainingDepth = remainingDepth - 1,
+                        budget = budget,
+                        reusableBounds = reusableBounds
+                    )
+                ) {
+                    return true
+                }
+            } finally {
+                child.safeRecycle()
+            }
+        }
+        return false
+    }
+
+    private fun resolveNodeOrDirectChildTabLabel(node: AccessibilityNodeInfo): CharSequence? {
+        node.contentDescription?.takeIf { it.isNotBlank() }?.let { return it }
+        node.text?.takeIf { it.isNotBlank() }?.let { return it }
+        val count = minOf(node.childCount, 4)
+        for (i in 0 until count) {
+            val child = node.getChild(i) ?: continue
+            try {
+                child.contentDescription?.takeIf { it.isNotBlank() }?.let { return it }
+                child.text?.takeIf { it.isNotBlank() }?.let { return it }
+            } finally {
+                child.safeRecycle()
+            }
+        }
+        return null
+    }
+
+    private fun hasSelectedDirectChild(node: AccessibilityNodeInfo): Boolean {
+        val count = minOf(node.childCount, 4)
+        for (i in 0 until count) {
+            val child = node.getChild(i) ?: continue
+            try {
+                if (child.isSelected) return true
+            } finally {
+                child.safeRecycle()
+            }
+        }
+        return false
+    }
+
     private fun hasAnyVisibleNodeWithId(root: AccessibilityNodeInfo, viewIds: Array<String>): Boolean {
         for (viewId in viewIds) {
             val nodes = root.findAccessibilityNodeInfosByViewId(viewId)
@@ -1920,6 +2928,11 @@ class ShortBlockerAccessibilityService : AccessibilityService() {
     companion object {
         private const val MAX_TAB_TREE_DEPTH = 4
         private const val MAX_ANCESTOR_DEPTH = 4
+        private const val MAX_TIKTOK_NAV_DEPTH = 14
+        private const val MAX_TIKTOK_SCAN_NODES = 120
+        private const val MAX_GENERIC_NAV_DEPTH = 12
+        private const val MAX_GENERIC_SCAN_NODES = 140
+        private const val MAX_FACEBOOK_SCAN_NODES = 180
         private const val WATCHDOG_INTERVAL_MS = 5_000L
         private const val PERIODIC_FLUSH_INTERVAL_MS = 5_000L
         private const val SCROLL_FLUSH_MIN_INTERVAL_MS = 2_000L

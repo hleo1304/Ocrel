@@ -6,6 +6,7 @@ import com.shortblocker.app.data.AppThemeMode
 import com.shortblocker.app.data.BlockTarget
 import com.shortblocker.app.data.BlockerPreferences
 import com.shortblocker.app.data.BlockerSectionId
+import com.shortblocker.app.data.FocusSectionId
 import com.shortblocker.app.data.MainTabId
 import com.shortblocker.app.data.StatsStore
 import com.shortblocker.app.data.StatsStoreEditor
@@ -207,7 +208,13 @@ class BlockerPreferencesCustomizationTest {
         assertFalse(prefs.isTargetVisibleInStats(reddit))
         assertTrue(prefs.isTargetVisibleInStats(BlockTarget.InstagramReels))
         assertEquals(
-            listOf(BlockTarget.InstagramReels, BlockTarget.YoutubeShorts, BlockTarget.YoutubeVideos),
+            listOf(
+                BlockTarget.InstagramReels,
+                BlockTarget.YoutubeShorts,
+                BlockTarget.YoutubeVideos,
+                BlockTarget.SnapchatSpotlight,
+                BlockTarget.FacebookReels
+            ),
             prefs.getVisibleStatsTargets(all)
         )
 
@@ -230,6 +237,8 @@ class BlockerPreferencesCustomizationTest {
         val customSections = listOf(BlockerSectionId.APPS, BlockerSectionId.SPECIAL_TARGETS)
         val customSpecials = listOf(
             BlockTarget.TikTok,
+            BlockTarget.SnapchatSpotlight,
+            BlockTarget.FacebookReels,
             BlockTarget.YoutubeVideos,
             BlockTarget.InstagramReels,
             BlockTarget.YoutubeShorts
@@ -266,5 +275,25 @@ class BlockerPreferencesCustomizationTest {
         // Language and selected apps are preserved across display reset
         assertEquals(BlockerPreferences.LANG_FR, prefs.getLanguageOverride())
         assertEquals(listOf(appA.packageName, appB.packageName, appC.packageName), prefs.getSelectedAppPackages())
+    }
+
+    @Test
+    fun focusSectionOrder_persistsNormalizesAndResets() {
+        val prefs = newPrefs()
+        assertEquals(FocusSectionId.DEFAULT_ORDER, prefs.getFocusSectionOrder())
+
+        val custom = listOf(FocusSectionId.POMODORO, FocusSectionId.ROUTINES, FocusSectionId.DAILY_LIMITS)
+        prefs.setFocusSectionOrder(custom)
+        assertEquals(custom, prefs.getFocusSectionOrder())
+
+        // Partial/duplicate list normalizes by appending missing sections in default order
+        prefs.setFocusSectionOrder(listOf(FocusSectionId.DAILY_LIMITS, FocusSectionId.DAILY_LIMITS))
+        assertEquals(
+            listOf(FocusSectionId.DAILY_LIMITS, FocusSectionId.ROUTINES, FocusSectionId.POMODORO),
+            prefs.getFocusSectionOrder()
+        )
+
+        prefs.resetDisplayCustomization()
+        assertEquals(FocusSectionId.DEFAULT_ORDER, prefs.getFocusSectionOrder())
     }
 }
