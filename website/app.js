@@ -12,7 +12,6 @@
   var RELEASE_CACHE_KEY = 'sb_release_cache_v6';
   var RELEASE_CACHE_TTL_MS = 10 * 60 * 1000;
   var FETCH_TIMEOUT_MS = 5000;
-  const MIN_DISPLAY_DOWNLOADS = 25;
 
   function stripIndexHtmlPath(pathname) {
     if (typeof pathname !== 'string' || !pathname) {
@@ -696,27 +695,6 @@
       var versionChips = document.querySelectorAll('[data-release-version]');
       for (var v = 0; v < versionChips.length; v++) {
         versionChips[v].textContent = info.version;
-      }
-    }
-
-    var downloadChips = document.querySelectorAll('[data-release-downloads]');
-    var downloadWraps = document.querySelectorAll('[data-release-downloads-wrap]');
-    var totalDownloads = Number(info.downloads) || 0;
-    if (totalDownloads >= MIN_DISPLAY_DOWNLOADS) {
-      var label = ' téléchargements';
-      for (var dw = 0; dw < downloadWraps.length; dw++) {
-        downloadWraps[dw].hidden = false;
-      }
-      for (var d = 0; d < downloadChips.length; d++) {
-        downloadChips[d].hidden = false;
-        downloadChips[d].textContent = formatFrenchInt(totalDownloads) + label;
-      }
-    } else {
-      for (var hw = 0; hw < downloadWraps.length; hw++) {
-        downloadWraps[hw].hidden = true;
-      }
-      for (var h = 0; h < downloadChips.length; h++) {
-        downloadChips[h].hidden = true;
       }
     }
 
