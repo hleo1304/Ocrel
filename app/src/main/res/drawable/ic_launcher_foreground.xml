@@ -4,12 +4,11 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Ocrel broken-ring O: upper-left half (strictly inside 66dp Android safe zone) -->
+    <!-- Ocrel broken-ring O: optically balanced (~44dp visual diameter to match standard Android icons) -->
     <path
         android:fillColor="#EFE9DD"
-        android:pathData="M70.94,31.58 A27.84,27.84 0 0,0 31.58,70.94 L41.11,61.40 A14.34,14.34 0 0,1 61.40,41.11 Z" />
-    <!-- Ocrel broken-ring O: lower-right half -->
+        android:pathData="M66.20,37.86 A20.04,20.04 0 0,0 37.86,66.20 L44.72,59.33 A10.32,10.32 0 0,1 59.33,44.72 Z" />
     <path
         android:fillColor="#EFE9DD"
-        android:pathData="M37.06,76.42 A27.84,27.84 0 0,0 76.42,37.06 L66.89,46.60 A14.34,14.34 0 0,1 46.60,66.89 Z" />
+        android:pathData="M41.80,70.14 A20.04,20.04 0 0,0 70.14,41.80 L63.28,48.67 A10.32,10.32 0 0,1 48.67,63.28 Z" />
 </vector>
