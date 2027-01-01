@@ -731,15 +731,24 @@ private fun AverageSessionCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = stringResource(R.string.nerd_avg_session_title),
-                color = colorScheme.onSurface,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
+            Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(end = 8.dp)
-            )
+                    .padding(end = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.nerd_avg_session_title),
+                    color = colorScheme.onSurface,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = stringResource(R.string.nerd_avg_session_subtitle),
+                    color = colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp
+                )
+            }
             Text(
                 text = globalText,
                 color = colorScheme.onSurface,

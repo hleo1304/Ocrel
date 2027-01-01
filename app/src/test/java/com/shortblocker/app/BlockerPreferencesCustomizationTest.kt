@@ -82,28 +82,34 @@ class BlockerPreferencesCustomizationTest {
     }
 
     @Test
-    fun themeMode_defaultsToPureLightAndPersistsAllFiveThemes() {
+    fun themeMode_defaultsToEditorialPaperAndPersistsAllSevenThemes() {
         val prefs = newPrefs()
-        assertEquals(AppThemeMode.PURE_LIGHT, prefs.getThemeMode())
-        assertEquals(5, AppThemeMode.entries.size)
-        assertEquals("pure_light", AppThemeMode.PURE_LIGHT.prefKey)
+        assertEquals(AppThemeMode.E_INK_PAPER, prefs.getThemeMode())
+        assertEquals(7, AppThemeMode.entries.size)
         assertEquals("e_ink_paper", AppThemeMode.E_INK_PAPER.prefKey)
+        assertEquals("pure_light", AppThemeMode.PURE_LIGHT.prefKey)
         assertEquals("oled_dark", AppThemeMode.OLED_DARK.prefKey)
-        assertEquals("minimal_slate", AppThemeMode.MINIMAL_SLATE.prefKey)
-        assertEquals("deep_forest", AppThemeMode.DEEP_FOREST.prefKey)
+        assertEquals("sage_cream", AppThemeMode.SAGE_CREAM.prefKey)
+        assertEquals("dusty_rose", AppThemeMode.DUSTY_ROSE.prefKey)
+        assertEquals("ink_ivory", AppThemeMode.INK_IVORY.prefKey)
+        assertEquals("espresso_sand", AppThemeMode.ESPRESSO_SAND.prefKey)
 
-        assertFalse(AppThemeMode.PURE_LIGHT.isDark)
         assertFalse(AppThemeMode.E_INK_PAPER.isDark)
+        assertFalse(AppThemeMode.PURE_LIGHT.isDark)
         assertTrue(AppThemeMode.OLED_DARK.isDark)
-        assertTrue(AppThemeMode.MINIMAL_SLATE.isDark)
-        assertTrue(AppThemeMode.DEEP_FOREST.isDark)
+        assertFalse(AppThemeMode.SAGE_CREAM.isDark)
+        assertFalse(AppThemeMode.DUSTY_ROSE.isDark)
+        assertFalse(AppThemeMode.INK_IVORY.isDark)
+        assertTrue(AppThemeMode.ESPRESSO_SAND.isDark)
 
         for (mode in AppThemeMode.entries) {
             prefs.setThemeMode(mode)
             assertEquals(mode, prefs.getThemeMode())
             assertEquals(mode, AppThemeMode.fromKey(mode.prefKey))
         }
-        assertEquals(AppThemeMode.PURE_LIGHT, AppThemeMode.fromKey("unknown_theme"))
+        assertEquals(AppThemeMode.INK_IVORY, AppThemeMode.fromKey("minimal_slate"))
+        assertEquals(AppThemeMode.SAGE_CREAM, AppThemeMode.fromKey("deep_forest"))
+        assertEquals(AppThemeMode.E_INK_PAPER, AppThemeMode.fromKey("unknown_theme"))
     }
 
     @Test
@@ -258,13 +264,13 @@ class BlockerPreferencesCustomizationTest {
         assertEquals(listOf(appB, appA, appC), prefs.getOrderedSelectedAppTargets())
 
         // Hide a target, switch theme, hide a stats target, then reset display customization
-        prefs.setThemeMode(AppThemeMode.MINIMAL_SLATE)
+        prefs.setThemeMode(AppThemeMode.INK_IVORY)
         prefs.setSpecialTargetHidden(BlockTarget.YoutubeVideos, true)
         prefs.setTargetVisibleInStats(BlockTarget.TikTok, false)
 
         prefs.resetDisplayCustomization()
 
-        assertEquals(AppThemeMode.PURE_LIGHT, prefs.getThemeMode())
+        assertEquals(AppThemeMode.E_INK_PAPER, prefs.getThemeMode())
         assertTrue(prefs.getHiddenSpecialTargetKeys().isEmpty())
         assertTrue(prefs.getStatsHiddenTargetKeys().isEmpty())
         assertEquals(MainTabId.DEFAULT_ORDER, prefs.getMainTabOrder())

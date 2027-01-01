@@ -35,25 +35,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ripple
@@ -90,8 +85,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.shortblocker.app.data.AppThemeMode
@@ -114,12 +107,15 @@ import com.shortblocker.app.service.ShortBlockerAccessibilityService
 import com.shortblocker.app.ui.AccessibilityDisclosureDialog
 import com.shortblocker.app.ui.BlockerTabContent
 import com.shortblocker.app.ui.ChangelogDialog
-import com.shortblocker.app.ui.CustomizationScreen
+import com.shortblocker.app.ui.DisplaySettingsScreen
 import com.shortblocker.app.ui.FocusTabContent
+import com.shortblocker.app.ui.LocalDataScreen
 import com.shortblocker.app.ui.NerdStatsScreen
 import com.shortblocker.app.ui.OnboardingScreen
+import com.shortblocker.app.ui.SettingsRoute
+import com.shortblocker.app.ui.SettingsScreen
 import com.shortblocker.app.ui.StatsTabContent
-import com.shortblocker.app.ui.monochromeSwitchColors
+import com.shortblocker.app.ui.ThemesScreen
 import com.shortblocker.app.ui.theme.LocalShortBlockerThemeTokens
 import com.shortblocker.app.ui.theme.ShortBlockerTheme
 import com.shortblocker.app.ui.theme.colorSchemeFor
@@ -132,7 +128,8 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-private const val FEEDBACK_URL = "https://hleo1304.github.io/short-blocker/feedback.html"
+private const val FEEDBACK_URL = "https://hleo1304.github.io/Ocrel/feedback.html"
+private const val PRIVACY_URL = "https://hleo1304.github.io/Ocrel/privacy.html"
 private const val NERD_SECRET_TAP_COUNT = 10
 private const val NERD_SECRET_TAP_WINDOW_MS = 800L
 private const val NERD_SECRET_HOLD_DURATION_MS = 5_000L
@@ -250,7 +247,6 @@ private fun ShortBlockerScreen(
     val focusPreferences = remember(context) { FocusSchedulePreferences(context) }
     val quotaPreferences = remember(context) { DailyQuotaPreferences(context) }
 
-    var mainTabOrder by remember { mutableStateOf(preferences.getMainTabOrder()) }
     var blockerSectionOrder by remember { mutableStateOf(preferences.getBlockerSectionOrder()) }
     var focusSectionOrder by remember { mutableStateOf(preferences.getFocusSectionOrder()) }
     var orderedAllSpecialTargets by remember {
@@ -266,7 +262,7 @@ private fun ShortBlockerScreen(
         mutableStateOf(preferences.isPassiveStatsTrackingEnabled())
     }
     var selectedTab by rememberSaveable {
-        mutableStateOf(mainTabOrder.firstOrNull() ?: MainTabId.BLOCKER)
+        mutableStateOf(MainTabId.BLOCKER)
     }
 
     var isServiceEnabled by remember {
@@ -274,10 +270,9 @@ private fun ShortBlockerScreen(
     }
     var showResetDialog by remember { mutableStateOf(false) }
     var showUpdateDialog by remember { mutableStateOf(false) }
-    var showSettingsDialog by remember { mutableStateOf(false) }
     var showSettingsChangelogDialog by remember { mutableStateOf(false) }
     var showAccessibilityDisclosureDialog by remember { mutableStateOf(false) }
-    var showCustomizationScreen by rememberSaveable { mutableStateOf(false) }
+    var settingsRoute by rememberSaveable { mutableStateOf<SettingsRoute?>(null) }
     var showNerdStatsScreen by rememberSaveable { mutableStateOf(false) }
 
     val currentLanguage = remember(preferences) {
@@ -357,7 +352,6 @@ private fun ShortBlockerScreen(
     val syncCustomizationFromPrefs: () -> Unit = {
         val updatedTheme = preferences.getThemeMode()
         onThemeChanged(updatedTheme)
-        mainTabOrder = preferences.getMainTabOrder()
         blockerSectionOrder = preferences.getBlockerSectionOrder()
         focusSectionOrder = preferences.getFocusSectionOrder()
         orderedAllSpecialTargets = preferences.getOrderedSpecialTargets(includeHidden = true)
@@ -709,7 +703,7 @@ private fun ShortBlockerScreen(
     val focusTargets = activeVisibleInstalledTargets
 
     val mainScrollState = rememberScrollState()
-    val hasOverlayScreen = showNerdStatsScreen || showCustomizationScreen
+    val hasOverlayScreen = showNerdStatsScreen || settingsRoute != null
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -740,12 +734,12 @@ private fun ShortBlockerScreen(
                     letterSpacing = (-0.5).sp
                 )
                 SettingsGearButton(
-                    onClick = { showSettingsDialog = true }
+                    onClick = { settingsRoute = SettingsRoute.ROOT }
                 )
             }
 
             TabSelector(
-                tabOrder = mainTabOrder,
+                tabOrder = MainTabId.DEFAULT_ORDER,
                 selectedTab = selectedTab,
                 onSelectTab = { tab ->
                     selectedTab = tab
@@ -850,10 +844,6 @@ private fun ShortBlockerScreen(
                             manualStates = preferences.getAllManualStates(activeTargets)
                             recordCurrentProtectionState(isServiceEnabled)
                         },
-                        onSaveBulkToggleExcludedKeys = { excluded ->
-                            preferences.setBulkToggleExcludedKeys(excluded)
-                            bulkToggleExcludedKeys = preferences.getBulkToggleExcludedKeys()
-                        },
                         onToggleSelectedApp = handleToggleSelectedApp,
                         onRemoveUninstalledApp = handleRemoveUninstalledApp,
                         onDownloadUpdate = { showUpdateDialog = true }
@@ -936,67 +926,109 @@ private fun ShortBlockerScreen(
             }
         }
 
-        if (showCustomizationScreen) {
-            CustomizationScreen(
-                originTab = selectedTab,
-                currentTheme = themeMode,
-                currentLanguage = currentLanguage,
-                visibleSpecialTargets = visibleSpecialTargets,
-                installedSelectedAppTargets = installedSelectedAppTargets,
-                statsHiddenTargetKeys = statsHiddenTargetKeys,
-                passiveStatsTracking = passiveStatsTracking,
-                blockerSectionOrder = blockerSectionOrder,
-                focusSectionOrder = focusSectionOrder,
-                mainTabOrder = mainTabOrder,
-                onSelectTheme = { mode ->
-                    preferences.setThemeMode(mode)
-                    onThemeChanged(mode)
-                },
-                onSelectLanguage = onSelectLanguage,
-                onToggleStatsTargetVisibility = { target, visible ->
-                    preferences.setTargetVisibleInStats(target, visible)
-                    statsHiddenTargetKeys = preferences.getStatsHiddenTargetKeys()
-                    nerdStatsVersion += 1
-                },
-                onTogglePassiveStatsTracking = { enabled ->
-                    preferences.setPassiveStatsTrackingEnabled(enabled)
-                    passiveStatsTracking = enabled
-                },
-                onUpdateMainTabOrder = { updatedOrder ->
-                    preferences.setMainTabOrder(updatedOrder)
-                    mainTabOrder = preferences.getMainTabOrder()
-                },
-                onUpdateBlockerSectionOrder = { updatedOrder ->
-                    preferences.setBlockerSectionOrder(updatedOrder)
-                    blockerSectionOrder = preferences.getBlockerSectionOrder()
-                },
-                onUpdateFocusSectionOrder = { updatedOrder ->
-                    preferences.setFocusSectionOrder(updatedOrder)
-                    focusSectionOrder = preferences.getFocusSectionOrder()
-                },
-                onUpdateSpecialTargetOrder = { updatedOrder ->
-                    preferences.setSpecialTargetOrder(updatedOrder)
-                    orderedAllSpecialTargets = preferences.getOrderedSpecialTargets(includeHidden = true)
-                    activeTargets = orderedAllSpecialTargets + selectedAppTargets
-                },
-                onUpdateAppCardOrder = { updatedOrder ->
-                    preferences.setAppCardOrder(updatedOrder)
-                    selectedAppTargets = preferences.getOrderedSelectedAppTargets()
-                    activeTargets = orderedAllSpecialTargets + selectedAppTargets
-                },
-                onResetDefaults = {
-                    preferences.resetDisplayCustomization()
-                    syncCustomizationFromPrefs()
-                    statsSnapshot = statsPreferences.getSnapshot(
-                        today = LocalDateTime.now().toLocalDate(),
-                        configuredTargets = resolveVisibleInstalledFromPrefs(),
-                        strictTargets = true
-                    )
-                    recordCurrentProtectionState(isServiceEnabled)
-                    nerdStatsVersion += 1
-                },
-                onClose = { showCustomizationScreen = false }
-            )
+        when (settingsRoute) {
+            SettingsRoute.ROOT -> {
+                SettingsScreen(
+                    isServiceEnabled = isServiceEnabled,
+                    currentLanguage = currentLanguage,
+                    updateStatus = updateStatus,
+                    currentVersionName = BuildConfig.VERSION_NAME,
+                    onOpenThemes = { settingsRoute = SettingsRoute.THEMES },
+                    onOpenDisplay = { settingsRoute = SettingsRoute.DISPLAY },
+                    onSelectLanguage = onSelectLanguage,
+                    onOpenAccessibilitySettings = {
+                        showAccessibilityDisclosureDialog = true
+                    },
+                    onOpenLocalData = { settingsRoute = SettingsRoute.LOCAL_DATA },
+                    onOpenPrivacyPolicy = {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))
+                        runCatching { context.startActivity(intent) }
+                    },
+                    onShowChangelog = { showSettingsChangelogDialog = true },
+                    onSendFeedback = {
+                        val feedbackUrl = "$FEEDBACK_URL?lang=$currentLanguage"
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(feedbackUrl))
+                        runCatching { context.startActivity(intent) }
+                    },
+                    onDownloadUpdate = { showUpdateDialog = true },
+                    onClose = { settingsRoute = null }
+                )
+            }
+
+            SettingsRoute.THEMES -> {
+                ThemesScreen(
+                    currentTheme = themeMode,
+                    onSelectTheme = { mode ->
+                        preferences.setThemeMode(mode)
+                        onThemeChanged(mode)
+                    },
+                    onClose = { settingsRoute = SettingsRoute.ROOT }
+                )
+            }
+
+            SettingsRoute.DISPLAY -> {
+                DisplaySettingsScreen(
+                    visibleSpecialTargets = visibleSpecialTargets,
+                    installedSelectedAppTargets = installedSelectedAppTargets,
+                    bulkToggleExcludedKeys = bulkToggleExcludedKeys,
+                    statsHiddenTargetKeys = statsHiddenTargetKeys,
+                    blockerSectionOrder = blockerSectionOrder,
+                    focusSectionOrder = focusSectionOrder,
+                    onSaveBulkToggleExcludedKeys = { excluded ->
+                        preferences.setBulkToggleExcludedKeys(excluded)
+                        bulkToggleExcludedKeys = preferences.getBulkToggleExcludedKeys()
+                    },
+                    onToggleStatsTargetVisibility = { target, visible ->
+                        preferences.setTargetVisibleInStats(target, visible)
+                        statsHiddenTargetKeys = preferences.getStatsHiddenTargetKeys()
+                        nerdStatsVersion += 1
+                    },
+                    onUpdateBlockerSectionOrder = { updatedOrder ->
+                        preferences.setBlockerSectionOrder(updatedOrder)
+                        blockerSectionOrder = preferences.getBlockerSectionOrder()
+                    },
+                    onUpdateFocusSectionOrder = { updatedOrder ->
+                        preferences.setFocusSectionOrder(updatedOrder)
+                        focusSectionOrder = preferences.getFocusSectionOrder()
+                    },
+                    onUpdateSpecialTargetOrder = { updatedOrder ->
+                        preferences.setSpecialTargetOrder(updatedOrder)
+                        orderedAllSpecialTargets = preferences.getOrderedSpecialTargets(includeHidden = true)
+                        activeTargets = orderedAllSpecialTargets + selectedAppTargets
+                    },
+                    onUpdateAppCardOrder = { updatedOrder ->
+                        preferences.setAppCardOrder(updatedOrder)
+                        selectedAppTargets = preferences.getOrderedSelectedAppTargets()
+                        activeTargets = orderedAllSpecialTargets + selectedAppTargets
+                    },
+                    onResetDefaults = {
+                        preferences.resetDisplayCustomization()
+                        syncCustomizationFromPrefs()
+                        statsSnapshot = statsPreferences.getSnapshot(
+                            today = LocalDateTime.now().toLocalDate(),
+                            configuredTargets = resolveVisibleInstalledFromPrefs(),
+                            strictTargets = true
+                        )
+                        recordCurrentProtectionState(isServiceEnabled)
+                        nerdStatsVersion += 1
+                    },
+                    onClose = { settingsRoute = SettingsRoute.ROOT }
+                )
+            }
+
+            SettingsRoute.LOCAL_DATA -> {
+                LocalDataScreen(
+                    passiveStatsTracking = passiveStatsTracking,
+                    onTogglePassiveStatsTracking = { enabled ->
+                        preferences.setPassiveStatsTrackingEnabled(enabled)
+                        passiveStatsTracking = enabled
+                    },
+                    onRequestResetStats = { showResetDialog = true },
+                    onClose = { settingsRoute = SettingsRoute.ROOT }
+                )
+            }
+
+            null -> Unit
         }
 
         if (showNerdStatsScreen) {
@@ -1075,41 +1107,6 @@ private fun ShortBlockerScreen(
                 showResetDialog = false
             },
             onDismiss = { showResetDialog = false }
-        )
-    }
-
-    if (showSettingsDialog) {
-        SettingsDialog(
-            isServiceEnabled = isServiceEnabled,
-            updateStatus = updateStatus,
-            currentVersionName = BuildConfig.VERSION_NAME,
-            onOpenAccessibilitySettings = {
-                showSettingsDialog = false
-                showAccessibilityDisclosureDialog = true
-            },
-            onOpenCustomization = {
-                showSettingsDialog = false
-                showCustomizationScreen = true
-            },
-            onDownloadUpdate = {
-                showSettingsDialog = false
-                showUpdateDialog = true
-            },
-            onShowChangelog = {
-                showSettingsDialog = false
-                showSettingsChangelogDialog = true
-            },
-            onRequestResetStats = {
-                showSettingsDialog = false
-                showResetDialog = true
-            },
-            onSendFeedback = {
-                showSettingsDialog = false
-                val feedbackUrl = "$FEEDBACK_URL?lang=$currentLanguage"
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(feedbackUrl))
-                runCatching { context.startActivity(intent) }
-            },
-            onDismiss = { showSettingsDialog = false }
         )
     }
 
@@ -1503,317 +1500,6 @@ private fun SettingsGearButton(
                         strokeWidth = strokeWidth,
                         cap = StrokeCap.Round
                     )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SettingsDialog(
-    isServiceEnabled: Boolean,
-    updateStatus: UpdateStatus,
-    currentVersionName: String,
-    onOpenAccessibilitySettings: () -> Unit,
-    onOpenCustomization: () -> Unit,
-    onDownloadUpdate: () -> Unit,
-    onShowChangelog: () -> Unit,
-    onRequestResetStats: () -> Unit,
-    onSendFeedback: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    val colors = MaterialTheme.colorScheme
-    val tokens = LocalShortBlockerThemeTokens.current
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .widthIn(max = 460.dp)
-                .fillMaxWidth(0.92f),
-            shape = RoundedCornerShape(tokens.cardCornerRadius),
-            color = colors.surface,
-            border = BorderStroke(tokens.cardBorderWidth, tokens.cardBorderColor)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_dialog_title),
-                    color = colors.onSurface,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 460.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(end = 10.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.service_status_label),
-                                color = colors.onSurface,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(7.dp)
-                                        .clip(CircleShape)
-                                        .background(if (isServiceEnabled) colors.primary else Color.Transparent)
-                                        .border(
-                                            1.2.dp,
-                                            if (isServiceEnabled) colors.primary else colors.outline,
-                                            CircleShape
-                                        )
-                                )
-                                Text(
-                                    text = stringResource(
-                                        if (isServiceEnabled) R.string.status_active else R.string.status_inactive
-                                    ),
-                                    color = colors.onSurfaceVariant,
-                                    fontSize = 12.sp
-                                )
-                            }
-                        }
-                        Button(
-                            onClick = onOpenAccessibilitySettings,
-                            shape = RoundedCornerShape(tokens.controlCornerRadius),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isServiceEnabled) Color.Transparent else colors.primary,
-                                contentColor = if (isServiceEnabled) colors.onSurface else colors.onPrimary
-                            ),
-                            border = BorderStroke(1.dp, colors.outline),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            elevation = null
-                        ) {
-                            Text(
-                                text = stringResource(
-                                    if (isServiceEnabled) R.string.action_settings else R.string.action_activate
-                                ),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
-                    }
-
-                    HorizontalDivider(color = colors.outlineVariant)
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_customization_label),
-                            color = colors.onSurface,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(end = 12.dp)
-                        )
-                        Button(
-                            onClick = onOpenCustomization,
-                            shape = RoundedCornerShape(tokens.controlCornerRadius),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = colors.primary,
-                                contentColor = colors.onPrimary
-                            ),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            elevation = null
-                        ) {
-                            Text(
-                                text = stringResource(R.string.settings_customization_action),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-
-                    HorizontalDivider(color = colors.outlineVariant)
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(end = 10.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.settings_version_label),
-                                color = colors.onSurface,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            val statusText = when (updateStatus) {
-                                is UpdateStatus.UpdateAvailable -> stringResource(
-                                    R.string.update_available_format,
-                                    updateStatus.versionName
-                                )
-                                UpdateStatus.UpToDate -> stringResource(
-                                    R.string.version_up_to_date_format,
-                                    currentVersionName
-                                )
-                                UpdateStatus.Unknown -> stringResource(
-                                    R.string.version_offline_format,
-                                    currentVersionName
-                                )
-                            }
-                            Text(
-                                text = statusText,
-                                color = colors.onSurfaceVariant,
-                                fontSize = 12.sp
-                            )
-                        }
-                        if (updateStatus is UpdateStatus.UpdateAvailable) {
-                            Button(
-                                onClick = onDownloadUpdate,
-                                shape = RoundedCornerShape(tokens.controlCornerRadius),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = colors.primary,
-                                    contentColor = colors.onPrimary
-                                ),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                elevation = null
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.action_update),
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        } else {
-                            Button(
-                                onClick = onShowChangelog,
-                                shape = RoundedCornerShape(tokens.controlCornerRadius),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color.Transparent,
-                                    contentColor = colors.onSurface
-                                ),
-                                border = BorderStroke(1.dp, colors.outline),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                elevation = null
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.settings_whats_new_action),
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                    }
-
-                    HorizontalDivider(color = colors.outlineVariant)
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_stats_label),
-                            color = colors.onSurface,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(end = 12.dp)
-                        )
-                        Button(
-                            onClick = onRequestResetStats,
-                            shape = RoundedCornerShape(tokens.controlCornerRadius),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.Transparent,
-                                contentColor = tokens.destructive
-                            ),
-                            border = BorderStroke(1.dp, tokens.destructive.copy(alpha = 0.65f)),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            elevation = null
-                        ) {
-                            Text(
-                                text = stringResource(R.string.stats_reset_confirm),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-
-                    HorizontalDivider(color = colors.outlineVariant)
-
-                    Button(
-                        onClick = onSendFeedback,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(tokens.controlCornerRadius),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.Transparent,
-                            contentColor = colors.onSurface
-                        ),
-                        border = BorderStroke(1.dp, colors.outline),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                        elevation = null
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_feedback_action),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(
-                        onClick = onDismiss,
-                        colors = ButtonDefaults.textButtonColors(contentColor = colors.onSurface),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.action_close),
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
                 }
             }
         }

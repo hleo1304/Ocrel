@@ -5,16 +5,24 @@ import android.content.SharedPreferences
 import java.util.Locale
 
 enum class AppThemeMode(val prefKey: String, val isDark: Boolean) {
-    PURE_LIGHT("pure_light", false),
     E_INK_PAPER("e_ink_paper", false),
+    PURE_LIGHT("pure_light", false),
     OLED_DARK("oled_dark", true),
-    MINIMAL_SLATE("minimal_slate", true),
-    DEEP_FOREST("deep_forest", true);
+    SAGE_CREAM("sage_cream", false),
+    DUSTY_ROSE("dusty_rose", false),
+    INK_IVORY("ink_ivory", false),
+    ESPRESSO_SAND("espresso_sand", true);
 
     companion object {
+        val DEFAULT: AppThemeMode = E_INK_PAPER
+
         fun fromKey(raw: String?): AppThemeMode {
-            val normalized = raw?.trim()?.lowercase(Locale.ROOT) ?: return PURE_LIGHT
-            return entries.firstOrNull { it.prefKey == normalized } ?: PURE_LIGHT
+            val normalized = raw?.trim()?.lowercase(Locale.ROOT) ?: return DEFAULT
+            return when (normalized) {
+                "minimal_slate" -> INK_IVORY
+                "deep_forest" -> SAGE_CREAM
+                else -> entries.firstOrNull { it.prefKey == normalized } ?: DEFAULT
+            }
         }
     }
 }

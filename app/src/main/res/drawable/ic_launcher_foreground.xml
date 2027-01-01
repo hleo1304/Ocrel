@@ -4,27 +4,12 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Upper-right segment of the play symbol (pure stroke, transparent canvas for One UI Glass / monochrome) -->
+    <!-- Ocrel broken-ring O: upper-left half (strictly inside 66dp Android safe zone) -->
     <path
-        android:fillColor="#00000000"
-        android:pathData="M42,40.8L42,38Q42,35.5 44.1,36.85L68.9,52.65Q71.2,54 68.9,55.35L61.4,60.1"
-        android:strokeWidth="2.8"
-        android:strokeColor="#000000"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <!-- Lower-left segment of the play symbol -->
+        android:fillColor="#EFE9DD"
+        android:pathData="M70.94,31.58 A27.84,27.84 0 0,0 31.58,70.94 L41.11,61.40 A14.34,14.34 0 0,1 61.40,41.11 Z" />
+    <!-- Ocrel broken-ring O: lower-right half -->
     <path
-        android:fillColor="#00000000"
-        android:pathData="M42,51.2L42,70Q42,72.5 44.1,71.15L55,64.2"
-        android:strokeWidth="2.8"
-        android:strokeColor="#000000"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <!-- Clean diagonal strike-through -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M35.5,39.5L68.5,72.5"
-        android:strokeWidth="2.8"
-        android:strokeColor="#000000"
-        android:strokeLineCap="round" />
+        android:fillColor="#EFE9DD"
+        android:pathData="M37.06,76.42 A27.84,27.84 0 0,0 76.42,37.06 L66.89,46.60 A14.34,14.34 0 0,1 46.60,66.89 Z" />
 </vector>

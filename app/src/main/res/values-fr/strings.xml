@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Short Blocker</string>
-    <string name="accessibility_service_label">Short Blocker</string>
+    <string name="app_name">Ocrel</string>
+    <string name="accessibility_service_label">Ocrel</string>
     <string name="accessibility_service_description">Bloque les Reels Instagram, les Shorts YouTube, les vidéos YouTube, le Flux TikTok, Snapchat Spotlight, Facebook Reels et vos applications sélectionnées. Actif uniquement sur les applications que vous choisissez.</string>
     <string name="service_status_label">Service d\'accessibilité</string>
     <string name="status_active">Actif</string>
@@ -10,6 +10,26 @@
     <string name="action_settings">Réglages Android</string>
     <string name="action_close">Fermer</string>
     <string name="settings_dialog_title">Paramètres</string>
+    <string name="settings_section_appearance">APPARENCE</string>
+    <string name="settings_section_general">GÉNÉRAL</string>
+    <string name="settings_section_data_privacy">DONNÉES ET CONFIDENTIALITÉ</string>
+    <string name="settings_section_about">À PROPOS</string>
+    <string name="settings_themes_row">Thèmes</string>
+    <string name="settings_display_row">Affichage</string>
+    <string name="settings_local_data_row">Données locales</string>
+    <string name="settings_privacy_policy_row">Politique de confidentialité</string>
+    <string name="settings_service_inactive_banner_sub">Le blocage est en pause.</string>
+    <string name="settings_update_banner_sub">Nouvel APK prêt à installer.</string>
+    <string name="settings_update_install_action">Installer</string>
+    <string name="settings_local_data_section_tracking">SUIVI</string>
+    <string name="settings_local_data_section_reset">RÉINITIALISATION</string>
+    <string name="settings_passive_tracking_title">Statistiques sans blocage</string>
+    <string name="settings_passive_tracking_subtitle">Continue de compter quand les bloqueurs sont désactivés.</string>
+    <string name="settings_reset_stats_description">Efface l\'historique 7 jours, les temps passés et les compteurs de scrolls. Vos apps, routines et limites sont conservées.</string>
+    <string name="settings_reset_stats_button">Réinitialiser les statistiques</string>
+    <string name="display_section_quick_toggle">BOUTON RAPIDE</string>
+    <string name="display_quick_toggle_row">Personnaliser le bouton rapide</string>
+    <string name="display_section_stats_apps">APPS AFFICHÉES DANS STATS</string>
     <string name="settings_customization_label">Personnalisation</string>
     <string name="settings_customization_action">Ouvrir</string>
     <string name="settings_language_label">Langue</string>
@@ -21,7 +41,7 @@
     <string name="changelog_dialog_title">Nouveautés</string>
     <string name="changelog_eyebrow">MISE À JOUR</string>
     <string name="changelog_subtitle">Les principales évolutions de cette version.</string>
-    <string name="changelog_current_notes">Nouveaux blocages chirurgicaux | Flux TikTok (messages et profil conservés), Snapchat Spotlight et Facebook Reels.\nBlocage complet Instagram et TikTok | Ajoutez Instagram ou TikTok dans Applications en complément des flux courts.\nMenus et personnalisation repensés | Boutons + par section dans le Bloqueur, personnalisation adaptée à chaque onglet et jour actuel présélectionné dans Stats.\nFinitions et cohérence | Filtrage strict dans Stats et Focus, état Application désinstallée avec retrait en un clic, et textes simplifiés.</string>
+    <string name="changelog_current_notes">Nouveaux blocages ciblés | Flux TikTok (messages et profil conservés), Snapchat Spotlight et Facebook Reels.\nParamètres repensés | Écran plein écran avec séparation claire entre Thèmes, Affichage, Général et Données locales.\nStatistiques plus lisibles | Ouverture par défaut sur le Temps (Temps, Scrolls, Bloqués) et sessions calculées plus finement.\nIdentité Ocrel et 7 thèmes | Papier Éditorial par défaut et 6 autres thèmes soignés.</string>
     <string name="action_update">Mettre à jour</string>
     <string name="update_available_format">Mise à jour disponible (v%1$s)</string>
     <string name="update_dialog_title">Mise à jour disponible</string>
@@ -31,9 +51,9 @@
     <string name="version_up_to_date_format">v%1$s - À jour</string>
     <string name="version_offline_format">v%1$s</string>
     <string name="notification_channel_updates_name">Mises à jour</string>
-    <string name="notification_channel_updates_description">Notifications discrètes lorsqu\'une nouvelle version de Short Blocker est disponible.</string>
+    <string name="notification_channel_updates_description">Notifications discrètes lorsqu\'une nouvelle version d\'Ocrel est disponible.</string>
     <string name="notification_update_title">Mise à jour disponible</string>
-    <string name="notification_update_body_format">Short Blocker v%1$s est disponible. Touchez pour ouvrir l\'application.</string>
+    <string name="notification_update_body_format">Ocrel v%1$s est disponible. Touchez pour ouvrir l\'application.</string>
     <string name="section_special_targets">VIDÉOS &amp; FLUX</string>
     <string name="section_selected_apps">APPLICATIONS</string>
     <string name="blocker_service_inactive_title">Service d\'accessibilité inactif</string>
@@ -66,7 +86,7 @@
 
     <!-- Divulgation prealable (Service d'accessibilite) -->
     <string name="disclosure_dialog_title">Utilisation du service d\'accessibilité</string>
-    <string name="disclosure_dialog_message">Short Blocker utilise le service d\'accessibilité Android uniquement pour détecter l\'ouverture d\'Instagram Reels, YouTube Shorts, des vidéos YouTube, du Flux TikTok, de Snapchat Spotlight, de Facebook Reels ou d\'une application que vous avez choisi de bloquer, afin d\'effectuer un retour automatique.\n\nAucune donnée personnelle, message, mot de passe, texte saisi ni contenu d\'écran n\'est collecté, enregistré ou transmis. Tout fonctionne 100 % en local dans la mémoire de votre appareil.\n\nVous pouvez désactiver ce service à tout moment dans les paramètres Android.</string>
+    <string name="disclosure_dialog_message">Ocrel utilise le service d\'accessibilité Android uniquement pour détecter l\'ouverture d\'Instagram Reels, YouTube Shorts, des vidéos YouTube, du Flux TikTok, de Snapchat Spotlight, de Facebook Reels ou d\'une application que vous avez choisi de bloquer, afin d\'effectuer un retour automatique.\n\nAucune donnée personnelle, message, mot de passe, texte saisi ni contenu d\'écran n\'est collecté, enregistré ou transmis. Tout fonctionne 100 % en local dans la mémoire de votre appareil.\n\nVous pouvez désactiver ce service à tout moment dans les paramètres Android.</string>
     <string name="disclosure_dialog_decline">Refuser</string>
     <string name="disclosure_dialog_accept">Continuer</string>
 
@@ -146,11 +166,13 @@
     <string name="custom_visibility_hide_note">Masquer un flux désactive aussi son blocage manuel.</string>
     <string name="custom_visibility_locked_note">Verrouillé par une règle Focus active</string>
     <string name="custom_section_themes">THÈMES</string>
-    <string name="custom_theme_pure_light">Studio Clair</string>
-    <string name="custom_theme_oled_dark">Charbon OLED</string>
     <string name="custom_theme_e_ink_paper">Papier Éditorial</string>
-    <string name="custom_theme_minimal_slate">Ardoise Nordique</string>
-    <string name="custom_theme_deep_forest">Forêt Sombre</string>
+    <string name="custom_theme_pure_light">Studio Clair</string>
+    <string name="custom_theme_oled_dark">Studio Sombre</string>
+    <string name="custom_theme_sage_cream">Sauge &amp; Crème</string>
+    <string name="custom_theme_dusty_rose">Rose Poudré</string>
+    <string name="custom_theme_ink_ivory">Encre &amp; Ivoire</string>
+    <string name="custom_theme_espresso_sand">Espresso &amp; Sable</string>
     <string name="custom_theme_selected_badge">Actif</string>
     <string name="custom_section_stats">GRAPHIQUES ET FILTRES STATS</string>
     <string name="custom_stats_hint">Choisissez les apps et flux affichés dans vos statistiques.</string>

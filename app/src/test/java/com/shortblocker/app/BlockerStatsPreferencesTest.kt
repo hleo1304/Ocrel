@@ -535,6 +535,29 @@ class BlockerStatsPreferencesTest {
     }
 
     @Test
+    fun sessionTracking_mergesShortPausesAndIgnoresMicroOpens() {
+        val store = InMemoryStatsStore()
+        val stats = BlockerStatsPreferences(store)
+        val today = LocalDate.of(2026, 12, 29)
+        val t0 = 1_700_000_000_000L
+
+        // Micro-open of 5 seconds (< 15s threshold) must NOT increment session count
+        stats.recordTimeSeconds(BlockTarget.YoutubeVideos, deltaSeconds = 5, date = today, hourOfDay = 10, nowEpochMs = t0)
+        assertEquals(0, stats.getNerdStatsRawData(today).sessionCountsByTarget[BlockTarget.YoutubeVideos] ?: 0)
+
+        // 10 minutes later, a real session with two slices separated by a 2-minute pause (< 5 min gap) -> 1 session
+        val t1 = t0 + 10 * 60_000L
+        stats.recordTimeSeconds(BlockTarget.YoutubeVideos, deltaSeconds = 10, date = today, hourOfDay = 10, nowEpochMs = t1)
+        stats.recordTimeSeconds(BlockTarget.YoutubeVideos, deltaSeconds = 20, date = today, hourOfDay = 10, nowEpochMs = t1 + 2 * 60_000L)
+        assertEquals(1, stats.getNerdStatsRawData(today).sessionCountsByTarget[BlockTarget.YoutubeVideos])
+
+        // 6 minutes later (>= 5 min gap), another real session of 45s -> 2 sessions total
+        val t2 = t1 + 8 * 60_000L
+        stats.recordTimeSeconds(BlockTarget.YoutubeVideos, deltaSeconds = 45, date = today, hourOfDay = 10, nowEpochMs = t2)
+        assertEquals(2, stats.getNerdStatsRawData(today).sessionCountsByTarget[BlockTarget.YoutubeVideos])
+    }
+
+    @Test
     fun strictTargets_excludesHiddenBuiltInsAndRemovedStoredApps() {
         val store = InMemoryStatsStore()
         val stats = BlockerStatsPreferences(store)

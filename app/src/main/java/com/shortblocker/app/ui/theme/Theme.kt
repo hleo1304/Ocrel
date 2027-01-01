@@ -34,7 +34,7 @@ data class ShortBlockerThemeTokens(
 )
 
 val LocalShortBlockerThemeTokens = staticCompositionLocalOf {
-    themeTokensFor(AppThemeMode.PURE_LIGHT)
+    themeTokensFor(AppThemeMode.DEFAULT)
 }
 
 private val PureLightColorScheme = lightColorScheme(
@@ -148,99 +148,177 @@ private val OledDarkTokens = ShortBlockerThemeTokens(
     onDestructive = Color(0xFF1A0808)
 )
 
-private val MinimalSlateColorScheme = darkColorScheme(
-    primary = Color(0xFF8FB8DE),
-    onPrimary = Color(0xFF0C141D),
-    primaryContainer = Color(0xFF8FB8DE),
-    onPrimaryContainer = Color(0xFF0C141D),
-    secondary = Color(0xFFB8C8D8),
-    onSecondary = Color(0xFF0C141D),
-    secondaryContainer = Color(0xFF222E3D),
-    onSecondaryContainer = Color(0xFFEBF0F6),
-    background = Color(0xFF10161E),
-    onBackground = Color(0xFFEBF0F6),
-    surface = Color(0xFF19222E),
-    onSurface = Color(0xFFEBF0F6),
-    surfaceVariant = Color(0xFF222E3D),
-    onSurfaceVariant = Color(0xFF9AA9BC),
-    outline = Color(0xFF3D4E63),
-    outlineVariant = Color(0xFF283546)
+private val SageCreamColorScheme = lightColorScheme(
+    primary = Color(0xFF1F4B38),
+    onPrimary = Color(0xFFF7F8F4),
+    primaryContainer = Color(0xFF1F4B38),
+    onPrimaryContainer = Color(0xFFF7F8F4),
+    secondary = Color(0xFF3E594B),
+    onSecondary = Color(0xFFF7F8F4),
+    secondaryContainer = Color(0xFFE6E4DA),
+    onSecondaryContainer = Color(0xFF16201B),
+    background = Color(0xFFF3F0E7),
+    onBackground = Color(0xFF16201B),
+    surface = Color(0xFFFCFBF7),
+    onSurface = Color(0xFF16201B),
+    surfaceVariant = Color(0xFFE6E4DA),
+    onSurfaceVariant = Color(0xFF4B5750),
+    outline = Color(0xFF7B857C),
+    outlineVariant = Color(0xFFD3D4C8)
 )
 
-private val MinimalSlateTokens = ShortBlockerThemeTokens(
+private val SageCreamTokens = ShortBlockerThemeTokens(
+    cardCornerRadius = 13.dp,
+    controlCornerRadius = 9.dp,
+    cardBorderWidth = 1.dp,
+    cardEmphasisBorderWidth = 1.5.dp,
+    cardBorderColor = Color(0xFFD3D4C8),
+    accentMuted = Color(0xFFDFEAE2),
+    chartBarColor = Color(0xFF1F4B38),
+    chartBarSecondaryColor = Color(0xFF4B5750),
+    chartTrackColor = Color(0xFFD8DBD0),
+    switchUncheckedTrack = Color(0xFFE3E2D8),
+    switchUncheckedBorder = Color(0xFF7B857C),
+    switchUncheckedThumb = Color(0xFF16201B),
+    numberFontFamily = FontFamily.Monospace,
+    destructive = Color(0xFFA63429),
+    onDestructive = Color(0xFFFFFFFF)
+)
+
+private val DustyRoseColorScheme = lightColorScheme(
+    primary = Color(0xFFA84460),
+    onPrimary = Color(0xFFFFFDFC),
+    primaryContainer = Color(0xFFA84460),
+    onPrimaryContainer = Color(0xFFFFFDFC),
+    secondary = Color(0xFF6B4853),
+    onSecondary = Color(0xFFFFFDFC),
+    secondaryContainer = Color(0xFFEEDFE2),
+    onSecondaryContainer = Color(0xFF23191C),
+    background = Color(0xFFF6EFEF),
+    onBackground = Color(0xFF23191C),
+    surface = Color(0xFFFFFDFC),
+    onSurface = Color(0xFF23191C),
+    surfaceVariant = Color(0xFFEEDFE2),
+    onSurfaceVariant = Color(0xFF5F4D53),
+    outline = Color(0xFF967D84),
+    outlineVariant = Color(0xFFE0CDD1)
+)
+
+private val DustyRoseTokens = ShortBlockerThemeTokens(
+    cardCornerRadius = 14.dp,
+    controlCornerRadius = 10.dp,
+    cardBorderWidth = 1.dp,
+    cardEmphasisBorderWidth = 1.5.dp,
+    cardBorderColor = Color(0xFFE0CDD1),
+    accentMuted = Color(0xFFF3DFE4),
+    chartBarColor = Color(0xFFA84460),
+    chartBarSecondaryColor = Color(0xFF6B4853),
+    chartTrackColor = Color(0xFFE5D4D8),
+    switchUncheckedTrack = Color(0xFFEADCE0),
+    switchUncheckedBorder = Color(0xFF967D84),
+    switchUncheckedThumb = Color(0xFF23191C),
+    numberFontFamily = FontFamily.Default,
+    destructive = Color(0xFFB3261E),
+    onDestructive = Color(0xFFFFFFFF)
+)
+
+private val InkIvoryColorScheme = lightColorScheme(
+    primary = Color(0xFF1B365D),
+    onPrimary = Color(0xFFF8F7F4),
+    primaryContainer = Color(0xFF1B365D),
+    onPrimaryContainer = Color(0xFFF8F7F4),
+    secondary = Color(0xFF42526B),
+    onSecondary = Color(0xFFF8F7F4),
+    secondaryContainer = Color(0xFFE5E6E1),
+    onSecondaryContainer = Color(0xFF131924),
+    background = Color(0xFFF1F0EB),
+    onBackground = Color(0xFF131924),
+    surface = Color(0xFFFCFBF8),
+    onSurface = Color(0xFF131924),
+    surfaceVariant = Color(0xFFE5E6E1),
+    onSurfaceVariant = Color(0xFF4B5666),
+    outline = Color(0xFF7A8391),
+    outlineVariant = Color(0xFFCFD3DB)
+)
+
+private val InkIvoryTokens = ShortBlockerThemeTokens(
+    cardCornerRadius = 12.dp,
+    controlCornerRadius = 8.dp,
+    cardBorderWidth = 1.dp,
+    cardEmphasisBorderWidth = 1.5.dp,
+    cardBorderColor = Color(0xFFCFD3DB),
+    accentMuted = Color(0xFFDFE6F0),
+    chartBarColor = Color(0xFF1B365D),
+    chartBarSecondaryColor = Color(0xFF4B5666),
+    chartTrackColor = Color(0xFFD6DAE2),
+    switchUncheckedTrack = Color(0xFFE1E2DD),
+    switchUncheckedBorder = Color(0xFF7A8391),
+    switchUncheckedThumb = Color(0xFF131924),
+    numberFontFamily = FontFamily.Monospace,
+    destructive = Color(0xFFA63429),
+    onDestructive = Color(0xFFFFFFFF)
+)
+
+private val EspressoSandColorScheme = darkColorScheme(
+    primary = Color(0xFFD8C0A2),
+    onPrimary = Color(0xFF1A130F),
+    primaryContainer = Color(0xFFD8C0A2),
+    onPrimaryContainer = Color(0xFF1A130F),
+    secondary = Color(0xFFB8A28A),
+    onSecondary = Color(0xFF1A130F),
+    secondaryContainer = Color(0xFF2B231F),
+    onSecondaryContainer = Color(0xFFF3ECE3),
+    background = Color(0xFF14100E),
+    onBackground = Color(0xFFF3ECE3),
+    surface = Color(0xFF1F1916),
+    onSurface = Color(0xFFF3ECE3),
+    surfaceVariant = Color(0xFF2B231F),
+    onSurfaceVariant = Color(0xFFB2A396),
+    outline = Color(0xFF56473F),
+    outlineVariant = Color(0xFF382E28)
+)
+
+private val EspressoSandTokens = ShortBlockerThemeTokens(
     cardCornerRadius = 15.dp,
     controlCornerRadius = 10.dp,
     cardBorderWidth = 1.dp,
     cardEmphasisBorderWidth = 1.25.dp,
-    cardBorderColor = Color(0xFF2B394B),
-    accentMuted = Color(0xFF213244),
-    chartBarColor = Color(0xFF8FB8DE),
-    chartBarSecondaryColor = Color(0xFF6B89A8),
-    chartTrackColor = Color(0xFF283546),
-    switchUncheckedTrack = Color(0xFF202B38),
-    switchUncheckedBorder = Color(0xFF475B73),
-    switchUncheckedThumb = Color(0xFFC5D2E0),
-    numberFontFamily = FontFamily.Default,
-    destructive = Color(0xFFE07A7A),
-    onDestructive = Color(0xFF1A0808)
-)
-
-private val DeepForestColorScheme = darkColorScheme(
-    primary = Color(0xFF8BB89C),
-    onPrimary = Color(0xFF0B130F),
-    primaryContainer = Color(0xFF8BB89C),
-    onPrimaryContainer = Color(0xFF0B130F),
-    secondary = Color(0xFFB5C9BC),
-    onSecondary = Color(0xFF0B130F),
-    secondaryContainer = Color(0xFF1F2B25),
-    onSecondaryContainer = Color(0xFFECF1ED),
-    background = Color(0xFF0E1411),
-    onBackground = Color(0xFFECF1ED),
-    surface = Color(0xFF161F1B),
-    onSurface = Color(0xFFECF1ED),
-    surfaceVariant = Color(0xFF1F2B25),
-    onSurfaceVariant = Color(0xFF9AB0A2),
-    outline = Color(0xFF394D41),
-    outlineVariant = Color(0xFF25342C)
-)
-
-private val DeepForestTokens = ShortBlockerThemeTokens(
-    cardCornerRadius = 16.dp,
-    controlCornerRadius = 10.dp,
-    cardBorderWidth = 1.dp,
-    cardEmphasisBorderWidth = 1.25.dp,
-    cardBorderColor = Color(0xFF27372E),
-    accentMuted = Color(0xFF1F3328),
-    chartBarColor = Color(0xFF8BB89C),
-    chartBarSecondaryColor = Color(0xFF668A74),
-    chartTrackColor = Color(0xFF25342C),
-    switchUncheckedTrack = Color(0xFF1D2822),
-    switchUncheckedBorder = Color(0xFF42594B),
-    switchUncheckedThumb = Color(0xFFC2D3C8),
-    numberFontFamily = FontFamily.Default,
-    destructive = Color(0xFFE07A7A),
+    cardBorderColor = Color(0xFF382E28),
+    accentMuted = Color(0xFF302620),
+    chartBarColor = Color(0xFFD8C0A2),
+    chartBarSecondaryColor = Color(0xFFB2A396),
+    chartTrackColor = Color(0xFF332924),
+    switchUncheckedTrack = Color(0xFF29211D),
+    switchUncheckedBorder = Color(0xFF5E4E45),
+    switchUncheckedThumb = Color(0xFFD8C9B8),
+    numberFontFamily = FontFamily.Monospace,
+    destructive = Color(0xFFE57373),
     onDestructive = Color(0xFF1A0808)
 )
 
 fun colorSchemeFor(themeMode: AppThemeMode): ColorScheme = when (themeMode) {
-    AppThemeMode.PURE_LIGHT -> PureLightColorScheme
     AppThemeMode.E_INK_PAPER -> EInkPaperColorScheme
+    AppThemeMode.PURE_LIGHT -> PureLightColorScheme
     AppThemeMode.OLED_DARK -> OledDarkColorScheme
-    AppThemeMode.MINIMAL_SLATE -> MinimalSlateColorScheme
-    AppThemeMode.DEEP_FOREST -> DeepForestColorScheme
+    AppThemeMode.SAGE_CREAM -> SageCreamColorScheme
+    AppThemeMode.DUSTY_ROSE -> DustyRoseColorScheme
+    AppThemeMode.INK_IVORY -> InkIvoryColorScheme
+    AppThemeMode.ESPRESSO_SAND -> EspressoSandColorScheme
 }
 
 fun themeTokensFor(themeMode: AppThemeMode): ShortBlockerThemeTokens = when (themeMode) {
-    AppThemeMode.PURE_LIGHT -> PureLightTokens
     AppThemeMode.E_INK_PAPER -> EInkPaperTokens
+    AppThemeMode.PURE_LIGHT -> PureLightTokens
     AppThemeMode.OLED_DARK -> OledDarkTokens
-    AppThemeMode.MINIMAL_SLATE -> MinimalSlateTokens
-    AppThemeMode.DEEP_FOREST -> DeepForestTokens
+    AppThemeMode.SAGE_CREAM -> SageCreamTokens
+    AppThemeMode.DUSTY_ROSE -> DustyRoseTokens
+    AppThemeMode.INK_IVORY -> InkIvoryTokens
+    AppThemeMode.ESPRESSO_SAND -> EspressoSandTokens
 }
 
 @Composable
 fun ShortBlockerTheme(
-    themeMode: AppThemeMode = AppThemeMode.PURE_LIGHT,
+    themeMode: AppThemeMode = AppThemeMode.DEFAULT,
     content: @Composable () -> Unit
 ) {
     CompositionLocalProvider(LocalShortBlockerThemeTokens provides themeTokensFor(themeMode)) {

@@ -8,7 +8,7 @@
 
     <string name="onboarding_welcome_eyebrow">BIENVENUE</string>
     <string name="onboarding_welcome_title">Gardez le contrôle sur vos écrans</string>
-    <string name="onboarding_welcome_subtitle">Short Blocker coupe le défilement infini sans bloquer ce dont vous avez vraiment besoin.</string>
+    <string name="onboarding_welcome_subtitle">Ocrel coupe le défilement infini sans bloquer ce dont vous avez vraiment besoin.</string>
     <string name="onboarding_welcome_blocked_title">Ce que vous bloquez</string>
     <string name="onboarding_welcome_blocked_body">Instagram Reels, YouTube Shorts, les vidéos YouTube, le Flux TikTok, Snapchat Spotlight, Facebook Reels et toutes les applications que vous choisissez.</string>
     <string name="onboarding_welcome_preserved_title">Expérience préservée</string>
@@ -18,7 +18,7 @@
 
     <string name="onboarding_disclosure_eyebrow">CONFIDENTIALITÉ</string>
     <string name="onboarding_disclosure_title">Comment fonctionne le service</string>
-    <string name="onboarding_disclosure_subtitle">Short Blocker utilise le service d\'accessibilité Android uniquement pour repérer l\'ouverture d\'un flux court ou d\'une application bloquée.</string>
+    <string name="onboarding_disclosure_subtitle">Ocrel utilise le service d\'accessibilité Android uniquement pour repérer l\'ouverture d\'un flux court ou d\'une application bloquée.</string>
     <string name="onboarding_disclosure_local_title">Traitement 100 % local</string>
     <string name="onboarding_disclosure_local_body">L\'analyse reste strictement sur votre appareil et n\'est jamais enregistrée ni partagée.</string>
     <string name="onboarding_disclosure_zero_data_title">Zéro donnée collectée ou transmise</string>
@@ -34,13 +34,13 @@
     <string name="onboarding_activation_status_active">Actif</string>
 
     <string name="onboarding_step1_badge">ÉTAPE 1</string>
-    <string name="onboarding_step1_title">Activer le service Short Blocker</string>
-    <string name="onboarding_step1_body">Ouvrez les paramètres d\'accessibilité Android, ouvrez Applications installées puis activez Short Blocker.</string>
+    <string name="onboarding_step1_title">Activer le service Ocrel</string>
+    <string name="onboarding_step1_body">Ouvrez les paramètres d\'accessibilité Android, ouvrez Applications installées puis activez Ocrel.</string>
     <string name="onboarding_step1_button">Ouvrir l\'accessibilité</string>
 
     <string name="onboarding_step2_badge">ÉTAPE 2 (SI GRISÉ)</string>
     <string name="onboarding_step2_title">Paramètres restreints (Android 13+ / Samsung)</string>
-    <string name="onboarding_step2_body">Si Short Blocker était grisé à l\'étape 1, appuyez dessus une fois, touchez Fermer puis revenez ici. Ouvrez ensuite la fiche de l\'app ci-dessous : menu (3 points) en haut à droite &gt; Autoriser les paramètres restreints, puis répétez l\'étape 1.</string>
+    <string name="onboarding_step2_body">Si Ocrel était grisé à l\'étape 1, appuyez dessus une fois, touchez Fermer puis revenez ici. Ouvrez ensuite la fiche de l\'app ci-dessous : menu (3 points) en haut à droite &gt; Autoriser les paramètres restreints, puis répétez l\'étape 1.</string>
     <string name="onboarding_step2_button">Ouvrir la fiche de l\'app</string>
 
     <string name="onboarding_activation_auto_note">Dès que le service est activé et que vous revenez ici, l\'application s\'ouvre directement.</string>

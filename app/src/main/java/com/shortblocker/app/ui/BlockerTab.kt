@@ -95,17 +95,14 @@ fun BlockerTabContent(
     onToggleTarget: (BlockTarget, Boolean) -> Unit,
     onSetSpecialTargetHidden: (BlockTarget, Boolean) -> Unit,
     onApplyBulkToggle: (Map<BlockTarget, Boolean>) -> Unit,
-    onSaveBulkToggleExcludedKeys: (Set<String>) -> Unit,
     onToggleSelectedApp: (packageName: String, selected: Boolean, label: String) -> Unit,
     onRemoveUninstalledApp: (BlockTarget.GenericApp) -> Unit,
     onDownloadUpdate: () -> Unit
 ) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
-    var showChangelogDialog by remember { mutableStateOf(false) }
     var showSpecialPickerDialog by remember { mutableStateOf(false) }
     var showAppPickerDialog by remember { mutableStateOf(false) }
-    var showBulkSettingsDialog by remember { mutableStateOf(false) }
     var bulkFeedbackMessage by remember { mutableStateOf<String?>(null) }
 
     val selectedPackages = remember(selectedAppTargets) {
@@ -192,8 +189,7 @@ fun BlockerTabContent(
                         )
                     }
                 }
-            },
-            onOpenSettings = { showBulkSettingsDialog = true }
+            }
         )
 
         blockerSectionOrder.forEachIndexed { sectionIndex, sectionId ->
@@ -263,14 +259,13 @@ fun BlockerTabContent(
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        UpdateFooter(
-            updateStatus = updateStatus,
-            currentVersionName = currentVersionName,
-            onDownloadUpdate = onDownloadUpdate,
-            onShowChangelog = { showChangelogDialog = true }
-        )
+        if (updateStatus is UpdateStatus.UpdateAvailable) {
+            Spacer(modifier = Modifier.height(8.dp))
+            UpdateAvailableFooter(
+                versionName = updateStatus.versionName,
+                onDownloadUpdate = onDownloadUpdate
+            )
+        }
     }
 
     if (showSpecialPickerDialog) {
@@ -284,33 +279,11 @@ fun BlockerTabContent(
         )
     }
 
-    if (showBulkSettingsDialog) {
-        BulkToggleSettingsDialog(
-            allTargets = allInteractiveTargets,
-            excludedKeys = bulkToggleExcludedKeys,
-            onSave = { updatedExcluded ->
-                onSaveBulkToggleExcludedKeys(updatedExcluded)
-                bulkFeedbackMessage = null
-                showBulkSettingsDialog = false
-            },
-            onDismiss = { showBulkSettingsDialog = false }
-        )
-    }
-
     if (showAppPickerDialog) {
         AppPickerDialog(
             selectedPackages = selectedPackages,
             onTogglePackage = onToggleSelectedApp,
             onDismiss = { showAppPickerDialog = false }
-        )
-    }
-
-    if (showChangelogDialog) {
-        ChangelogDialog(
-            currentVersionName = currentVersionName,
-            changelogText = remoteChangelog?.takeIf { it.isNotBlank() }
-                ?: stringResource(R.string.changelog_current_notes),
-            onDismiss = { showChangelogDialog = false }
         )
     }
 }
@@ -399,70 +372,44 @@ private fun QuickBulkToggleBar(
     shouldEnableAll: Boolean,
     hasIncludedTargets: Boolean,
     feedbackMessage: String?,
-    onBulkAction: () -> Unit,
-    onOpenSettings: () -> Unit
+    onBulkAction: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     val tokens = LocalShortBlockerThemeTokens.current
-    val ink = colors.onSurface
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+            Button(
+                onClick = onBulkAction,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(38.dp),
+                shape = RoundedCornerShape(tokens.controlCornerRadius),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (shouldEnableAll && hasIncludedTargets) colors.primary else colors.surface,
+                    contentColor = if (shouldEnableAll && hasIncludedTargets) colors.onPrimary else colors.onSurface
+                ),
+                border = BorderStroke(
+                    tokens.cardBorderWidth,
+                    if (shouldEnableAll && hasIncludedTargets) colors.primary else tokens.cardBorderColor
+                ),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                elevation = null
             ) {
-                Button(
-                    onClick = onBulkAction,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(38.dp),
-                    shape = RoundedCornerShape(tokens.controlCornerRadius),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (shouldEnableAll && hasIncludedTargets) colors.primary else colors.surface,
-                        contentColor = if (shouldEnableAll && hasIncludedTargets) colors.onPrimary else colors.onSurface
-                    ),
-                    border = BorderStroke(
-                        tokens.cardBorderWidth,
-                        if (shouldEnableAll && hasIncludedTargets) colors.primary else tokens.cardBorderColor
-                    ),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
-                    elevation = null
-                ) {
-                    Text(
-                        text = if (shouldEnableAll) {
-                            stringResource(R.string.blocker_bulk_enable_all)
-                        } else {
-                            stringResource(R.string.blocker_bulk_disable_all)
-                        },
-                        fontSize = 13.sp,
-                        lineHeight = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                val settingsCd = stringResource(R.string.blocker_bulk_settings_cd)
-                Surface(
-                    onClick = onOpenSettings,
-                    shape = RoundedCornerShape(tokens.controlCornerRadius),
-                    color = colors.surface,
-                    border = BorderStroke(tokens.cardBorderWidth, tokens.cardBorderColor),
-                    modifier = Modifier
-                        .size(38.dp)
-                        .semantics { contentDescription = settingsCd }
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        FilterSlidersIcon(
-                            color = ink,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                }
+                Text(
+                    text = if (shouldEnableAll) {
+                        stringResource(R.string.blocker_bulk_enable_all)
+                    } else {
+                        stringResource(R.string.blocker_bulk_disable_all)
+                    },
+                    fontSize = 13.sp,
+                    lineHeight = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
 
@@ -640,7 +587,7 @@ private fun SpecialTargetsPickerDialog(
 }
 
 @Composable
-private fun BulkToggleSettingsDialog(
+internal fun BulkToggleSettingsDialog(
     allTargets: List<BlockTarget>,
     excludedKeys: Set<String>,
     onSave: (Set<String>) -> Unit,
@@ -1087,106 +1034,31 @@ private fun BlockerTargetCard(
 }
 
 @Composable
-private fun UpdateFooter(
-    updateStatus: UpdateStatus,
-    currentVersionName: String,
-    onDownloadUpdate: () -> Unit,
-    onShowChangelog: () -> Unit
+private fun UpdateAvailableFooter(
+    versionName: String,
+    onDownloadUpdate: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        when (updateStatus) {
-            is UpdateStatus.UpdateAvailable -> {
-                TextButton(
-                    onClick = onDownloadUpdate,
-                    modifier = Modifier.weight(1f, fill = false),
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = colors.onBackground
-                    ),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = stringResource(
-                            R.string.update_available_format,
-                            updateStatus.versionName
-                        ),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        textDecoration = TextDecoration.Underline,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-
-            UpdateStatus.UpToDate -> {
-                Text(
-                    text = stringResource(R.string.version_up_to_date_format, currentVersionName),
-                    color = colors.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .padding(vertical = 6.dp)
-                )
-            }
-
-            UpdateStatus.Unknown -> {
-                Text(
-                    text = stringResource(R.string.version_offline_format, currentVersionName),
-                    color = colors.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .padding(vertical = 6.dp)
-                )
-            }
-        }
-
-        VersionInfoBadge(onClick = onShowChangelog)
-    }
-}
-
-@Composable
-private fun VersionInfoBadge(
-    onClick: () -> Unit
-) {
-    val colors = MaterialTheme.colorScheme
-    val label = stringResource(R.string.changelog_info_cd)
-    Box(
-        modifier = Modifier
-            .size(40.dp)
-            .clip(CircleShape)
-            .clickable(onClick = onClick)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .size(18.dp)
-                .clip(CircleShape)
-                .border(1.dp, colors.outlineVariant, CircleShape),
-            contentAlignment = Alignment.Center
+        TextButton(
+            onClick = onDownloadUpdate,
+            colors = ButtonDefaults.textButtonColors(
+                contentColor = colors.onBackground
+            ),
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
         ) {
             Text(
-                text = "i",
-                color = colors.onSurfaceVariant,
-                fontSize = 11.sp,
-                lineHeight = 11.sp,
+                text = stringResource(R.string.update_available_format, versionName),
+                fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center
+                textDecoration = TextDecoration.Underline,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -1238,7 +1110,6 @@ internal fun ChangelogDialog(
 ) {
     val colors = MaterialTheme.colorScheme
     val tokens = LocalShortBlockerThemeTokens.current
-    val closeCd = stringResource(R.string.action_close)
     val entries = remember(changelogText) { parseChangelogEntries(changelogText) }
 
     Dialog(
@@ -1263,62 +1134,35 @@ internal fun ChangelogDialog(
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.weight(1f)
+                        Text(
+                            text = stringResource(R.string.changelog_eyebrow),
+                            color = colors.onSurfaceVariant,
+                            fontSize = 11.sp,
+                            lineHeight = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = 1.2.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(colors.primary)
+                                .padding(horizontal = 7.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = stringResource(R.string.changelog_eyebrow),
-                                color = colors.onSurfaceVariant,
+                                text = stringResource(R.string.version_offline_format, currentVersionName),
+                                color = colors.onPrimary,
                                 fontSize = 11.sp,
                                 lineHeight = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = 1.2.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = tokens.numberFontFamily,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                softWrap = false
                             )
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(colors.primary)
-                                    .padding(horizontal = 7.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.version_offline_format, currentVersionName),
-                                    color = colors.onPrimary,
-                                    fontSize = 11.sp,
-                                    lineHeight = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = tokens.numberFontFamily,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.width(10.dp))
-
-                        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-                            Surface(
-                                onClick = onDismiss,
-                                shape = RoundedCornerShape(tokens.controlCornerRadius),
-                                color = colors.surface,
-                                border = BorderStroke(tokens.cardBorderWidth, tokens.cardBorderColor),
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .semantics { contentDescription = closeCd }
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    CloseCrossIcon(
-                                        color = colors.onSurface,
-                                        modifier = Modifier.size(12.dp)
-                                    )
-                                }
-                            }
                         }
                     }
 

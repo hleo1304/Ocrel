@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Short Blocker</string>
-    <string name="accessibility_service_label">Short Blocker</string>
+    <string name="app_name">Ocrel</string>
+    <string name="accessibility_service_label">Ocrel</string>
     <string name="accessibility_service_description">Blocks Instagram Reels, YouTube Shorts, YouTube Videos, TikTok Feed, Snapchat Spotlight, Facebook Reels, and your selected applications. Runs only on the apps you choose.</string>
     <string name="service_status_label">Accessibility service</string>
     <string name="status_active">Active</string>
@@ -10,6 +10,26 @@
     <string name="action_settings">Android settings</string>
     <string name="action_close">Close</string>
     <string name="settings_dialog_title">Settings</string>
+    <string name="settings_section_appearance">APPEARANCE</string>
+    <string name="settings_section_general">GENERAL</string>
+    <string name="settings_section_data_privacy">DATA &amp; PRIVACY</string>
+    <string name="settings_section_about">ABOUT</string>
+    <string name="settings_themes_row">Themes</string>
+    <string name="settings_display_row">Display</string>
+    <string name="settings_local_data_row">Local data</string>
+    <string name="settings_privacy_policy_row">Privacy policy</string>
+    <string name="settings_service_inactive_banner_sub">Blocking is currently paused.</string>
+    <string name="settings_update_banner_sub">New APK ready to install.</string>
+    <string name="settings_update_install_action">Install</string>
+    <string name="settings_local_data_section_tracking">TRACKING</string>
+    <string name="settings_local_data_section_reset">RESET</string>
+    <string name="settings_passive_tracking_title">Stats without blocking</string>
+    <string name="settings_passive_tracking_subtitle">Keeps counting when blockers are turned off.</string>
+    <string name="settings_reset_stats_description">Clears 7-day history, tracked time, and scroll counters. Your apps, routines, and limits are kept.</string>
+    <string name="settings_reset_stats_button">Reset statistics</string>
+    <string name="display_section_quick_toggle">QUICK TOGGLE</string>
+    <string name="display_quick_toggle_row">Customize quick toggle</string>
+    <string name="display_section_stats_apps">APPS SHOWN IN STATS</string>
     <string name="settings_customization_label">Customization</string>
     <string name="settings_customization_action">Open</string>
     <string name="settings_language_label">Language</string>
@@ -21,7 +41,7 @@
     <string name="changelog_dialog_title">What\'s new</string>
     <string name="changelog_eyebrow">RELEASE NOTES</string>
     <string name="changelog_subtitle">Latest improvements in this release.</string>
-    <string name="changelog_current_notes">New surgical blockers | TikTok Feed (messages and profile kept), Snapchat Spotlight, and Facebook Reels.\nFull-app blocking for Instagram and TikTok | Add Instagram or TikTok under Applications alongside short-video feeds.\nCleaner menus and customization | Dedicated + buttons per section, tab-aware customization, and Today preselected in Stats.\nPolish and accuracy | Strict filtering across Stats and Focus, clear Uninstalled app state with one-tap removal, and refined wording.</string>
+    <string name="changelog_current_notes">New targeted blockers | TikTok Feed (messages and profile kept), Snapchat Spotlight, and Facebook Reels.\nRedesigned Settings | Full-screen layout separating Themes, Display, General, and Local data.\nClearer Stats | Opens on Time by default (Time, Scrolls, Blocked) with cleaner session tracking.\nOcrel identity and 7 themes | Editorial Paper by default plus 6 curated palettes.</string>
     <string name="action_update">Update</string>
     <string name="update_available_format">Update available (v%1$s)</string>
     <string name="update_dialog_title">Update available</string>
@@ -31,9 +51,9 @@
     <string name="version_up_to_date_format">v%1$s - Up to date</string>
     <string name="version_offline_format">v%1$s</string>
     <string name="notification_channel_updates_name">Updates</string>
-    <string name="notification_channel_updates_description">Discreet notifications when a new version of Short Blocker is available.</string>
+    <string name="notification_channel_updates_description">Discreet notifications when a new version of Ocrel is available.</string>
     <string name="notification_update_title">Update available</string>
-    <string name="notification_update_body_format">Short Blocker v%1$s is available. Tap to open the app.</string>
+    <string name="notification_update_body_format">Ocrel v%1$s is available. Tap to open the app.</string>
     <string name="section_special_targets">VIDEOS &amp; FEEDS</string>
     <string name="section_selected_apps">APPLICATIONS</string>
     <string name="blocker_service_inactive_title">Accessibility service inactive</string>
@@ -66,7 +86,7 @@
 
     <!-- Prominent disclosure dialog (Accessibility service) -->
     <string name="disclosure_dialog_title">Accessibility service disclosure</string>
-    <string name="disclosure_dialog_message">Short Blocker uses Android\'s Accessibility service solely to detect when Instagram Reels, YouTube Shorts, YouTube Videos, TikTok Feed, Snapchat Spotlight, Facebook Reels, or an application you chose to block opens on screen, and to return automatically to the previous screen or Home.\n\nNo personal data, messages, passwords, typed text, or screen content are ever collected, saved, or transmitted. Everything runs 100% locally in memory on your device.\n\nYou can disable this service at any time in Android settings.</string>
+    <string name="disclosure_dialog_message">Ocrel uses Android\'s Accessibility service solely to detect when Instagram Reels, YouTube Shorts, YouTube Videos, TikTok Feed, Snapchat Spotlight, Facebook Reels, or an application you chose to block opens on screen, and to return automatically to the previous screen or Home.\n\nNo personal data, messages, passwords, typed text, or screen content are ever collected, saved, or transmitted. Everything runs 100% locally in memory on your device.\n\nYou can disable this service at any time in Android settings.</string>
     <string name="disclosure_dialog_decline">Decline</string>
     <string name="disclosure_dialog_accept">Continue</string>
 
@@ -146,11 +166,13 @@
     <string name="custom_visibility_hide_note">Hiding a built-in feed also disables its manual blocking.</string>
     <string name="custom_visibility_locked_note">Locked by active Focus rule</string>
     <string name="custom_section_themes">THEMES</string>
-    <string name="custom_theme_pure_light">Pure Studio</string>
-    <string name="custom_theme_oled_dark">OLED Charcoal</string>
     <string name="custom_theme_e_ink_paper">Editorial Paper</string>
-    <string name="custom_theme_minimal_slate">Nordic Slate</string>
-    <string name="custom_theme_deep_forest">Deep Forest</string>
+    <string name="custom_theme_pure_light">Light Studio</string>
+    <string name="custom_theme_oled_dark">Dark Studio</string>
+    <string name="custom_theme_sage_cream">Sage &amp; Cream</string>
+    <string name="custom_theme_dusty_rose">Dusty Rose</string>
+    <string name="custom_theme_ink_ivory">Ink &amp; Ivory</string>
+    <string name="custom_theme_espresso_sand">Espresso &amp; Sand</string>
     <string name="custom_theme_selected_badge">Active</string>
     <string name="custom_section_stats">STATS CHARTS &amp; FILTERS</string>
     <string name="custom_stats_hint">Choose which apps and feeds appear in Stats.</string>

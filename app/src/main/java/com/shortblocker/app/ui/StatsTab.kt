@@ -113,9 +113,9 @@ private val ShortVideoChartSpecs = listOf(
 private const val MAX_DAY_DETAIL_TARGETS = 6
 
 private val MetricOptions = listOf(
-    StatsMetric.BLOCKS to R.string.stats_new_metric_blocks,
     StatsMetric.TIME_SECONDS to R.string.stats_new_metric_time,
-    StatsMetric.SCROLLS to R.string.stats_new_metric_scrolls
+    StatsMetric.SCROLLS to R.string.stats_new_metric_scrolls,
+    StatsMetric.BLOCKS to R.string.stats_new_metric_blocks
 )
 
 private data class SingleAppChartData(
@@ -133,7 +133,7 @@ fun StatsTabContent(
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
 
-    var selectedMetric by rememberSaveable { mutableStateOf(StatsMetric.BLOCKS) }
+    var selectedMetric by rememberSaveable { mutableStateOf(StatsMetric.TIME_SECONDS) }
     var selectedTargetFilterKey by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedDayIso by rememberSaveable {
         mutableStateOf(snapshot.last7Days.lastOrNull()?.date?.toString())

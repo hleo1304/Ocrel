@@ -30,11 +30,13 @@ data class RemoteVersionInfo(
 object UpdateChecker {
 
     const val VERSION_JSON_URL =
-        "https://github.com/hleo1304/short-blocker/releases/latest/download/version.json"
+        "https://github.com/hleo1304/Ocrel/releases/latest/download/version.json"
     const val LATEST_APK_URL =
-        "https://github.com/hleo1304/short-blocker/releases/latest/download/short-blocker.apk"
-    private const val ALLOWED_APK_URL_PREFIX =
+        "https://github.com/hleo1304/Ocrel/releases/latest/download/short-blocker.apk"
+    private val ALLOWED_APK_URL_PREFIXES = listOf(
+        "https://github.com/hleo1304/Ocrel/releases/",
         "https://github.com/hleo1304/short-blocker/releases/"
+    )
     const val TIMEOUT_MS = 3_000
 
     private val VERSION_CODE_REGEX = Regex(""""versionCode"\s*:\s*(-?\d+)""")
@@ -150,7 +152,7 @@ object UpdateChecker {
 
     private fun sanitizeApkUrl(rawUrl: String?): String? {
         val trimmed = rawUrl?.trim().orEmpty()
-        return if (trimmed.startsWith(ALLOWED_APK_URL_PREFIX) && trimmed.endsWith(".apk")) {
+        return if (ALLOWED_APK_URL_PREFIXES.any { trimmed.startsWith(it) } && trimmed.endsWith(".apk")) {
             trimmed
         } else {
             null

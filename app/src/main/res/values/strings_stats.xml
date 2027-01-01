@@ -33,12 +33,12 @@
     <string name="stats_new_no_data">No data for the last 7 days.</string>
     <string name="stats_app_today_format">%1$s today</string>
     <string name="stats_app_week_format">%1$s in 7d</string>
-    <string name="stats_all_targets_hidden">All apps and feeds are hidden in Stats. Re-enable them in Settings &gt; Customization.</string>
+    <string name="stats_all_targets_hidden">All apps and feeds are hidden in Stats. Re-enable them in Settings &gt; Display &gt; Stats.</string>
 
     <!-- Detailed insights -->
     <string name="nerd_title">Detailed insights</string>
     <string name="nerd_empty_title">Collecting data...</string>
-    <string name="nerd_empty_body">Keep using Short Blocker to populate hourly distributions, session averages, and trends. Nothing is fabricated or uploaded.</string>
+    <string name="nerd_empty_body">Keep using Ocrel to populate hourly distributions, session averages, and trends. Nothing is fabricated or uploaded.</string>
     <string name="nerd_section_hourly">24H DISTRIBUTION (7D)</string>
     <string name="nerd_hourly_collecting">Collecting hourly data for this metric.</string>
     <string name="nerd_hourly_peak_format">Peak: %1$s</string>
@@ -54,6 +54,7 @@
     <string name="nerd_impulsivity_peak_conc_label">Peak hour</string>
     <string name="nerd_impulsivity_peak_conc_format">During peak hour: %1$s</string>
     <string name="nerd_avg_session_title">Average session duration</string>
+    <string name="nerd_avg_session_subtitle">Over 7 days</string>
     <string name="nerd_avg_session_empty">Not enough tracked session data yet.</string>
     <string name="nerd_avg_session_row_one_format">%1$s (%2$d session)</string>
     <string name="nerd_avg_session_row_many_format">%1$s (%2$d sessions)</string>

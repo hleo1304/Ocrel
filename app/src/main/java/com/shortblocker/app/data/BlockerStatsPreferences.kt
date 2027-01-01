@@ -709,11 +709,27 @@ class BlockerStatsPreferences internal constructor(
             0L
         }
 
-        val shouldIncrementSession = metric == StatsMetric.TIME_SECONDS &&
-            nowEpochMs > 0L &&
-            (previousTargetLast <= 0L || nowEpochMs - previousTargetLast >= SESSION_GAP_MS)
-        val dailySessionKey = if (shouldIncrementSession) dailySessionsKey(todayIso, target) else null
-        val newDailySessionCount = dailySessionKey?.let { saturatingAdd(store.getInt(it), 1) }
+        val activeSessionSecKey = activeSessionSecondsKey(target)
+        val activeSessionCountedKey = activeSessionCountedKey(target)
+        var updatedActiveSessionSec: Int? = null
+        var updatedActiveSessionCounted: Int? = null
+        var dailySessionKey: String? = null
+        var newDailySessionCount: Int? = null
+
+        if (metric == StatsMetric.TIME_SECONDS && nowEpochMs > 0L) {
+            val isNewSession = previousTargetLast <= 0L || nowEpochMs - previousTargetLast >= SESSION_GAP_MS
+            val prevAccumulated = if (isNewSession) 0 else store.getInt(activeSessionSecKey, 0).coerceAtLeast(0)
+            val prevCounted = if (isNewSession) false else store.getInt(activeSessionCountedKey, 0) != 0
+            val accumulated = saturatingAdd(prevAccumulated, delta)
+            val shouldIncrementSession = !prevCounted && accumulated >= MIN_SESSION_DURATION_SECONDS
+            updatedActiveSessionSec = accumulated
+            updatedActiveSessionCounted = if (prevCounted || shouldIncrementSession) 1 else 0
+            if (shouldIncrementSession) {
+                val key = dailySessionsKey(todayIso, target)
+                dailySessionKey = key
+                newDailySessionCount = saturatingAdd(store.getInt(key), 1)
+            }
+        }
 
         val shouldIncrementRapidBlock = metric == StatsMetric.BLOCKS &&
             nowEpochMs > 0L &&
@@ -740,6 +756,12 @@ class BlockerStatsPreferences internal constructor(
             }
             if (newTargetLast > 0L) {
                 putLong(targetLastKey, newTargetLast)
+            }
+            if (updatedActiveSessionSec != null) {
+                putInt(activeSessionSecKey, updatedActiveSessionSec)
+            }
+            if (updatedActiveSessionCounted != null) {
+                putInt(activeSessionCountedKey, updatedActiveSessionCounted)
             }
             if (dailySessionKey != null && newDailySessionCount != null) {
                 putInt(dailySessionKey, newDailySessionCount)
@@ -1032,7 +1054,7 @@ class BlockerStatsPreferences internal constructor(
             val weekBlocks = snapshot.byTarget[target]?.weekBlocks ?: 0
             val sessionCount = if (rollingSessions > 0) {
                 rollingSessions
-            } else if (weekTime > 0) {
+            } else if (weekTime >= MIN_SESSION_DURATION_SECONDS) {
                 if (!hasAnyDailyHourKeys && !hasAnyDailySessionKeys) {
                     store.getInt(sessionCountKey(target)).coerceAtLeast(0)
                 } else {
@@ -1183,7 +1205,8 @@ class BlockerStatsPreferences internal constructor(
                     extractDailyHourTargetKey(key.removePrefix(PREFIX_DAILY_HOUR_TIME)) == targetKey
                 key.startsWith(PREFIX_DAILY_HOUR_SCROLLS) ->
                     extractDailyHourTargetKey(key.removePrefix(PREFIX_DAILY_HOUR_SCROLLS)) == targetKey
-                key == sessionCountKey(target) || key == rapidBlocksTargetKey(target) -> true
+                key == sessionCountKey(target) || key == rapidBlocksTargetKey(target) ||
+                    key == activeSessionSecondsKey(target) || key == activeSessionCountedKey(target) -> true
                 key.startsWith("$PREFIX_HOUR_BLOCKS${targetKey}_") ||
                     key.startsWith("$PREFIX_HOUR_TIME${targetKey}_") ||
                     key.startsWith("$PREFIX_HOUR_SCROLLS${targetKey}_") -> true
@@ -1545,7 +1568,8 @@ class BlockerStatsPreferences internal constructor(
 
     companion object {
         const val PREFS_NAME = "short_blocker_stats_prefs"
-        const val SESSION_GAP_MS = 60_000L
+        const val SESSION_GAP_MS = 5 * 60_000L
+        const val MIN_SESSION_DURATION_SECONDS = 15
         const val RAPID_BLOCK_WINDOW_MS = 5 * 60_000L
         const val MAX_QUOTA_ARCHIVE_DAYS = 365
         private const val KEY_LEGACY_GAMES_MIGRATED_V1 = "legacy_games_migrated_v1"
@@ -1568,6 +1592,8 @@ class BlockerStatsPreferences internal constructor(
         private const val PREFIX_DAILY_HOUR_TIME = "daily_hour_time_"
         private const val PREFIX_DAILY_HOUR_SCROLLS = "daily_hour_scrolls_"
         private const val PREFIX_SESSION_COUNT = "session_count_"
+        private const val PREFIX_SESSION_ACTIVE_SEC = "session_active_sec_"
+        private const val PREFIX_SESSION_ACTIVE_COUNTED = "session_active_counted_"
         private const val PREFIX_RAPID_BLOCKS = "rapid_blocks_"
         private const val PREFIX_LEGACY_DAILY_SHORTS = "daily_shorts_"
         private const val PREFIX_HOUR_COUNT = "hour_count_"
@@ -1621,6 +1647,12 @@ class BlockerStatsPreferences internal constructor(
 
         private fun sessionCountKey(target: BlockTarget): String =
             "$PREFIX_SESSION_COUNT${target.key}"
+
+        private fun activeSessionSecondsKey(target: BlockTarget): String =
+            "$PREFIX_SESSION_ACTIVE_SEC${target.key}"
+
+        private fun activeSessionCountedKey(target: BlockTarget): String =
+            "$PREFIX_SESSION_ACTIVE_COUNTED${target.key}"
 
         private fun rapidBlocksTargetKey(target: BlockTarget): String =
             "$PREFIX_RAPID_BLOCKS${target.key}"

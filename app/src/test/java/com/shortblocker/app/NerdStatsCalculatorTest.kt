@@ -130,8 +130,8 @@ class NerdStatsCalculatorTest {
         // Session 1: two slices 10s apart (same session)
         prefs.recordTimeSeconds(BlockTarget.InstagramReels, deltaSeconds = 30, date = today, hourOfDay = 21, nowEpochMs = t0)
         prefs.recordTimeSeconds(BlockTarget.InstagramReels, deltaSeconds = 30, date = today, hourOfDay = 21, nowEpochMs = t0 + 10_000L)
-        // Session 2: 2 minutes later (new session)
-        prefs.recordTimeSeconds(BlockTarget.InstagramReels, deltaSeconds = 120, date = today, hourOfDay = 21, nowEpochMs = t0 + 130_000L)
+        // Session 2: 6 minutes later (>= 5 min gap -> new session)
+        prefs.recordTimeSeconds(BlockTarget.InstagramReels, deltaSeconds = 120, date = today, hourOfDay = 21, nowEpochMs = t0 + 360_000L)
 
         val raw = prefs.getNerdStatsRawData(today = today)
         assertTrue(raw.hasHourlyData)

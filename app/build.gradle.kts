@@ -13,9 +13,9 @@ android {
         applicationId = "com.shortblocker.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 51
+        versionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 52
         versionName = (project.findProperty("appVersionName") as String?)
-            ?.takeIf { it.isNotBlank() } ?: "1.2.2"
+            ?.takeIf { it.isNotBlank() } ?: "1.2.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
