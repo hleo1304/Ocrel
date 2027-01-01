@@ -45,11 +45,11 @@
       changelogTitle: 'Nouveautés',
       changelogCd: 'Voir les nouveautés',
       changelogItems: [
-        'Blocage chirurgical étendu au Flux TikTok, Snapchat Spotlight et Facebook Reels',
+        'Nouvelle identité Ocrel avec Papier Éditorial en thème par défaut',
+        '7 thèmes soignés avec aperçu miniature (Papier Éditorial, Studio Clair, Studio Sombre, Sauge & Crème, Rose Poudré, Encre & Ivoire, Espresso & Sable)',
+        'Blocage ciblé étendu au Flux TikTok, Snapchat Spotlight et Facebook Reels',
         'Blocage complet possible pour Instagram, TikTok, Snapchat et Facebook en plus de vos autres apps',
         'Notifications masquées et différées en option (100 % local, désactivé par défaut)',
-        'Boutons [+] par section sur Bloqueur et Personnalisation contextuelle par onglet',
-        '5 thèmes raffinés avec aperçu miniature (Studio Clair, Papier Éditorial, Charbon OLED, Ardoise Nordique, Forêt Sombre)',
         'Analyse détaillée 24h sur 7 jours glissants, Auj. présélectionné dans Stats et série de protection (marge 30 min)'
       ],
       ytVideosName: 'YouTube Vidéos',
@@ -116,11 +116,13 @@
       customResetToast: 'Affichage réinitialisé',
       themeActive: 'Actif',
       themes: {
-        pure_light: 'Studio Clair',
         e_ink_paper: 'Papier Éditorial',
-        oled_dark: 'Charbon OLED',
-        minimal_slate: 'Ardoise Nordique',
-        deep_forest: 'Forêt Sombre'
+        pure_light: 'Studio Clair',
+        oled_dark: 'Studio Sombre',
+        sage_cream: 'Sauge & Crème',
+        dusty_rose: 'Rose Poudré',
+        ink_ivory: 'Encre & Ivoire',
+        espresso_sand: 'Espresso & Sable'
       },
       statsKpi: {
         blocked: ['BLOQUÉS AUJ.', 'BLOQUÉS 7 JOURS'],
@@ -258,11 +260,11 @@
       changelogTitle: "What's new",
       changelogCd: "View what's new",
       changelogItems: [
-        'Surgical blocking expanded to TikTok Feed, Snapchat Spotlight, and Facebook Reels',
+        'New Ocrel identity with Editorial Paper as the default theme',
+        '7 curated themes with miniature UI previews (Editorial Paper, Light Studio, Dark Studio, Sage & Cream, Dusty Rose, Ink & Ivory, Espresso & Sand)',
+        'Targeted blocking expanded to TikTok Feed, Snapchat Spotlight, and Facebook Reels',
         'Optional full-app blocking for Instagram, TikTok, Snapchat, and Facebook alongside any installed app',
         'Opt-in hidden & deferred notifications for blocked apps (100% local, off by default)',
-        'Section [+] buttons on Blocker and contextual Customization per tab',
-        '5 refined themes with miniature UI previews (Pure Studio, Editorial Paper, OLED Charcoal, Nordic Slate, Deep Forest)',
         'Rolling 7-day 24h Detailed insights, Today preselected in Stats, and 30-min protection streak buffer'
       ],
       ytVideosName: 'YouTube Videos',
@@ -329,11 +331,13 @@
       customResetToast: 'Display reset to defaults',
       themeActive: 'Active',
       themes: {
-        pure_light: 'Pure Studio',
         e_ink_paper: 'Editorial Paper',
-        oled_dark: 'OLED Charcoal',
-        minimal_slate: 'Nordic Slate',
-        deep_forest: 'Deep Forest'
+        pure_light: 'Light Studio',
+        oled_dark: 'Dark Studio',
+        sage_cream: 'Sage & Cream',
+        dusty_rose: 'Dusty Rose',
+        ink_ivory: 'Ink & Ivory',
+        espresso_sand: 'Espresso & Sand'
       },
       statsKpi: {
         blocked: ['BLOCKED TODAY', 'BLOCKED 7 DAYS'],
@@ -440,18 +444,6 @@
 
   var THEME_META = [
     {
-      id: 'pure_light',
-      bg: '#F5F5F3',
-      surface: '#FFFFFF',
-      border: '#D4D4CE',
-      ink: '#111111',
-      muted: '#555550',
-      primary: '#111111',
-      onPrimary: '#FFFFFF',
-      barSecondary: '#555550',
-      barMuted: '#DCDCD6'
-    },
-    {
       id: 'e_ink_paper',
       bg: '#EFE9DD',
       surface: '#FAF7F0',
@@ -462,6 +454,18 @@
       onPrimary: '#FAF7F0',
       barSecondary: '#5C5347',
       barMuted: '#D8CEBC'
+    },
+    {
+      id: 'pure_light',
+      bg: '#F5F5F3',
+      surface: '#FFFFFF',
+      border: '#D4D4CE',
+      ink: '#111111',
+      muted: '#555550',
+      primary: '#111111',
+      onPrimary: '#FFFFFF',
+      barSecondary: '#555550',
+      barMuted: '#DCDCD6'
     },
     {
       id: 'oled_dark',
@@ -476,28 +480,52 @@
       barMuted: '#26262A'
     },
     {
-      id: 'minimal_slate',
-      bg: '#10161E',
-      surface: '#19222E',
-      border: '#2B394B',
-      ink: '#EBF0F6',
-      muted: '#9AA9BC',
-      primary: '#8FB8DE',
-      onPrimary: '#0C141D',
-      barSecondary: '#6B89A8',
-      barMuted: '#283546'
+      id: 'sage_cream',
+      bg: '#F4F2EA',
+      surface: '#FCFBF7',
+      border: '#D6D2C4',
+      ink: '#1B211D',
+      muted: '#505A53',
+      primary: '#3E624E',
+      onPrimary: '#FCFBF7',
+      barSecondary: '#505A53',
+      barMuted: '#D6D2C4'
     },
     {
-      id: 'deep_forest',
-      bg: '#0E1411',
-      surface: '#161F1B',
-      border: '#27372E',
-      ink: '#ECF1ED',
-      muted: '#9AB0A2',
-      primary: '#8BB89C',
-      onPrimary: '#0B130F',
-      barSecondary: '#668A74',
-      barMuted: '#25342C'
+      id: 'dusty_rose',
+      bg: '#FAF3F5',
+      surface: '#FFFDFE',
+      border: '#E7D5DB',
+      ink: '#231A1D',
+      muted: '#645358',
+      primary: '#A84460',
+      onPrimary: '#FFFDFE',
+      barSecondary: '#645358',
+      barMuted: '#E7D5DB'
+    },
+    {
+      id: 'ink_ivory',
+      bg: '#F2F4F8',
+      surface: '#FFFFFF',
+      border: '#D2D9E5',
+      ink: '#181E27',
+      muted: '#4F5A6A',
+      primary: '#284466',
+      onPrimary: '#FFFFFF',
+      barSecondary: '#4F5A6A',
+      barMuted: '#D2D9E5'
+    },
+    {
+      id: 'espresso_sand',
+      bg: '#14100E',
+      surface: '#1E1815',
+      border: '#332924',
+      ink: '#F2ECE4',
+      muted: '#B3A69A',
+      primary: '#D6B898',
+      onPrimary: '#14100E',
+      barSecondary: '#A69788',
+      barMuted: '#332924'
     }
   ];
 
@@ -687,7 +715,8 @@
 
   var state = {
     lang: 'fr',
-    theme: 'pure_light',
+    theme: 'e_ink_paper',
+    featuredTheme: 'e_ink_paper',
     activeTab: 'blocker',
     customOriginTab: 'blocker',
     passiveStatsTracking: false,
@@ -2474,10 +2503,14 @@
     }
 
     var themeNames = tr('themes');
-    var themeCards = THEME_META.map(function (th) {
+    var featuredId = state.featuredTheme || state.theme;
+    var orderedThemes = THEME_META.filter(function (th) { return th.id === featuredId; })
+      .concat(THEME_META.filter(function (th) { return th.id !== featuredId; }));
+    var themeCards = orderedThemes.map(function (th, idx) {
       var sel = state.theme === th.id;
+      var isFeatured = idx === 0;
       return (
-        '<button type="button" class="sim-theme-card' + (sel ? ' is-selected' : '') + '" data-select-theme="' + th.id + '">' +
+        '<button type="button" class="sim-theme-card' + (isFeatured ? ' is-featured' : '') + (sel ? ' is-selected' : '') + '" data-select-theme="' + th.id + '">' +
         '<div class="sim-theme-preview" style="background:' + th.bg + ';border-color:' + th.border + ';" aria-hidden="true">' +
         '<div class="sim-theme-prev-top">' +
         '<span class="sim-theme-prev-title" style="background:' + th.ink + ';"></span>' +
@@ -3031,6 +3064,7 @@
         var nextOverlay = openOverlayBtn.getAttribute('data-open-overlay');
         if (nextOverlay === 'customization') {
           state.customOriginTab = state.activeTab || 'blocker';
+          state.featuredTheme = state.theme;
         }
         state.modal = null;
         state.overlay = nextOverlay;
@@ -3280,7 +3314,8 @@
       }
 
       if (target.closest('[data-custom-reset]')) {
-        state.theme = 'pure_light';
+        state.theme = 'e_ink_paper';
+        state.featuredTheme = 'e_ink_paper';
         state.lang = 'fr';
         state.passiveStatsTracking = false;
         state.mainTabOrder = ['blocker', 'stats', 'focus'];

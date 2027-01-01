@@ -38,10 +38,10 @@ const FEEDBACK_FORM_ENDPOINT = "";
   var IS_EN = LANG === 'en';
 
   var EN_COPY = {
-    pageTitle: 'Feedback and bug report - Short Blocker Android',
+    pageTitle: 'Feedback and bug report - Ocrel Android',
     eyebrow: 'Feedback',
     h1: 'Send feedback',
-    subtitle: 'Found a bug, have a feature idea, or a question about Short Blocker? Write your message below.',
+    subtitle: 'Found a bug, have a feature idea, or a question about Ocrel? Write your message below.',
     legendType: 'Feedback type',
     typeBugTitle: 'Bug',
     typeBugDesc: 'Unexpected behavior',
@@ -54,7 +54,7 @@ const FEEDBACK_FORM_ENDPOINT = "";
     labelMessage: 'Detailed message',
     placeholderMessage: 'Describe the context, steps to reproduce, or expected behavior...',
     labelVersion: 'App version',
-    placeholderVersion: 'e.g. v1.2.1',
+    placeholderVersion: 'e.g. v1.2.2',
     labelDevice: 'Android model',
     placeholderDevice: 'e.g. Samsung Galaxy S23 - Android 14',
     optional: '(optional)',
@@ -233,7 +233,7 @@ const FEEDBACK_FORM_ENDPOINT = "";
     lines.push(data.message);
     lines.push('');
     lines.push('---');
-    lines.push('Envoyé via le formulaire Short Blocker.');
+    lines.push('Envoyé via le formulaire Ocrel.');
     return lines.join('\n');
   }
 
