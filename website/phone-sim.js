@@ -41,16 +41,28 @@
       lockedRoutine: 'Déblocage dans 1h20',
       quotaExhausted: 'Temps écoulé',
       quotaRemaining: 'Il reste {m} min',
-      versionUpToDate: 'v1.2.2 - À jour',
+      sampleVersion: 'v1.x - Exemple',
+      changelogEyebrow: 'MISE À JOUR',
       changelogTitle: 'Nouveautés',
+      changelogSub: "Exemple de notes affichées dans l'application.",
       changelogCd: 'Voir les nouveautés',
       changelogItems: [
-        'Nouvelle identité Ocrel avec Papier Éditorial en thème par défaut',
-        '7 thèmes soignés avec aperçu miniature (Papier Éditorial, Studio Clair, Studio Sombre, Sauge & Crème, Rose Poudré, Encre & Ivoire, Espresso & Sable)',
-        'Blocage ciblé étendu au Flux TikTok, Snapchat Spotlight et Facebook Reels',
-        'Blocage complet possible pour Instagram, TikTok, Snapchat et Facebook en plus de vos autres apps',
-        'Notifications masquées et différées en option (100 % local, désactivé par défaut)',
-        'Analyse détaillée 24h sur 7 jours glissants, Auj. présélectionné dans Stats et série de protection (marge 30 min)'
+        {
+          title: 'Blocages ciblés de flux courts',
+          body: 'Filtrez Reels, Shorts, Flux TikTok, Spotlight et Facebook Reels tout en gardant vos messages.'
+        },
+        {
+          title: 'Paramètres et affichage clarifiés',
+          body: 'Accès direct aux thèmes, à la disposition des écrans et à vos données locales.'
+        },
+        {
+          title: 'Statistiques sur 7 jours',
+          body: 'Suivez votre temps, vos scrolls et vos blocages avec une vue détaillée par jour.'
+        },
+        {
+          title: '100 % local et sans pub',
+          body: 'Aucune donnée collectée, aucune connexion requise au quotidien.'
+        }
       ],
       ytVideosName: 'YouTube Vidéos',
       ytVideosShort: 'YT Vidéos',
@@ -72,30 +84,33 @@
       open: 'Ouvrir',
       reset: 'Réinitialiser',
       settingsTitle: 'Paramètres',
+      settingsSecAppearance: 'APPARENCE',
+      settingsSecGeneral: 'GÉNÉRAL',
+      settingsSecDataPrivacy: 'DONNÉES ET CONFIDENTIALITÉ',
+      settingsSecAbout: 'À PROPOS',
+      settingsThemes: 'Thèmes',
+      settingsDisplay: 'Affichage',
+      settingsLanguage: 'Langue',
+      settingsLocalData: 'Données locales',
+      settingsPrivacyPolicy: 'Politique de confidentialité',
+      settingsWhatsNew: 'Nouveautés',
       serviceLabel: "Service d'accessibilité",
       serviceActive: 'Actif',
       serviceBtn: 'Réglages Android',
       serviceToast: "Service d'accessibilité actif - 100 % local, désactivable à tout moment",
-      blockedNotifsLabel: 'Notifications des apps bloquées',
-      blockedNotifsOff: 'Désactivé',
-      blockedNotifsOn: 'Masquées puis affichées au déblocage',
-      blockedNotifsToastOn: 'Notifications des apps bloquées masquées (100 % local)',
-      blockedNotifsToastOff: 'Notifications différées désactivées',
-      customLabel: 'Personnalisation',
-      versionLabel: 'Version',
-      statsLabel: 'Statistiques',
+      localDataSecTracking: 'SUIVI',
+      localDataSecReset: 'RÉINITIALISATION',
+      localDataPassiveTitle: 'Statistiques sans blocage',
+      localDataPassiveSub: 'Continue de compter quand les bloqueurs sont désactivés.',
+      localDataResetDesc: "Efface l'historique 7 jours, les temps passés et les compteurs de scrolls. Vos apps, routines et limites sont conservées.",
+      localDataResetBtn: 'Réinitialiser les statistiques',
+      displaySecQuickToggle: 'BOUTON RAPIDE',
+      displayQuickToggleRow: 'Personnaliser le bouton rapide',
+      displaySecStatsApps: 'APPS AFFICHÉES DANS STATS',
       feedbackAction: 'Partager un retour',
       resetTitle: 'Réinitialiser les stats ?',
       resetMsg: "Tous les compteurs et l'historique local seront remis à zéro.",
       resetDone: 'Statistiques réinitialisées',
-      customTitle: 'Personnalisation',
-      customOriginBlocker: 'ONGLET BLOQUEUR',
-      customOriginStats: 'ONGLET STATS',
-      customOriginFocus: 'ONGLET FOCUS',
-      customGeneral: 'GÉNÉRAL',
-      customThemes: 'THÈMES',
-      customLang: 'LANGUE',
-      customMainTabs: 'ONGLETS PRINCIPAUX',
       customBlockerSections: 'SECTIONS DU BLOQUEUR',
       customFocusSections: 'SECTIONS DE FOCUS',
       customOrderSpecial: 'VIDÉOS & FLUX',
@@ -107,11 +122,7 @@
       customSecPomodoro: 'Pomodoro',
       customMoveUp: 'Monter',
       customMoveDown: 'Descendre',
-      customPassiveTitle: "Suivre l'activité même sans blocage actif",
-      customPassiveSub: 'Désactivé par défaut pour préserver la batterie lorsque les bloqueurs sont coupés.',
       customVisLocked: 'Verrouillé par une règle Focus active',
-      customStats: 'GRAPHIQUES ET FILTRES STATS',
-      customStatsHint: 'Choisissez les apps et flux affichés dans vos statistiques.',
       customReset: "Réinitialiser l'affichage",
       customResetToast: 'Affichage réinitialisé',
       themeActive: 'Actif',
@@ -148,12 +159,13 @@
       statsOthersMany: '+{n} autres',
       statsTodayShort: 'Auj.',
       statsTodayFull: "Aujourd'hui",
-      statsAppPeriod: '{t} auj. / {w} 7j',
+      statsAppTodayFmt: '{t} auj.',
+      statsAppWeekFmt: '{w} sur 7j',
       statsPeakRange: '17h-18h',
       statsJustNow: "à l'instant",
       statsMinsAgo: 'il y a 12 min',
       statsNoData: 'Aucune donnée enregistrée.',
-      statsAllHidden: 'Toutes les apps et flux sont masqués dans Stats. Réactivez-les dans Paramètres > Personnalisation.',
+      statsAllHidden: 'Toutes les apps et flux sont masqués dans Stats. Réactivez-les dans Paramètres > Affichage > Stats.',
       statsNerdHint: 'Astuce : 10 clics rapides ou appui long sur Stats',
       daysShortChart: ['Jeu', 'Ven', 'Sam', 'Dim', 'Lun', 'Mar', 'Auj.'],
       daysFullChart: ['Jeudi', 'Vendredi', 'Samedi', 'Dimanche', 'Lundi', 'Mardi', "Aujourd'hui"],
@@ -209,8 +221,11 @@
       nerdSecMetrics: 'MÉTRIQUES CLÉS',
       nerdScrollSpeed: 'VITESSE DE SCROLL',
       nerdImpulsivity: "INDICE D'IMPULSIVITÉ",
-      nerdBursts: 'Relances rapides (< 5 min) : {n}',
-      nerdPeakShare: "Sur l'heure de pic : {p} %",
+      nerdBursts: 'Relances (< 5 min)',
+      nerdPeakShare: 'Heure de pic',
+      nerdAvgSessionTitle: 'Durée moyenne de session',
+      nerdAvgSessionSub: 'Sur 7 jours',
+      nerdAvgSessionRow: '{d} ({n} sessions)',
       nerdWdWe: 'Semaine vs week-end',
       nerdWdWeRatio: 'WE x{r}',
       nerdWeekday: 'SEMAINE',
@@ -256,16 +271,28 @@
       lockedRoutine: 'Unlocks in 1h20',
       quotaExhausted: "Time's up",
       quotaRemaining: '{m} min left',
-      versionUpToDate: 'v1.2.2 - Up to date',
+      sampleVersion: 'v1.x - Sample',
+      changelogEyebrow: 'RELEASE NOTES',
       changelogTitle: "What's new",
+      changelogSub: 'Sample release notes shown inside the app.',
       changelogCd: "View what's new",
       changelogItems: [
-        'New Ocrel identity with Editorial Paper as the default theme',
-        '7 curated themes with miniature UI previews (Editorial Paper, Light Studio, Dark Studio, Sage & Cream, Dusty Rose, Ink & Ivory, Espresso & Sand)',
-        'Targeted blocking expanded to TikTok Feed, Snapchat Spotlight, and Facebook Reels',
-        'Optional full-app blocking for Instagram, TikTok, Snapchat, and Facebook alongside any installed app',
-        'Opt-in hidden & deferred notifications for blocked apps (100% local, off by default)',
-        'Rolling 7-day 24h Detailed insights, Today preselected in Stats, and 30-min protection streak buffer'
+        {
+          title: 'Targeted short-feed blocking',
+          body: 'Block Reels, Shorts, TikTok Feed, Spotlight, and Facebook Reels while keeping messages intact.'
+        },
+        {
+          title: 'Cleaner Settings and Display',
+          body: 'Direct access to themes, screen ordering, and local data preferences.'
+        },
+        {
+          title: '7-day activity insights',
+          body: 'Track time spent, scrolls, and blocks with interactive daily breakdowns.'
+        },
+        {
+          title: '100% local and ad-free',
+          body: 'No tracking, no ads, and zero external data collection.'
+        }
       ],
       ytVideosName: 'YouTube Videos',
       ytVideosShort: 'YT Videos',
@@ -287,30 +314,33 @@
       open: 'Open',
       reset: 'Reset',
       settingsTitle: 'Settings',
+      settingsSecAppearance: 'APPEARANCE',
+      settingsSecGeneral: 'GENERAL',
+      settingsSecDataPrivacy: 'DATA & PRIVACY',
+      settingsSecAbout: 'ABOUT',
+      settingsThemes: 'Themes',
+      settingsDisplay: 'Display',
+      settingsLanguage: 'Language',
+      settingsLocalData: 'Local data',
+      settingsPrivacyPolicy: 'Privacy policy',
+      settingsWhatsNew: "What's new",
       serviceLabel: 'Accessibility service',
       serviceActive: 'Active',
       serviceBtn: 'Android settings',
       serviceToast: 'Accessibility service active - 100% local, toggleable anytime',
-      blockedNotifsLabel: 'Blocked app notifications',
-      blockedNotifsOff: 'Off',
-      blockedNotifsOn: 'Hidden and shown on unlock',
-      blockedNotifsToastOn: 'Blocked app notifications hidden (100% local)',
-      blockedNotifsToastOff: 'Deferred notifications disabled',
-      customLabel: 'Customization',
-      versionLabel: 'Version',
-      statsLabel: 'Statistics',
+      localDataSecTracking: 'TRACKING',
+      localDataSecReset: 'RESET',
+      localDataPassiveTitle: 'Stats without blocking',
+      localDataPassiveSub: 'Keeps counting when blockers are turned off.',
+      localDataResetDesc: 'Clears 7-day history, tracked time, and scroll counters. Your apps, routines, and limits are kept.',
+      localDataResetBtn: 'Reset statistics',
+      displaySecQuickToggle: 'QUICK TOGGLE',
+      displayQuickToggleRow: 'Customize quick toggle',
+      displaySecStatsApps: 'APPS SHOWN IN STATS',
       feedbackAction: 'Send feedback',
       resetTitle: 'Reset stats?',
       resetMsg: 'All counters and local history will be reset to zero.',
       resetDone: 'Statistics reset',
-      customTitle: 'Customization',
-      customOriginBlocker: 'BLOCKER TAB',
-      customOriginStats: 'STATS TAB',
-      customOriginFocus: 'FOCUS TAB',
-      customGeneral: 'GENERAL',
-      customThemes: 'THEMES',
-      customLang: 'LANGUAGE',
-      customMainTabs: 'MAIN TABS',
       customBlockerSections: 'BLOCKER SECTIONS',
       customFocusSections: 'FOCUS SECTIONS',
       customOrderSpecial: 'VIDEOS & FEEDS',
@@ -322,11 +352,7 @@
       customSecPomodoro: 'Pomodoro',
       customMoveUp: 'Move up',
       customMoveDown: 'Move down',
-      customPassiveTitle: 'Track activity even when blocking is off',
-      customPassiveSub: 'Off by default to save battery when blockers are paused.',
       customVisLocked: 'Locked by active Focus rule',
-      customStats: 'STATS CHARTS & FILTERS',
-      customStatsHint: 'Choose which apps and feeds appear in Stats.',
       customReset: 'Reset display',
       customResetToast: 'Display reset to defaults',
       themeActive: 'Active',
@@ -363,12 +389,13 @@
       statsOthersMany: '+{n} more',
       statsTodayShort: 'Today',
       statsTodayFull: 'Today',
-      statsAppPeriod: '{t} today / {w} 7d',
+      statsAppTodayFmt: '{t} today',
+      statsAppWeekFmt: '{w} in 7d',
       statsPeakRange: '17:00-18:00',
       statsJustNow: 'just now',
       statsMinsAgo: '12 min ago',
       statsNoData: 'No recorded activity.',
-      statsAllHidden: 'All apps and feeds are hidden in Stats. Re-enable them in Settings > Customization.',
+      statsAllHidden: 'All apps and feeds are hidden in Stats. Re-enable them in Settings > Display > Stats.',
       statsNerdHint: 'Tip: 10 quick taps or long press on Stats',
       daysShortChart: ['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Today'],
       daysFullChart: ['Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Today'],
@@ -424,8 +451,11 @@
       nerdSecMetrics: 'KEY METRICS',
       nerdScrollSpeed: 'SCROLL SPEED',
       nerdImpulsivity: 'IMPULSIVITY INDEX',
-      nerdBursts: 'Rapid bursts (< 5 min): {n}',
-      nerdPeakShare: 'Peak share: {p}%',
+      nerdBursts: 'Quick retries (< 5 min)',
+      nerdPeakShare: 'Peak hour',
+      nerdAvgSessionTitle: 'Average session duration',
+      nerdAvgSessionSub: 'Over 7 days',
+      nerdAvgSessionRow: '{d} ({n} sessions)',
       nerdWdWe: 'Weekday vs weekend',
       nerdWdWeRatio: 'WE {r}x',
       nerdWeekday: 'WEEKDAY',
@@ -718,9 +748,8 @@
     theme: 'e_ink_paper',
     featuredTheme: 'e_ink_paper',
     activeTab: 'blocker',
-    customOriginTab: 'blocker',
+    displayTab: 'blocker',
     passiveStatsTracking: false,
-    hideBlockedNotifications: false,
     mainTabOrder: ['blocker', 'stats', 'focus'],
     blockerSectionOrder: ['special', 'apps'],
     focusSectionOrder: ['routines', 'quotas', 'pomodoro'],
@@ -791,7 +820,7 @@
       }
     },
     stats: {
-      metric: 'blocked',
+      metric: 'time',
       filter: 'all',
       selectedDay: 6,
       resetZero: false,
@@ -799,11 +828,11 @@
       bonusByTarget: {}
     },
     nerd: {
-      metric: 'blocked',
+      metric: 'time',
       selectedHour: 17
     },
-    modal: null, // null | { type: 'settings' | 'app_picker' | 'bulk_settings' | 'daily_limit' | 'routine_edit' | 'changelog' | 'reset_confirm', ... }
-    overlay: null, // null | 'customization' | 'nerd_stats'
+    modal: null, // null | { type: 'special_picker' | 'app_picker' | 'bulk_settings' | 'daily_limit' | 'routine_edit' | 'changelog' | 'reset_confirm', ... }
+    overlay: null, // null | 'settings' | 'themes' | 'display' | 'local_data' | 'nerd_stats'
     toastTimer: null,
     nerdTapCount: 0,
     nerdLastTapMs: 0,
@@ -1033,7 +1062,14 @@
   }
 
   function formatCompactMetric(metric, val) {
-    if (metric === 'time') return val + 'm';
+    if (metric === 'time') {
+      if (val >= 60) {
+        var h = Math.floor(val / 60);
+        var rem = val % 60;
+        return rem === 0 ? h + 'h' : h + 'h' + (rem < 10 ? '0' : '') + rem;
+      }
+      return val + 'm';
+    }
     return String(val);
   }
 
@@ -1178,6 +1214,20 @@
         return (
           '<svg ' + common + '>' +
           '<polyline points="6 9 12 15 18 9"></polyline>' +
+          '</svg>'
+        );
+      case 'chevron_right':
+        return (
+          '<svg ' + common + '>' +
+          '<polyline points="9 6 15 12 9 18"></polyline>' +
+          '</svg>'
+        );
+      case 'external':
+        return (
+          '<svg ' + common + '>' +
+          '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>' +
+          '<polyline points="15 3 21 3 21 9"></polyline>' +
+          '<line x1="10" y1="14" x2="21" y2="3"></line>' +
           '</svg>'
         );
       case 'back':
@@ -1353,13 +1403,6 @@
       '" data-bulk-action="1">' +
       escapeHtml(offerEnable ? tr('bulkEnable') : tr('bulkDisable')) +
       '</button>' +
-      '<button type="button" class="app-bulk-gear" data-open-modal="bulk_settings" aria-label="' +
-      escapeHtml(tr('bulkSettingsCd')) +
-      '" title="' +
-      escapeHtml(tr('bulkSettingsCd')) +
-      '">' +
-      svgIcon('gear', 15) +
-      '</button>' +
       '</div>' +
       (state.bulkFeedback
         ? '<div class="app-bulk-feedback">' + escapeHtml(state.bulkFeedback) + '</div>'
@@ -1415,17 +1458,6 @@
       }
     }
 
-    parts.push(
-      '<div class="app-version-footer">' +
-      '<span>' + escapeHtml(tr('versionUpToDate')) + '</span>' +
-      '<button type="button" class="app-info-badge" data-open-modal="changelog" aria-label="' +
-      escapeHtml(tr('changelogCd')) +
-      '" title="' +
-      escapeHtml(tr('changelogCd')) +
-      '">i</button>' +
-      '</div>'
-    );
-
     panel.innerHTML = parts.join('');
   }
 
@@ -1471,10 +1503,10 @@
   }
 
   function renderStatsSvg(metric, filter, selectedDay, eligible) {
-    var plotLeft = 26;
-    var plotRight = 274;
-    var plotTop = 18;
-    var plotBottom = 116;
+    var plotLeft = 4;
+    var plotRight = 276;
+    var plotTop = 22;
+    var plotBottom = 114;
     var plotHeight = plotBottom - plotTop;
     var slotWidth = (plotRight - plotLeft) / 7;
     var i;
@@ -1509,50 +1541,21 @@
       }
     }
 
-    var niceMax = Math.ceil(maxVal / 5) * 5;
-    if (niceMax < maxVal) niceMax = maxVal;
-    if (niceMax === 0) niceMax = 5;
-
-    var avgVal = 0;
-    if (!isGroupedScrolls) {
-      var sumSeries = 0;
-      for (i = 0; i < 7; i++) sumSeries += daySeries[i];
-      avgVal = sumSeries / 7;
-    }
+    var scaleMax = Math.max(1, maxVal);
 
     var parts = [];
-    parts.push('<svg class="stats-svg" viewBox="0 0 280 126" role="img" aria-label="' + escapeHtml(tr('statsChartAria')) + '">');
+    parts.push('<svg class="stats-svg" viewBox="0 0 280 120" role="img" aria-label="' + escapeHtml(tr('statsChartAria')) + '">');
     parts.push(
       '<defs>' +
       '<pattern id="sim-yt-hatch" width="5" height="5" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">' +
       '<rect width="5" height="5" fill="var(--ph-bg)"></rect>' +
-      '<line x1="0" y1="0" x2="0" y2="5" stroke="var(--ph-ink)" stroke-width="1.8"></line>' +
+      '<line x1="0" y1="0" x2="0" y2="5" stroke="var(--ph-bar-secondary)" stroke-width="1.9"></line>' +
       '</pattern>' +
       '<pattern id="sim-horiz-hatch" width="5" height="5" patternUnits="userSpaceOnUse">' +
       '<rect width="5" height="5" fill="var(--ph-bg)"></rect>' +
-      '<line x1="0" y1="2.5" x2="5" y2="2.5" stroke="var(--ph-ink)" stroke-width="1.5"></line>' +
+      '<line x1="0" y1="2.5" x2="5" y2="2.5" stroke="var(--ph-bar-secondary)" stroke-width="1.5"></line>' +
       '</pattern>' +
       '</defs>'
-    );
-
-    if (!isGroupedScrolls && avgVal > 0) {
-      parts.push(
-        '<line x1="214" y1="7" x2="228" y2="7" stroke="var(--ph-muted)" stroke-width="1.2" stroke-dasharray="3 2"></line>' +
-        '<text x="274" y="10" text-anchor="end" font-size="8" font-family="JetBrains Mono, monospace" fill="var(--ph-muted)">' + escapeHtml(tr('statsAvg')) + '</text>'
-      );
-    }
-
-    parts.push(
-      '<line x1="' + plotLeft + '" y1="' + plotTop + '" x2="' + plotRight + '" y2="' + plotTop + '" stroke="var(--ph-outline-variant)" stroke-width="1"></line>'
-    );
-    parts.push(
-      '<line x1="' + plotLeft + '" y1="' + plotBottom + '" x2="' + plotRight + '" y2="' + plotBottom + '" stroke="var(--ph-outline-variant)" stroke-width="1"></line>'
-    );
-    parts.push(
-      '<text x="' + (plotLeft - 4) + '" y="' + (plotTop + 4) + '" text-anchor="end" font-size="8" font-family="JetBrains Mono, monospace" fill="var(--ph-muted)">' + niceMax + '</text>'
-    );
-    parts.push(
-      '<text x="' + (plotLeft - 4) + '" y="' + plotBottom + '" text-anchor="end" font-size="8" font-family="JetBrains Mono, monospace" fill="var(--ph-muted)">0</text>'
     );
 
     for (i = 0; i < 7; i++) {
@@ -1562,74 +1565,75 @@
 
       if (isSel) {
         parts.push(
-          '<rect x="' + (x0 + 2).toFixed(1) + '" y="' + plotTop + '" width="' + (slotWidth - 4).toFixed(1) + '" height="' + plotHeight + '" rx="3" fill="var(--ph-surface-variant)"></rect>'
+          '<rect x="' + (x0 + 2).toFixed(1) + '" y="4" width="' + (slotWidth - 4).toFixed(1) + '" height="' + (plotBottom + 2) + '" rx="7" fill="var(--ph-surface-variant)"></rect>'
         );
       }
 
       if (isGroupedScrolls) {
         var recList = daySeries[i];
         var barCount = recList.length;
+        var dayPeakVal = 0;
         if (barCount > 0) {
-          var bw = barCount === 1 ? 14 : (barCount === 2 ? 9 : (barCount === 3 ? 7 : 4.6));
-          var gap = barCount > 3 ? 1.4 : 2;
+          var bw = barCount === 1 ? 16 : (barCount === 2 ? 9.5 : (barCount === 3 ? 7 : 5));
+          var gap = barCount > 3 ? 1.8 : 2.5;
           var startX = cx - (bw * barCount + gap * (barCount - 1)) / 2;
           for (var b = 0; b < barCount; b++) {
             var item = recList[b];
-            var hBar = item.val > 0 ? Math.max(4, (item.val / niceMax) * plotHeight) : 2;
+            if (item.val > dayPeakVal) dayPeakVal = item.val;
+            var hBar = item.val > 0 ? Math.max(6, (item.val / scaleMax) * plotHeight) : 2.5;
             var bx = startX + b * (bw + gap);
             var barFill = 'fill="var(--ph-bar-muted)"';
             if (item.val > 0) {
               if (item.id === 'yt_shorts') {
-                barFill = 'fill="url(#sim-yt-hatch)" stroke="var(--ph-ink)" stroke-width="1"';
+                barFill = 'fill="url(#sim-yt-hatch)" stroke="var(--ph-bar-secondary)" stroke-width="1"';
               } else if (item.id === 'tiktok') {
-                barFill = 'fill="var(--ph-bg)" stroke="var(--ph-ink)" stroke-width="1.2"';
+                barFill = 'fill="var(--ph-bg)" stroke="var(--ph-primary)" stroke-width="1.2"';
               } else if (item.id === 'snapchat_spotlight') {
-                barFill = 'fill="url(#sim-horiz-hatch)" stroke="var(--ph-ink)" stroke-width="1"';
+                barFill = 'fill="url(#sim-horiz-hatch)" stroke="var(--ph-bar-secondary)" stroke-width="1"';
               } else if (item.id === 'facebook_reels') {
-                barFill = 'fill="var(--ph-bar-secondary)" stroke="var(--ph-ink)" stroke-width="0.9"';
+                barFill = 'fill="var(--ph-bar-secondary)"';
               } else {
-                barFill = 'fill="var(--ph-ink)"';
+                barFill = 'fill="var(--ph-primary)"';
               }
             }
             parts.push(
-              '<rect x="' + bx.toFixed(1) + '" y="' + (plotBottom - hBar).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hBar.toFixed(1) + '" rx="1.5" ' + barFill + '></rect>'
+              '<rect x="' + bx.toFixed(1) + '" y="' + (plotBottom - hBar).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hBar.toFixed(1) + '" rx="2" ' + barFill + '></rect>'
+            );
+          }
+          if (dayPeakVal > 0) {
+            var peakTopY = plotBottom - Math.max(6, (dayPeakVal / scaleMax) * plotHeight);
+            parts.push(
+              '<text x="' + cx.toFixed(1) + '" y="' + Math.max(13, peakTopY - 5).toFixed(1) + '" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--ph-ink)">' + escapeHtml(formatCompactMetric(metric, dayPeakVal)) + '</text>'
             );
           }
         }
       } else {
         var val = daySeries[i];
-        var singleW = 16;
-        var hS = val > 0 ? Math.max(4, (val / niceMax) * plotHeight) : 2;
-        var fillAttr = val > 0 ? 'fill="var(--ph-ink)"' : 'fill="var(--ph-bar-muted)"';
+        var singleW = 19;
+        var hS = val > 0 ? Math.max(6, (val / scaleMax) * plotHeight) : 2.5;
+        var fillAttr = val > 0 ? 'fill="var(--ph-primary)"' : 'fill="var(--ph-bar-muted)"';
         if (val > 0 && filter === 'yt_shorts') {
-          fillAttr = 'fill="url(#sim-yt-hatch)" stroke="var(--ph-ink)" stroke-width="1.1"';
+          fillAttr = 'fill="url(#sim-yt-hatch)" stroke="var(--ph-bar-secondary)" stroke-width="1.1"';
         } else if (val > 0 && filter === 'tiktok') {
-          fillAttr = 'fill="var(--ph-bg)" stroke="var(--ph-ink)" stroke-width="1.3"';
+          fillAttr = 'fill="var(--ph-bg)" stroke="var(--ph-primary)" stroke-width="1.3"';
         } else if (val > 0 && filter === 'snapchat_spotlight') {
-          fillAttr = 'fill="url(#sim-horiz-hatch)" stroke="var(--ph-ink)" stroke-width="1.1"';
+          fillAttr = 'fill="url(#sim-horiz-hatch)" stroke="var(--ph-bar-secondary)" stroke-width="1.1"';
         } else if (val > 0 && filter === 'facebook_reels') {
-          fillAttr = 'fill="var(--ph-bar-secondary)" stroke="var(--ph-ink)" stroke-width="1"';
+          fillAttr = 'fill="var(--ph-bar-secondary)"';
         }
+        var barY = plotBottom - hS;
         parts.push(
-          '<rect x="' + (cx - singleW / 2).toFixed(1) + '" y="' + (plotBottom - hS).toFixed(1) + '" width="' + singleW + '" height="' + hS.toFixed(1) + '" rx="2" ' + fillAttr + '></rect>'
+          '<rect x="' + (cx - singleW / 2).toFixed(1) + '" y="' + barY.toFixed(1) + '" width="' + singleW + '" height="' + hS.toFixed(1) + '" rx="3.5" ' + fillAttr + '></rect>'
         );
-      }
-
-      if (isSel) {
-        parts.push(
-          '<rect x="' + (cx - 10).toFixed(1) + '" y="' + (plotBottom + 3) + '" width="20" height="2" rx="1" fill="var(--ph-ink)"></rect>'
-        );
+        if (val > 0) {
+          parts.push(
+            '<text x="' + cx.toFixed(1) + '" y="' + Math.max(13, barY - 5).toFixed(1) + '" text-anchor="middle" font-size="8.5" font-weight="' + (isSel ? '700' : '600') + '" fill="var(--ph-ink)">' + escapeHtml(formatCompactMetric(metric, val)) + '</text>'
+          );
+        }
       }
 
       parts.push(
-        '<rect x="' + x0.toFixed(1) + '" y="0" width="' + slotWidth.toFixed(1) + '" height="126" fill="transparent" cursor="pointer" data-stats-day="' + i + '"></rect>'
-      );
-    }
-
-    if (!isGroupedScrolls && avgVal > 0) {
-      var avgY = plotBottom - (avgVal / niceMax) * plotHeight;
-      parts.push(
-        '<line x1="' + plotLeft + '" y1="' + avgY.toFixed(1) + '" x2="' + plotRight + '" y2="' + avgY.toFixed(1) + '" stroke="var(--ph-muted)" stroke-width="1.2" stroke-dasharray="3 3"></line>'
+        '<rect x="' + x0.toFixed(1) + '" y="0" width="' + slotWidth.toFixed(1) + '" height="120" fill="transparent" cursor="pointer" data-stats-day="' + i + '"></rect>'
       );
     }
 
@@ -1789,15 +1793,16 @@
       .map(function (t) {
         var vToday = getTargetDayValue(t, metric, 6);
         var vWeek = getTargetWeekSum(t, metric);
-        var periodStr = tr('statsAppPeriod', {
-          t: formatMetricValue(metric, vToday),
-          w: formatMetricValue(metric, vWeek)
-        });
+        var todayStr = tr('statsAppTodayFmt', { t: formatMetricValue(metric, vToday) });
+        var weekStr = tr('statsAppWeekFmt', { w: formatMetricValue(metric, vWeek) });
         return (
           '<div class="stats-app-row">' +
           '<div class="app-row-icon">' + svgIcon(getTargetIconId(t), 15) + '</div>' +
           '<div class="app-row-info"><div class="app-row-title">' + escapeHtml(getTargetName(t)) + '</div></div>' +
-          '<div class="stats-app-count">' + escapeHtml(periodStr) + '</div>' +
+          '<div class="stats-app-counts">' +
+          '<div class="stats-app-today">' + escapeHtml(todayStr) + '</div>' +
+          '<div class="stats-app-week">' + escapeHtml(weekStr) + '</div>' +
+          '</div>' +
           '</div>'
         );
       })
@@ -1828,9 +1833,9 @@
       '<div class="app-section-label">' + escapeHtml(tr('statsSec7d')) + '</div>' +
       '<div class="stats-chart-card">' +
       '<div class="stats-metric-tabs" role="group" aria-label="' + escapeHtml(tr('statsMetricsAria')) + '">' +
-      '<button type="button" class="stats-metric-btn' + (metric === 'blocked' ? ' is-active' : '') + '" data-stats-metric="blocked">' + escapeHtml(metricLabels.blocked) + '</button>' +
       '<button type="button" class="stats-metric-btn' + (metric === 'time' ? ' is-active' : '') + '" data-stats-metric="time">' + escapeHtml(metricLabels.time) + '</button>' +
       '<button type="button" class="stats-metric-btn' + (metric === 'scrolls' ? ' is-active' : '') + '" data-stats-metric="scrolls">' + escapeHtml(metricLabels.scrolls) + '</button>' +
+      '<button type="button" class="stats-metric-btn' + (metric === 'blocked' ? ' is-active' : '') + '" data-stats-metric="blocked">' + escapeHtml(metricLabels.blocked) + '</button>' +
       '</div>' +
       '<div class="stats-filter-row" role="group" aria-label="' + escapeHtml(tr('statsFiltersAria')) + '">' + filterChipsHtml + '</div>' +
       '<div class="stats-chart-wrap">' + renderStatsSvg(metric, filter, selectedDay, eligible) + '</div>' +
@@ -2032,53 +2037,7 @@
     var m = state.modal;
     var html = '';
 
-    if (m.type === 'settings') {
-      html =
-        '<div class="sim-modal" role="dialog" aria-modal="true" aria-label="' + escapeHtml(tr('settingsTitle')) + '">' +
-        '<div class="sim-modal-head"><div class="sim-modal-title">' + escapeHtml(tr('settingsTitle')) + '</div></div>' +
-        '<div class="sim-modal-body">' +
-        '<div class="sim-setting-row">' +
-        '<div>' +
-        '<div class="sim-setting-label">' + escapeHtml(tr('serviceLabel')) + '</div>' +
-        '<div class="sim-setting-status"><span class="sim-status-dot"></span><span>' + escapeHtml(tr('serviceActive')) + '</span></div>' +
-        '</div>' +
-        '<button type="button" class="sim-btn" data-settings-service="1">' + escapeHtml(tr('serviceBtn')) + '</button>' +
-        '</div>' +
-        '<div class="sim-setting-row">' +
-        '<div>' +
-        '<div class="sim-setting-label">' + escapeHtml(tr('blockedNotifsLabel')) + '</div>' +
-        '<div class="sim-setting-status">' + escapeHtml(state.hideBlockedNotifications ? tr('blockedNotifsOn') : tr('blockedNotifsOff')) + '</div>' +
-        '</div>' +
-        renderSwitch(
-          state.hideBlockedNotifications,
-          tr('blockedNotifsLabel'),
-          'data-settings-notifs-toggle="1"',
-          false
-        ) +
-        '</div>' +
-        '<div class="sim-setting-row">' +
-        '<div class="sim-setting-label">' + escapeHtml(tr('customLabel')) + '</div>' +
-        '<button type="button" class="sim-btn sim-btn--primary" data-open-overlay="customization">' + escapeHtml(tr('open')) + '</button>' +
-        '</div>' +
-        '<div class="sim-setting-row">' +
-        '<div>' +
-        '<div class="sim-setting-label">' + escapeHtml(tr('versionLabel')) + '</div>' +
-        '<div class="sim-setting-status">' + escapeHtml(tr('versionUpToDate')) + '</div>' +
-        '</div>' +
-        '</div>' +
-        '<div class="sim-setting-row">' +
-        '<div class="sim-setting-label">' + escapeHtml(tr('statsLabel')) + '</div>' +
-        '<button type="button" class="sim-btn" data-open-modal="reset_confirm">' + escapeHtml(tr('reset')) + '</button>' +
-        '</div>' +
-        '<div class="sim-setting-row">' +
-        '<a class="sim-btn sim-btn--full" href="./feedback.html">' + escapeHtml(tr('feedbackAction')) + '</a>' +
-        '</div>' +
-        '</div>' +
-        '<div class="sim-modal-foot">' +
-        '<button type="button" class="sim-btn sim-btn--ghost" data-close-modal="1">' + escapeHtml(tr('close')) + '</button>' +
-        '</div>' +
-        '</div>';
-    } else if (m.type === 'special_picker') {
+    if (m.type === 'special_picker') {
       var spRows = SPECIAL_TARGETS.map(function (t) {
         var locked = isTargetForceLocked(t.id);
         var visible = locked || state.hiddenSpecialIds.indexOf(t.id) === -1;
@@ -2120,22 +2079,34 @@
     } else if (m.type === 'changelog') {
       var items = tr('changelogItems');
       html =
-        '<div class="sim-modal" role="dialog" aria-modal="true">' +
-        '<div class="sim-modal-head"><div>' +
-        '<div class="sim-modal-title">' + escapeHtml(tr('changelogTitle')) + '</div>' +
-        '<div class="sim-modal-sub">v1.2.2</div>' +
-        '</div></div>' +
+        '<div class="sim-modal sim-modal--changelog" role="dialog" aria-modal="true" aria-label="' + escapeHtml(tr('changelogTitle')) + '">' +
+        '<div class="sim-changelog-head">' +
+        '<div class="sim-changelog-meta">' +
+        '<span class="sim-changelog-eyebrow">' + escapeHtml(tr('changelogEyebrow')) + '</span>' +
+        '<span class="sim-changelog-badge">' + escapeHtml(tr('sampleVersion')) + '</span>' +
+        '</div>' +
+        '<div class="sim-changelog-title">' + escapeHtml(tr('changelogTitle')) + '</div>' +
+        '<div class="sim-changelog-sub">' + escapeHtml(tr('changelogSub')) + '</div>' +
+        '</div>' +
         '<div class="sim-modal-body">' +
-        '<ul class="sim-changelog-list">' +
+        '<div class="sim-changelog-card">' +
         items
-          .map(function (line) {
-            return '<li>' + escapeHtml(line) + '</li>';
+          .map(function (item) {
+            return (
+              '<div class="sim-changelog-item">' +
+              '<span class="sim-changelog-dot" aria-hidden="true"></span>' +
+              '<div class="sim-changelog-copy">' +
+              '<div class="sim-changelog-item-title">' + escapeHtml(item.title) + '</div>' +
+              '<div class="sim-changelog-item-body">' + escapeHtml(item.body) + '</div>' +
+              '</div>' +
+              '</div>'
+            );
           })
           .join('') +
-        '</ul>' +
         '</div>' +
-        '<div class="sim-modal-foot">' +
-        '<button type="button" class="sim-btn sim-btn--ghost" data-close-modal="1">' + escapeHtml(tr('close')) + '</button>' +
+        '</div>' +
+        '<div class="sim-modal-foot sim-modal-foot--full">' +
+        '<button type="button" class="sim-btn sim-btn--primary sim-btn--full" data-close-modal="1">' + escapeHtml(tr('close')) + '</button>' +
         '</div>' +
         '</div>';
     } else if (m.type === 'app_picker') {
@@ -2400,108 +2371,78 @@
     );
   }
 
-  function renderCustomizationOverlay() {
-    var origin = state.customOriginTab || state.activeTab || 'blocker';
-    var originHeader =
-      origin === 'stats'
-        ? tr('customOriginStats')
-        : (origin === 'focus' ? tr('customOriginFocus') : tr('customOriginBlocker'));
+  function renderSettingsOverlay() {
+    return (
+      '<div class="sim-overlay-bar">' +
+      '<div class="sim-overlay-bar-left">' +
+      '<button type="button" class="app-icon-btn" data-close-overlay="1" aria-label="' + escapeHtml(tr('close')) + '">' +
+      svgIcon('back', 15) +
+      '</button>' +
+      '<div class="sim-overlay-title">' + escapeHtml(tr('settingsTitle')) + '</div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="sim-overlay-body">' +
+      '<div class="app-section-label">' + escapeHtml(tr('settingsSecAppearance')) + '</div>' +
+      '<div class="sim-nav-card">' +
+      '<button type="button" class="sim-nav-row" data-open-overlay="themes">' +
+      '<span class="sim-nav-title">' + escapeHtml(tr('settingsThemes')) + '</span>' +
+      '<span class="sim-nav-right">' + svgIcon('chevron_right', 14) + '</span>' +
+      '</button>' +
+      '<button type="button" class="sim-nav-row" data-open-overlay="display">' +
+      '<span class="sim-nav-title">' + escapeHtml(tr('settingsDisplay')) + '</span>' +
+      '<span class="sim-nav-right">' + svgIcon('chevron_right', 14) + '</span>' +
+      '</button>' +
+      '</div>' +
+      '<div class="app-section-label">' + escapeHtml(tr('settingsSecGeneral')) + '</div>' +
+      '<div class="sim-nav-card">' +
+      '<div class="sim-nav-row sim-nav-row--static">' +
+      '<span class="sim-nav-title">' + escapeHtml(tr('settingsLanguage')) + '</span>' +
+      '<div class="sim-lang-mini">' +
+      '<button type="button" class="sim-lang-mini-btn' + (state.lang === 'fr' ? ' is-active' : '') + '" data-select-lang="fr">FR</button>' +
+      '<button type="button" class="sim-lang-mini-btn' + (state.lang === 'en' ? ' is-active' : '') + '" data-select-lang="en">EN</button>' +
+      '</div>' +
+      '</div>' +
+      '<button type="button" class="sim-nav-row" data-settings-service="1">' +
+      '<span class="sim-nav-title">' + escapeHtml(tr('serviceLabel')) + '</span>' +
+      '<span class="sim-nav-right">' +
+      '<span class="sim-status-dot sim-status-dot--ok" aria-hidden="true"></span>' +
+      '<span>' + escapeHtml(tr('serviceActive')) + '</span>' +
+      svgIcon('chevron_right', 14) +
+      '</span>' +
+      '</button>' +
+      '</div>' +
+      '<div class="app-section-label">' + escapeHtml(tr('settingsSecDataPrivacy')) + '</div>' +
+      '<div class="sim-nav-card">' +
+      '<button type="button" class="sim-nav-row" data-open-overlay="local_data">' +
+      '<span class="sim-nav-title">' + escapeHtml(tr('settingsLocalData')) + '</span>' +
+      '<span class="sim-nav-right">' + svgIcon('chevron_right', 14) + '</span>' +
+      '</button>' +
+      '<a class="sim-nav-row" href="./privacy.html">' +
+      '<span class="sim-nav-title">' + escapeHtml(tr('settingsPrivacyPolicy')) + '</span>' +
+      '<span class="sim-nav-right">' + svgIcon('external', 13) + '</span>' +
+      '</a>' +
+      '</div>' +
+      '<div class="app-section-label">' + escapeHtml(tr('settingsSecAbout')) + '</div>' +
+      '<div class="sim-nav-card">' +
+      '<button type="button" class="sim-nav-row" data-open-modal="changelog">' +
+      '<span class="sim-nav-title">' + escapeHtml(tr('settingsWhatsNew')) + '</span>' +
+      '<span class="sim-nav-right">' +
+      '<span class="sim-status-dot sim-status-dot--primary" aria-hidden="true"></span>' +
+      '<span class="sim-nav-meta">' + escapeHtml(tr('sampleVersion')) + '</span>' +
+      svgIcon('chevron_right', 14) +
+      '</span>' +
+      '</button>' +
+      '<a class="sim-nav-row" href="./feedback.html">' +
+      '<span class="sim-nav-title">' + escapeHtml(tr('feedbackAction')) + '</span>' +
+      '<span class="sim-nav-right">' + svgIcon('external', 13) + '</span>' +
+      '</a>' +
+      '</div>' +
+      '<div class="sim-settings-footer">Ocrel  ' + escapeHtml(tr('sampleVersion')) + '</div>' +
+      '</div>'
+    );
+  }
 
-    var contextualHtml = '';
-    if (origin === 'blocker') {
-      contextualHtml += renderReorderCard(
-        tr('customBlockerSections'),
-        'blocker_sections',
-        state.blockerSectionOrder,
-        function (sec) {
-          return sec === 'special' ? tr('customSecSpecial') : tr('customSecApps');
-        },
-        null
-      );
-
-      var visSpecial = getVisibleSpecialTargets();
-      if (visSpecial.length > 1) {
-        contextualHtml += renderReorderCard(
-          tr('customOrderSpecial'),
-          'special_targets',
-          visSpecial,
-          function (t) {
-            return getTargetName(t);
-          },
-          function (t) {
-            return svgIcon(getTargetIconId(t), 14);
-          }
-        );
-      }
-
-      var selApps = getSelectedAppTargets();
-      if (selApps.length > 1) {
-        contextualHtml += renderReorderCard(
-          tr('customOrderApps'),
-          'app_cards',
-          selApps,
-          function (t) {
-            return getTargetName(t);
-          },
-          function (t) {
-            return svgIcon(getTargetIconId(t), 14);
-          }
-        );
-      }
-    } else if (origin === 'stats') {
-      contextualHtml +=
-        '<div class="app-list-card" style="margin-bottom:10px;">' +
-        '<div class="app-row">' +
-        '<div class="app-row-info">' +
-        '<div class="app-row-title" style="white-space:normal;">' + escapeHtml(tr('customPassiveTitle')) + '</div>' +
-        '<div class="app-row-sub" style="white-space:normal;font-family:var(--font-sans);">' + escapeHtml(tr('customPassiveSub')) + '</div>' +
-        '</div>' +
-        renderSwitch(
-          state.passiveStatsTracking,
-          tr('customPassiveTitle'),
-          'data-passive-tracking-toggle="1"',
-          false
-        ) +
-        '</div>' +
-        '</div>';
-
-      var statsVisRows = getAllVisibleTargets()
-        .map(function (t) {
-          var visibleInStats = state.statsHiddenTargetIds.indexOf(t.id) === -1;
-          return (
-            '<div class="app-row">' +
-            '<div class="app-row-icon">' + svgIcon(getTargetIconId(t), 15) + '</div>' +
-            '<div class="app-row-info">' +
-            '<div class="app-row-title">' + escapeHtml(getTargetName(t)) + '</div>' +
-            '</div>' +
-            renderSwitch(
-              visibleInStats,
-              getTargetName(t),
-              'data-stats-vis-toggle="' + escapeHtml(t.id) + '"',
-              false
-            ) +
-            '</div>'
-          );
-        })
-        .join('');
-
-      contextualHtml +=
-        '<p class="sim-note-text">' + escapeHtml(tr('customStatsHint')) + '</p>' +
-        '<div class="app-list-card">' + statsVisRows + '</div>';
-    } else if (origin === 'focus') {
-      contextualHtml += renderReorderCard(
-        tr('customFocusSections'),
-        'focus_sections',
-        state.focusSectionOrder,
-        function (sec) {
-          if (sec === 'routines') return tr('customSecRoutines');
-          if (sec === 'quotas') return tr('customSecLimits');
-          return tr('customSecPomodoro');
-        },
-        null
-      );
-    }
-
+  function renderThemesOverlay() {
     var themeNames = tr('themes');
     var featuredId = state.featuredTheme || state.theme;
     var orderedThemes = THEME_META.filter(function (th) { return th.id === featuredId; })
@@ -2541,38 +2482,165 @@
       );
     }).join('');
 
-    var tabLabels = tr('tabs');
-    var mainTabsReorder = renderReorderCard(
-      tr('customMainTabs'),
-      'main_tabs',
-      state.mainTabOrder,
-      function (tabId) {
-        return tabLabels[tabId] || tabId;
-      },
-      null
+    return (
+      '<div class="sim-overlay-bar">' +
+      '<div class="sim-overlay-bar-left">' +
+      '<button type="button" class="app-icon-btn" data-open-overlay="settings" aria-label="' + escapeHtml(tr('close')) + '">' +
+      svgIcon('back', 15) +
+      '</button>' +
+      '<div class="sim-overlay-title">' + escapeHtml(tr('settingsThemes')) + '</div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="sim-overlay-body">' +
+      '<div class="sim-theme-grid">' + themeCards + '</div>' +
+      '</div>'
     );
+  }
+
+  function renderDisplayOverlay() {
+    var dTab = state.displayTab || 'blocker';
+    var tabLabels = tr('tabs');
+    var paneHtml = '';
+
+    if (dTab === 'blocker') {
+      paneHtml +=
+        '<div class="app-section-label">' + escapeHtml(tr('displaySecQuickToggle')) + '</div>' +
+        '<div class="sim-nav-card">' +
+        '<button type="button" class="sim-nav-row" data-open-modal="bulk_settings">' +
+        '<span class="sim-nav-title">' + escapeHtml(tr('displayQuickToggleRow')) + '</span>' +
+        '<span class="sim-nav-right">' + svgIcon('chevron_right', 14) + '</span>' +
+        '</button>' +
+        '</div>';
+
+      paneHtml += renderReorderCard(
+        tr('customBlockerSections'),
+        'blocker_sections',
+        state.blockerSectionOrder,
+        function (sec) {
+          return sec === 'special' ? tr('customSecSpecial') : tr('customSecApps');
+        },
+        null
+      );
+
+      var visSpecial = getVisibleSpecialTargets();
+      if (visSpecial.length > 1) {
+        paneHtml += renderReorderCard(
+          tr('customOrderSpecial'),
+          'special_targets',
+          visSpecial,
+          function (t) {
+            return getTargetName(t);
+          },
+          function (t) {
+            return svgIcon(getTargetIconId(t), 14);
+          }
+        );
+      }
+
+      var selApps = getSelectedAppTargets();
+      if (selApps.length > 1) {
+        paneHtml += renderReorderCard(
+          tr('customOrderApps'),
+          'app_cards',
+          selApps,
+          function (t) {
+            return getTargetName(t);
+          },
+          function (t) {
+            return svgIcon(getTargetIconId(t), 14);
+          }
+        );
+      }
+    } else if (dTab === 'stats') {
+      var statsVisRows = getAllVisibleTargets()
+        .map(function (t) {
+          var visibleInStats = state.statsHiddenTargetIds.indexOf(t.id) === -1;
+          return (
+            '<div class="app-row">' +
+            '<div class="app-row-icon">' + svgIcon(getTargetIconId(t), 15) + '</div>' +
+            '<div class="app-row-info">' +
+            '<div class="app-row-title">' + escapeHtml(getTargetName(t)) + '</div>' +
+            '</div>' +
+            renderSwitch(
+              visibleInStats,
+              getTargetName(t),
+              'data-stats-vis-toggle="' + escapeHtml(t.id) + '"',
+              false
+            ) +
+            '</div>'
+          );
+        })
+        .join('');
+
+      paneHtml +=
+        '<div class="app-section-label">' + escapeHtml(tr('displaySecStatsApps')) + '</div>' +
+        '<div class="app-list-card">' + statsVisRows + '</div>';
+    } else if (dTab === 'focus') {
+      paneHtml += renderReorderCard(
+        tr('customFocusSections'),
+        'focus_sections',
+        state.focusSectionOrder,
+        function (sec) {
+          if (sec === 'routines') return tr('customSecRoutines');
+          if (sec === 'quotas') return tr('customSecLimits');
+          return tr('customSecPomodoro');
+        },
+        null
+      );
+    }
 
     return (
       '<div class="sim-overlay-bar">' +
       '<div class="sim-overlay-bar-left">' +
-      '<button type="button" class="app-icon-btn" data-close-overlay="1" aria-label="' + escapeHtml(tr('close')) + '">' +
+      '<button type="button" class="app-icon-btn" data-open-overlay="settings" aria-label="' + escapeHtml(tr('close')) + '">' +
       svgIcon('back', 15) +
       '</button>' +
-      '<div class="sim-overlay-title">' + escapeHtml(tr('customTitle')) + '</div>' +
+      '<div class="sim-overlay-title">' + escapeHtml(tr('settingsDisplay')) + '</div>' +
       '</div>' +
       '</div>' +
       '<div class="sim-overlay-body">' +
-      '<div class="app-section-label">' + escapeHtml(originHeader) + '</div>' +
-      contextualHtml +
-      '<div class="app-section-label">' + escapeHtml(tr('customGeneral')) + '</div>' +
-      '<div class="sim-theme-grid">' + themeCards + '</div>' +
-      mainTabsReorder +
-      '<div class="app-section-label">' + escapeHtml(tr('customLang')) + '</div>' +
-      '<div class="sim-lang-toggle">' +
-      '<button type="button" class="sim-lang-btn' + (state.lang === 'fr' ? ' is-active' : '') + '" data-select-lang="fr">FR</button>' +
-      '<button type="button" class="sim-lang-btn' + (state.lang === 'en' ? ' is-active' : '') + '" data-select-lang="en">EN</button>' +
+      '<div class="stats-metric-tabs" style="margin-bottom:12px;" role="tablist">' +
+      '<button type="button" class="stats-metric-btn' + (dTab === 'blocker' ? ' is-active' : '') + '" data-display-tab="blocker">' + escapeHtml(tabLabels.blocker) + '</button>' +
+      '<button type="button" class="stats-metric-btn' + (dTab === 'stats' ? ' is-active' : '') + '" data-display-tab="stats">' + escapeHtml(tabLabels.stats) + '</button>' +
+      '<button type="button" class="stats-metric-btn' + (dTab === 'focus' ? ' is-active' : '') + '" data-display-tab="focus">' + escapeHtml(tabLabels.focus) + '</button>' +
       '</div>' +
-      '<button type="button" class="app-outline-cta" data-custom-reset="1" style="margin-top:8px;">' + escapeHtml(tr('customReset')) + '</button>' +
+      paneHtml +
+      '<button type="button" class="app-outline-cta" data-custom-reset="1" style="margin-top:10px;">' + escapeHtml(tr('customReset')) + '</button>' +
+      '</div>'
+    );
+  }
+
+  function renderLocalDataOverlay() {
+    return (
+      '<div class="sim-overlay-bar">' +
+      '<div class="sim-overlay-bar-left">' +
+      '<button type="button" class="app-icon-btn" data-open-overlay="settings" aria-label="' + escapeHtml(tr('close')) + '">' +
+      svgIcon('back', 15) +
+      '</button>' +
+      '<div class="sim-overlay-title">' + escapeHtml(tr('settingsLocalData')) + '</div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="sim-overlay-body">' +
+      '<div class="app-section-label">' + escapeHtml(tr('localDataSecTracking')) + '</div>' +
+      '<div class="app-list-card" style="margin-bottom:12px;">' +
+      '<div class="app-row">' +
+      '<div class="app-row-info">' +
+      '<div class="app-row-title" style="white-space:normal;">' + escapeHtml(tr('localDataPassiveTitle')) + '</div>' +
+      '<div class="app-row-sub" style="white-space:normal;font-family:var(--font-sans);">' + escapeHtml(tr('localDataPassiveSub')) + '</div>' +
+      '</div>' +
+      renderSwitch(
+        state.passiveStatsTracking,
+        tr('localDataPassiveTitle'),
+        'data-passive-tracking-toggle="1"',
+        false
+      ) +
+      '</div>' +
+      '</div>' +
+      '<div class="app-section-label">' + escapeHtml(tr('localDataSecReset')) + '</div>' +
+      '<div class="sim-reset-card">' +
+      '<p class="sim-reset-desc">' + escapeHtml(tr('localDataResetDesc')) + '</p>' +
+      '<button type="button" class="sim-btn sim-btn--danger sim-btn--full" data-open-modal="reset_confirm">' + escapeHtml(tr('localDataResetBtn')) + '</button>' +
+      '</div>' +
       '</div>'
     );
   }
@@ -2600,41 +2668,29 @@
       : (peakHour < 10 ? '0' : '') + peakHour + (state.lang === 'fr' ? 'h-' : ':00-') + ((peakHour + 1) % 24 < 10 ? '0' : '') + ((peakHour + 1) % 24) + (state.lang === 'fr' ? 'h' : ':00');
 
     var svgBars = [];
-    svgBars.push('<svg class="stats-svg" viewBox="0 0 264 74" role="img" aria-label="' + escapeHtml(tr('nerdChartAria')) + '">');
-    svgBars.push('<line x1="0" y1="68" x2="264" y2="68" stroke="var(--ph-outline-variant)" stroke-width="1"></line>');
+    svgBars.push('<svg class="stats-svg" viewBox="0 0 264 78" role="img" aria-label="' + escapeHtml(tr('nerdChartAria')) + '">');
     var slot = 264 / 24;
     for (i = 0; i < 24; i++) {
       var hv = state.stats.resetZero ? 0 : values[i];
       var x = i * slot + 1.5;
       var bw = slot - 3;
-      var bh = hv > 0 ? Math.max(4, (hv / scaleMax) * 56) : 2;
+      var bh = hv > 0 ? Math.max(5, (hv / scaleMax) * 58) : 2.5;
       var isSel = i === selHour;
       var isPeak = i === peakHour && hv > 0;
-      var fill = hv === 0 ? 'var(--ph-bar-muted)' : (isSel || isPeak ? 'var(--ph-ink)' : 'var(--ph-muted)');
+      var fill = hv === 0 ? 'var(--ph-bar-muted)' : (isSel || isPeak ? 'var(--ph-primary)' : 'var(--ph-bar-secondary)');
       svgBars.push(
-        '<rect x="' + x.toFixed(1) + '" y="' + (68 - bh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="1.5" fill="' + fill + '" cursor="pointer" data-nerd-hour="' + i + '"></rect>'
+        '<rect x="' + x.toFixed(1) + '" y="' + (72 - bh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2" fill="' + fill + '" cursor="pointer" data-nerd-hour="' + i + '"></rect>'
       );
       if (isPeak) {
         svgBars.push(
-          '<circle cx="' + (x + bw / 2).toFixed(1) + '" cy="' + Math.max(3, 68 - bh - 4).toFixed(1) + '" r="2" fill="var(--ph-ink)"></circle>'
+          '<circle cx="' + (x + bw / 2).toFixed(1) + '" cy="' + Math.max(4, 72 - bh - 5).toFixed(1) + '" r="2.2" fill="var(--ph-primary)"></circle>'
         );
       }
       svgBars.push(
-        '<rect x="' + (i * slot).toFixed(1) + '" y="0" width="' + slot.toFixed(1) + '" height="74" fill="transparent" cursor="pointer" data-nerd-hour="' + i + '"></rect>'
+        '<rect x="' + (i * slot).toFixed(1) + '" y="0" width="' + slot.toFixed(1) + '" height="78" fill="transparent" cursor="pointer" data-nerd-hour="' + i + '"></rect>'
       );
     }
     svgBars.push('</svg>');
-
-    var heatCells = '';
-    for (i = 0; i < 24; i++) {
-      var hVal = state.stats.resetZero ? 0 : values[i];
-      var alpha = hVal > 0 ? (0.14 + 0.86 * (hVal / scaleMax)).toFixed(2) : '0';
-      var hourAria = state.lang === 'fr' ? i + 'h' : (i < 10 ? '0' : '') + i + ':00';
-      heatCells +=
-        '<button type="button" class="nerd-heat-cell' + (i === selHour ? ' is-selected' : '') + '" data-nerd-hour="' + i + '" aria-label="' + hourAria + '">' +
-        (hVal > 0 ? '<span class="nerd-heat-fill" style="opacity:' + alpha + ';"></span>' : '') +
-        '</button>';
-    }
 
     var selBanner = '';
     if (selHour !== null && selHour >= 0 && selHour < 24) {
@@ -2697,9 +2753,9 @@
       '<div class="app-section-label">' + escapeHtml(tr('nerdSecHourly')) + '</div>' +
       '<div class="nerd-card nerd-card--strong">' +
       '<div class="stats-metric-tabs" role="group" aria-label="' + escapeHtml(tr('statsMetricsAria')) + '">' +
-      '<button type="button" class="stats-metric-btn' + (metric === 'blocked' ? ' is-active' : '') + '" data-nerd-metric="blocked">' + escapeHtml(metricLabels.blocked) + '</button>' +
       '<button type="button" class="stats-metric-btn' + (metric === 'time' ? ' is-active' : '') + '" data-nerd-metric="time">' + escapeHtml(metricLabels.time) + '</button>' +
       '<button type="button" class="stats-metric-btn' + (metric === 'scrolls' ? ' is-active' : '') + '" data-nerd-metric="scrolls">' + escapeHtml(metricLabels.scrolls) + '</button>' +
+      '<button type="button" class="stats-metric-btn' + (metric === 'blocked' ? ' is-active' : '') + '" data-nerd-metric="blocked">' + escapeHtml(metricLabels.blocked) + '</button>' +
       '</div>' +
       '<div class="nerd-row-between" style="font-size:0.65rem;margin-bottom:4px;">' +
       '<strong class="nerd-mono">' + escapeHtml(tr('nerdPeak', { p: peakStr })) + '</strong>' +
@@ -2708,11 +2764,6 @@
       svgBars.join('') +
       '<div class="nerd-ticks"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>23h</span></div>' +
       selBanner +
-      '<div class="nerd-row-between" style="margin-top:6px;">' +
-      '<span style="font-size:0.625rem;font-weight:600;color:var(--ph-muted);">' + escapeHtml(tr('nerdHeatmap')) + '</span>' +
-      '<span class="nerd-mono" style="font-size:0.5625rem;color:var(--ph-muted);">' + escapeHtml(tr('nerdHeatLegend')) + '</span>' +
-      '</div>' +
-      '<div class="nerd-heatmap-grid">' + heatCells + '</div>' +
       '</div>' +
       '<div class="app-section-label">' + escapeHtml(tr('nerdSecMetrics')) + '</div>' +
       '<div class="nerd-two-col">' +
@@ -2726,9 +2777,23 @@
       '<div class="nerd-card">' +
       '<div class="nerd-metric-title">' + escapeHtml(tr('nerdImpulsivity')) + '</div>' +
       '<div class="nerd-metric-big">' + (state.stats.resetZero ? '-' : '34/100') + '</div>' +
-      '<div class="nerd-mini-line"><span>' + escapeHtml(tr('nerdBursts', { n: state.stats.resetZero ? 0 : 4 })) + '</span></div>' +
-      '<div class="nerd-mini-line"><span>' + escapeHtml(tr('nerdPeakShare', { p: state.stats.resetZero ? 0 : 28 })) + '</span></div>' +
+      '<div class="nerd-mini-line"><span>' + escapeHtml(tr('nerdBursts')) + '</span><strong>' + (state.stats.resetZero ? '0' : '4') + '</strong></div>' +
+      '<div class="nerd-mini-line"><span>' + escapeHtml(tr('nerdPeakShare')) + '</span><strong>' + (state.stats.resetZero ? '0%' : '28%') + '</strong></div>' +
       '</div>' +
+      '</div>' +
+      '<div class="nerd-card">' +
+      '<div class="nerd-row-between" style="margin-bottom:6px;">' +
+      '<div>' +
+      '<div class="nerd-wdwe-title">' + escapeHtml(tr('nerdAvgSessionTitle')) + '</div>' +
+      '<div style="font-size:0.58rem;color:var(--ph-muted);">' + escapeHtml(tr('nerdAvgSessionSub')) + '</div>' +
+      '</div>' +
+      '<span class="nerd-mono" style="font-size:0.85rem;font-weight:700;">' + (state.stats.resetZero ? '-' : '8 min') + '</span>' +
+      '</div>' +
+      (state.stats.resetZero
+        ? '<div style="font-size:0.65rem;color:var(--ph-muted);">' + escapeHtml(tr('statsNoData')) + '</div>'
+        : '<div class="nerd-mini-line"><span>Insta Reels</span><strong>' + escapeHtml(tr('nerdAvgSessionRow', { d: '9 min', n: 12 })) + '</strong></div>' +
+          '<div class="nerd-mini-line"><span>' + escapeHtml(tr('ytShortsShort')) + '</span><strong>' + escapeHtml(tr('nerdAvgSessionRow', { d: '7 min', n: 9 })) + '</strong></div>' +
+          '<div class="nerd-mini-line"><span>' + escapeHtml(tr('tiktokFeedName')) + '</span><strong>' + escapeHtml(tr('nerdAvgSessionRow', { d: '8 min', n: 7 })) + '</strong></div>') +
       '</div>' +
       '<div class="nerd-card">' +
       '<div class="nerd-row-between" style="margin-bottom:6px;">' +
@@ -2783,8 +2848,14 @@
       return;
     }
 
-    if (state.overlay === 'customization') {
-      layer.innerHTML = renderCustomizationOverlay();
+    if (state.overlay === 'settings') {
+      layer.innerHTML = renderSettingsOverlay();
+    } else if (state.overlay === 'themes') {
+      layer.innerHTML = renderThemesOverlay();
+    } else if (state.overlay === 'display') {
+      layer.innerHTML = renderDisplayOverlay();
+    } else if (state.overlay === 'local_data') {
+      layer.innerHTML = renderLocalDataOverlay();
     } else if (state.overlay === 'nerd_stats') {
       layer.innerHTML = renderNerdStatsOverlay();
     }
@@ -3020,8 +3091,10 @@
     var settingsBtn = document.getElementById('sim-settings-btn');
     if (settingsBtn) {
       settingsBtn.addEventListener('click', function () {
-        state.modal = { type: 'settings' };
+        state.modal = null;
+        state.overlay = 'settings';
         renderModalLayer();
+        renderOverlayLayer();
       });
     }
 
@@ -3062,13 +3135,19 @@
       var openOverlayBtn = target.closest('[data-open-overlay]');
       if (openOverlayBtn) {
         var nextOverlay = openOverlayBtn.getAttribute('data-open-overlay');
-        if (nextOverlay === 'customization') {
-          state.customOriginTab = state.activeTab || 'blocker';
+        if (nextOverlay === 'themes') {
           state.featuredTheme = state.theme;
         }
         state.modal = null;
         state.overlay = nextOverlay;
         renderModalLayer();
+        renderOverlayLayer();
+        return;
+      }
+
+      var displayTabBtn = target.closest('[data-display-tab]');
+      if (displayTabBtn) {
+        state.displayTab = displayTabBtn.getAttribute('data-display-tab');
         renderOverlayLayer();
         return;
       }
@@ -3095,13 +3174,6 @@
 
       if (target.closest('[data-settings-service]')) {
         showToast(tr('serviceToast'));
-        return;
-      }
-
-      if (target.closest('[data-settings-notifs-toggle]')) {
-        state.hideBlockedNotifications = !state.hideBlockedNotifications;
-        renderModalLayer();
-        showToast(state.hideBlockedNotifications ? tr('blockedNotifsToastOn') : tr('blockedNotifsToastOff'));
         return;
       }
 
@@ -3599,6 +3671,9 @@
         if (state.modal) {
           state.modal = null;
           renderModalLayer();
+        } else if (state.overlay === 'themes' || state.overlay === 'display' || state.overlay === 'local_data') {
+          state.overlay = 'settings';
+          renderOverlayLayer();
         } else if (state.overlay) {
           state.overlay = null;
           renderOverlayLayer();
