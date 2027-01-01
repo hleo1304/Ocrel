@@ -6,9 +6,9 @@
     document.documentElement.classList.add('js-ready');
   }
 
-  var GITHUB_RELEASES_LIST_API = 'https://api.github.com/repos/hleo1304/short-blocker/releases?per_page=30';
-  var GITHUB_RELEASE_LATEST_API = 'https://api.github.com/repos/hleo1304/short-blocker/releases/latest';
-  var FALLBACK_APK_URL = 'https://github.com/hleo1304/short-blocker/releases/latest/download/short-blocker.apk';
+  var GITHUB_RELEASES_LIST_API = 'https://api.github.com/repos/hleo1304/Ocrel/releases?per_page=30';
+  var GITHUB_RELEASE_LATEST_API = 'https://api.github.com/repos/hleo1304/Ocrel/releases/latest';
+  var FALLBACK_APK_URL = 'https://github.com/hleo1304/Ocrel/releases/latest/download/short-blocker.apk';
   var RELEASE_CACHE_KEY = 'sb_release_cache_v6';
   var RELEASE_CACHE_TTL_MS = 10 * 60 * 1000;
   var FETCH_TIMEOUT_MS = 5000;

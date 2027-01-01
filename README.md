@@ -1,19 +1,19 @@
-# Short Blocker
+# Ocrel
 
 <p align="center">
-  <strong>A minimalist, battery-conscious Android app (v1.2.2) that surgically blocks Instagram Reels, YouTube Shorts, optional YouTube long-form videos, TikTok Feed, Snapchat Spotlight, and Facebook Reels, plus full-app blocking for Instagram, TikTok, or any installed app you choose, with per-day limits, multi-app routines, Pomodoro locks, opt-in deferred notifications, 5 refined themes, contextual customization, and 7-day local stats.</strong>
+  <strong>A minimalist, battery-conscious Android app (v1.2.2, formerly Short Blocker) that blocks Instagram Reels, YouTube Shorts, optional YouTube long-form videos, TikTok Feed, Snapchat Spotlight, and Facebook Reels while keeping messages and search intact, plus full-app blocking for any installed app, per-day limits, multi-app routines, Pomodoro locks, 7 refined themes (Editorial Paper by default), contextual customization, and 7-day local stats.</strong>
 </p>
 
 <p align="center">
-  <a href="https://hleo1304.github.io/short-blocker/"><strong>Website</strong></a>
+  <a href="https://hleo1304.github.io/Ocrel/"><strong>Website</strong></a>
   |
-  <a href="https://hleo1304.github.io/short-blocker/privacy.html"><strong>Privacy Policy</strong></a>
+  <a href="https://hleo1304.github.io/Ocrel/privacy.html"><strong>Privacy Policy</strong></a>
   |
-  <a href="https://github.com/hleo1304/short-blocker/releases"><strong>Releases</strong></a>
+  <a href="https://github.com/hleo1304/Ocrel/releases"><strong>Releases</strong></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/hleo1304/short-blocker/releases"><img alt="APK Downloads" src="https://img.shields.io/github/downloads/hleo1304/short-blocker/latest/short-blocker.apk?label=APK%20Downloads&color=000000&style=flat-square" /></a>
+  <a href="https://github.com/hleo1304/Ocrel/releases"><img alt="APK Downloads" src="https://img.shields.io/github/downloads/hleo1304/Ocrel/latest/short-blocker.apk?label=APK%20Downloads&color=000000&style=flat-square" /></a>
   <img alt="Platform" src="https://img.shields.io/badge/Platform-Android%208.0%2B%20(API%2026--35)-000000?style=flat-square" />
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.2.10-000000?style=flat-square" />
   <img alt="Jetpack Compose" src="https://img.shields.io/badge/UI-Jetpack%20Compose%20%2B%20Material%203-000000?style=flat-square" />
@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/Preview.jpg" alt="Short Blocker Preview" width="720" />
+  <img src="docs/Preview.jpg" alt="Ocrel Preview" width="720" />
 </p>
 
 ---
@@ -31,39 +31,39 @@
 ## Download & Installation
 
 <p align="center">
-  <a href="https://github.com/hleo1304/short-blocker/releases/latest/download/short-blocker.apk">
+  <a href="https://github.com/hleo1304/Ocrel/releases/latest/download/short-blocker.apk">
     <img src="docs/qr-download.png" alt="Scan to download short-blocker.apk" width="210" />
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/hleo1304/short-blocker/releases/latest/download/short-blocker.apk">
+  <a href="https://github.com/hleo1304/Ocrel/releases/latest/download/short-blocker.apk">
     <img alt="Download Latest APK" src="https://img.shields.io/badge/Download%20Latest%20APK-short--blocker.apk-000000?style=flat-square&logo=android&logoColor=white" />
   </a>
 </p>
 
 <p align="center">
-  <sub>Scan the QR code with your phone camera or click the button above (<a href="https://github.com/hleo1304/short-blocker/releases">all releases</a>).</sub>
+  <sub>Scan the QR code with your phone camera or click the button above (<a href="https://github.com/hleo1304/Ocrel/releases">all releases</a>).</sub>
 </p>
 
 ### Installation Steps
 
-1. **Download the APK**: Scan the QR code above or tap [`short-blocker.apk`](https://github.com/hleo1304/short-blocker/releases/latest/download/short-blocker.apk).
+1. **Download the APK**: Scan the QR code above or tap [`short-blocker.apk`](https://github.com/hleo1304/Ocrel/releases/latest/download/short-blocker.apk).
 2. **Install on Android**: Open the downloaded `.apk` file and allow installation from your browser or Files app if prompted. If Google Play Protect blocks sideloading during the first install, temporarily pause it, install the APK, and **re-enable Google Play Protect right after installation** (same for Samsung Auto Blocker on install and updates).
 3. **Complete the 3-step onboarding**: On first launch, `OnboardingScreen` walks through blocked targets, the local-only `AccessibilityService` privacy disclosure, and direct shortcuts to enable the service. Once enabled, onboarding completes automatically on return.
 
 > **Android 13+ / Samsung One UI: Restricted settings**  
-> Because Short Blocker is sideloaded outside the Play Store, Android may initially grey out the Accessibility toggle with a *Restricted setting* notice.  
-> To unlock it: tap **Short Blocker** once in Accessibility, open **Settings -> Apps -> Short Blocker -> top-right menu (3 dots) -> Allow restricted settings**, then return to Accessibility settings under *Installed apps* and enable **Short Blocker**.
+> Because Ocrel is currently sideloaded outside the Play Store, Android may initially grey out the Accessibility toggle with a *Restricted setting* notice.  
+> To unlock it: tap **Ocrel** once in Accessibility, open **Settings -> Apps -> Ocrel -> top-right menu (3 dots) -> Allow restricted settings**, then return to Accessibility settings under *Installed apps* and enable **Ocrel**.
 
-4. **Update checks**: Short Blocker checks `version.json` on GitHub Releases on launch and via a lightweight periodic `WorkManager` check every 6 hours when connected to a network (`UpdateChecker.kt`, `UpdateCheckWorker.kt`, 3 s timeout, no `REQUEST_INSTALL_PACKAGES`). If a newer build exists, a discreet local notification (once per version) and update link appear in the app to open the APK URL in your browser.
+4. **Update checks**: Ocrel checks `version.json` on GitHub Releases on launch and via a lightweight periodic `WorkManager` check every 6 hours when connected to a network (`UpdateChecker.kt`, `UpdateCheckWorker.kt`, 3 s timeout, no `REQUEST_INSTALL_PACKAGES`). If a newer build exists, a discreet local notification (once per version) and update link appear in the app to open the APK URL in your browser.
 
 ---
 
 ## Overview
 
-**Short Blocker** is a distraction-free Android utility (`com.shortblocker.app`) built without root access, ads, analytics, or accounts.  
-It surgically blocks vertical short-video feeds inside **Instagram** (Reels), **YouTube** (Shorts and optional long-form videos), **TikTok** (Home and Friends feeds), **Snapchat** (Spotlight), and **Facebook** (Reels) while keeping DMs, Stories, subscriptions, camera, and search usable. You can also add **any installed Android app** in full-app blocking mode (including full-app **Instagram**, **TikTok**, **Snapchat**, and **Facebook**, which take deterministic priority when enabled).
+**Ocrel** is a distraction-free Android utility (`com.shortblocker.app`) built without root access, ads, analytics, or accounts.  
+It selectively blocks vertical short-video feeds inside **Instagram** (Reels), **YouTube** (Shorts and optional long-form videos), **TikTok** (Home and Friends feeds), **Snapchat** (Spotlight), and **Facebook** (Reels) while keeping DMs, Stories, subscriptions, camera, and search usable. You can also add **any installed Android app** in full-app blocking mode (including full-app **Instagram**, **TikTok**, **Snapchat**, and **Facebook**, which take deterministic priority when enabled).
 
 ### Supported Apps & Exact Package Targets
 
@@ -79,7 +79,7 @@ It surgically blocks vertical short-video feeds inside **Instagram** (Reels), **
 
 ### Key Features
 
-- **Minimalist Studio UI, 5 Refined Themes & Contextual Customization (`CustomizationScreen.kt`)**: Choose between **Pure Studio**, **Editorial Paper**, **OLED Charcoal**, **Nordic Slate**, and **Deep Forest** with miniature UI previews, switch between FR/EN, reorder main tabs, and access contextual settings matching the tab you opened Customization from (Blocker section/card ordering, Stats filters & optional tracking while paused, or Focus section ordering).
+- **Minimalist Studio UI, 7 Refined Themes & Contextual Customization (`CustomizationScreen.kt`)**: Choose between **Editorial Paper** (default), **Light Studio**, **Dark Studio**, **Sage & Cream**, **Dusty Rose**, **Ink & Ivory**, and **Espresso & Sand** with miniature UI previews (active theme featured full-width at the top), switch between FR/EN, reorder main tabs, and access contextual settings matching the tab you opened Customization from (Blocker section/card ordering, Stats filters & optional tracking while paused, or Focus section ordering).
 - **Direct Section `[+]` Pickers & Quick Bulk Toggle (`BlockerTab.kt`, `BulkToggle.kt`)**: Manage visible feeds directly from the `[+]` button on **Videos & Feeds** and add or remove installed apps from the `[+]` button on **Applications**, plus a one-tap **Enable all / Disable all** bar with customizable exclusions that respects active Focus, routine, and daily-limit locks.
 - **Opt-In Hidden & Deferred Notifications (`ShortBlockerNotificationListenerService.kt`, `DeferredNotificationStore.kt`, `DeferredNotificationDelivery.kt`)**: Disabled by default. When enabled in **Settings -> Blocked app notifications** (after a clear disclosure dialog), automatically hides notifications from fully blocked apps and delivers a clean local recap notification as soon as each app unlocks. Calls, alarms, active timers, ongoing/foreground notifications, navigation, media controls, system alerts, and non-blocked apps are never touched. Everything stays 100% local.
 - **Bilingual FR / EN Support**: Complete localization across English defaults (`app/src/main/res/values/`) and French resources (`app/src/main/res/values-fr/`), covering the main tabs, onboarding, schedules, limits, customization, notifications, and stats.
@@ -138,14 +138,14 @@ app/src/main/java/com/shortblocker/app/
 └── ui/
     ├── AppPickerComponents.kt               # Installed apps catalog & picker dialog
     ├── BlockerTab.kt                        # Toggle cards, section [+] pickers, bulk bar, lock subtitles & footer
-    ├── CustomizationScreen.kt               # Contextual customization, 5 refined themes, ordering & FR/EN selector
+    ├── CustomizationScreen.kt               # Contextual customization, 7 refined themes, ordering & FR/EN selector
     ├── FocusTab.kt                          # Accordion sections for Routines, Daily Limits & Pomodoro
     ├── NerdStatsScreen.kt                   # Detailed local 24h & 7-day insights screen
     ├── OnboardingScreen.kt                  # 3-step welcome, privacy disclosure & activation flow
     ├── StatsTab.kt                          # 7-day multi-metric charts (Today preselected), filters & breakdowns
     ├── UiCommon.kt                          # Shared monochrome switches, dividers & canvas icons
     └── theme/
-        └── Theme.kt                         # 5 refined Material 3 color schemes and theme tokens
+        └── Theme.kt                         # 7 refined Material 3 color schemes and theme tokens
 ```
 
 Localization and accessibility resources live under:
@@ -160,8 +160,8 @@ Localization and accessibility resources live under:
 ### Build from Source
 
 ```bash
-git clone https://github.com/hleo1304/short-blocker.git
-cd short-blocker
+git clone https://github.com/hleo1304/Ocrel.git
+cd Ocrel
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
@@ -182,7 +182,7 @@ git tag v1.2.2
 git push origin v1.2.2
 ```
 
-Each `vX.Y.Z` tag creates its own immutable GitHub Release marked as latest (`make_latest: true`), so `releases/latest/download/short-blocker.apk` always points to the newest APK while the cumulative download badge (`/downloads/hleo1304/short-blocker/total`) and the showcase site's release counter keep summing historical downloads across all versions.
+Each `vX.Y.Z` tag creates its own immutable GitHub Release marked as latest (`make_latest: true`), so `releases/latest/download/short-blocker.apk` always points to the newest APK while the cumulative download badge (`/downloads/hleo1304/Ocrel/total`) and the showcase site's release counter keep summing historical downloads across all versions.
 
 ---
 
@@ -190,8 +190,8 @@ Each `vX.Y.Z` tag creates its own immutable GitHub Release marked as latest (`ma
 
 The static showcase website (`website/`) is deployed automatically to GitHub Pages via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) on every push to `main` touching `website/**`:
 
-- **Website**: [`https://hleo1304.github.io/short-blocker/`](https://hleo1304.github.io/short-blocker/)
-- **Privacy Policy**: [`https://hleo1304.github.io/short-blocker/privacy.html`](https://hleo1304.github.io/short-blocker/privacy.html)
+- **Website**: [`https://hleo1304.github.io/Ocrel/`](https://hleo1304.github.io/Ocrel/)
+- **Privacy Policy**: [`https://hleo1304.github.io/Ocrel/privacy.html`](https://hleo1304.github.io/Ocrel/privacy.html)
 
 To enable GitHub Pages on a fork or fresh repository:
 
@@ -203,9 +203,9 @@ To enable GitHub Pages on a fork or fresh repository:
 ## Legal, Privacy & Trademarks
 
 - **Copyright & License**: Copyright 2026 **hleo1304**. All Rights Reserved. See [`LICENSE`](LICENSE). Source code is visible for inspection and the APK is provided strictly for personal, non-commercial use. Redistribution or commercial use without prior written consent is prohibited.
-- **Privacy**: Short Blocker operates 100% locally with zero data collection, zero telemetry, and zero analytics SDKs (`INTERNET` is declared solely for read-only `version.json` checks on launch and every 6 h via WorkManager when connected, with optional local `POST_NOTIFICATIONS` once per new release). See [`PRIVACY.md`](PRIVACY.md) or the online [Privacy Policy](https://hleo1304.github.io/short-blocker/privacy.html) ([Website](https://hleo1304.github.io/short-blocker/)).
+- **Privacy**: Ocrel operates 100% locally with zero data collection, zero telemetry, and zero analytics SDKs (`INTERNET` is declared solely for read-only `version.json` checks on launch and every 6 h via WorkManager when connected, with optional local `POST_NOTIFICATIONS` once per new release). See [`PRIVACY.md`](PRIVACY.md) or the online [Privacy Policy](https://hleo1304.github.io/Ocrel/privacy.html) ([Website](https://hleo1304.github.io/Ocrel/)).
 - **Third-Party Notices**: Open-source libraries used in this project (Kotlin, Jetpack Compose, AndroidX, Material 3, WorkManager, JUnit) are listed with their versions and licenses in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
-- **Trademarks & Non-Affiliation**: Short Blocker is an independent project and is **not affiliated with, endorsed by, sponsored by, or connected to**:
+- **Trademarks & Non-Affiliation**: Ocrel is an independent project and is **not affiliated with, endorsed by, sponsored by, or connected to**:
   - **Meta Platforms, Inc.** (Instagram, Reels, Facebook),
   - **Google LLC** (YouTube, YouTube Shorts, Android),
   - **ByteDance Ltd.** (TikTok),

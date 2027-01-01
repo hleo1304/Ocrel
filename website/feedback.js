@@ -6,7 +6,7 @@ const FEEDBACK_FORM_ENDPOINT = "";
 (function () {
   'use strict';
 
-  var GITHUB_NEW_ISSUE_URL = 'https://github.com/hleo1304/short-blocker/issues/new';
+  var GITHUB_NEW_ISSUE_URL = 'https://github.com/hleo1304/Ocrel/issues/new';
   var MAX_GITHUB_URL_LENGTH = 6000;
   var MIN_SUBMIT_DELAY_MS = 3000;
   var COOLDOWN_MS = 30000;
