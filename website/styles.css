@@ -245,7 +245,7 @@ code {
 
 .hero {
   position: relative;
-  padding: calc(var(--header-h) + 56px) 0 88px;
+  padding: calc(var(--header-h) + 24px) 0 40px;
   border-bottom: 1px solid var(--border);
   background: var(--bg);
   overflow: hidden;
@@ -679,9 +679,10 @@ code {
 
 .phone-viewport {
   position: relative;
-  height: 468px;
+  height: 444px;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior-y: auto;
   padding: 1px 8px 34px 0;
   scrollbar-width: thin;
   scrollbar-color: var(--ph-outline-variant) transparent;
@@ -3101,9 +3102,9 @@ code {
 .faq-item.is-open .faq-icon,
 .faq-trigger[aria-expanded="true"] .faq-icon,
 details.faq-item[open] .faq-icon {
-  background: #000000;
-  color: #FFFFFF;
-  border-color: #000000;
+  background: var(--accent);
+  color: #FAF7F0;
+  border-color: var(--accent);
 }
 
 .faq-item.is-open .faq-icon svg,
@@ -3308,24 +3309,24 @@ details.faq-item[open] .faq-panel {
 }
 
 .feedback-type-option label:hover {
-  border-color: #000000;
+  border-color: var(--accent);
 }
 
 .feedback-type-option input:checked + label {
-  background: #000000;
-  border-color: #000000;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .feedback-type-option input:checked + label .feedback-type-title {
-  color: #FFFFFF;
+  color: #FAF7F0;
 }
 
 .feedback-type-option input:checked + label .feedback-type-desc {
-  color: #D4D4D4;
+  color: rgba(250, 247, 240, 0.84);
 }
 
 .feedback-type-option input:focus-visible + label {
-  outline: 2px solid #000000;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -3374,8 +3375,8 @@ details.faq-item[open] .faq-panel {
 .feedback-input:focus,
 .feedback-textarea:focus {
   outline: none;
-  border-color: #000000;
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(140, 59, 43, 0.14);
 }
 
 .feedback-textarea {
@@ -3424,15 +3425,15 @@ details.faq-item[open] .faq-panel {
 }
 
 .feedback-status[data-tone="error"] {
-  border-color: #000000;
+  border-color: var(--accent);
   border-left-width: 3px;
-  background: #F7F7F7;
+  background: var(--surface);
 }
 
 .feedback-status[data-tone="success"] {
-  border-color: #000000;
-  background: #000000;
-  color: #FFFFFF;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #FAF7F0;
 }
 
 .feedback-status a {
@@ -3727,7 +3728,7 @@ html.js-ready [data-reveal].is-visible {
   }
 
   .phone-frame {
-    max-width: 100%;
+    max-width: min(306px, 84vw);
   }
 
   .phone-bezel {
