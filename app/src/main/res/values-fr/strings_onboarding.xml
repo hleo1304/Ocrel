@@ -6,42 +6,57 @@
     <string name="onboarding_action_next">Suivant</string>
     <string name="onboarding_action_finish">Terminer</string>
 
-    <string name="onboarding_welcome_eyebrow">BIENVENUE</string>
-    <string name="onboarding_welcome_title">Gardez le contrôle sur vos écrans</string>
-    <string name="onboarding_welcome_subtitle">Ocrel coupe le défilement infini sans bloquer ce dont vous avez vraiment besoin.</string>
-    <string name="onboarding_welcome_blocked_title">Ce que vous bloquez</string>
-    <string name="onboarding_welcome_blocked_body">Instagram Reels, YouTube Shorts, les vidéos YouTube, le Flux TikTok, Snapchat Spotlight, Facebook Reels et toutes les applications que vous choisissez.</string>
-    <string name="onboarding_welcome_preserved_title">Expérience préservée</string>
-    <string name="onboarding_welcome_preserved_body">Messages privés, fils d\'actualité, abonnements, recherche et vidéos longues restent accessibles quand vous le souhaitez.</string>
-    <string name="onboarding_welcome_focus_title">Limites quotidiennes, routines et Pomodoro</string>
-    <string name="onboarding_welcome_focus_body">Définissez des limites journalières (même par jour de la semaine), des plages horaires automatiques et des sessions Pomodoro globales.</string>
+    <!-- Step 1: Welcome & Blocker preview -->
+    <string name="onboarding_welcome_title">Coupez le flux infini.\nGardez l\'essentiel.</string>
+    <string name="onboarding_welcome_subtitle">Bloquez les flux courts et vos apps choisies sans toucher à vos messages.</string>
+    <string name="onboarding_preview_header">APERÇU BLOQUEUR</string>
+    <string name="onboarding_preview_insta_sub">Messages et stories conservés</string>
+    <string name="onboarding_preview_shorts_sub">Vidéos longues et recherche conservées</string>
+    <string name="onboarding_preview_tiktok_sub">Messages privés et profil conservés</string>
+    <string name="onboarding_preview_more">Mais aussi YouTube Vidéos, Snapchat Spotlight, Facebook Reels et toutes les apps de votre choix.</string>
 
+    <!-- Step 2: Focus, Stats & Live Theme -->
+    <string name="onboarding_rhythm_eyebrow">VOTRE RYTHME</string>
+    <string name="onboarding_rhythm_title">Focus, Stats et votre style</string>
+    <string name="onboarding_rhythm_subtitle">Adaptez Ocrel à votre journée et suivez vos progrès sur 7 jours.</string>
+    <string name="onboarding_rhythm_focus_title">Limites, Routines et Pomodoro</string>
+    <string name="onboarding_rhythm_focus_body">Fixez des limites quotidiennes selon vos jours, planifiez des routines automatiques et lancez un verrouillage Pomodoro pour rester concentré.</string>
+    <string name="onboarding_rhythm_stats_title">Stats 7 jours et Analyse 24h</string>
+    <string name="onboarding_rhythm_stats_body">Suivez votre temps passé, vos scrolls et vos blocages en local.</string>
+    <string name="onboarding_rhythm_stats_today">Auj.</string>
+    <string name="onboarding_rhythm_theme_header">CHOISISSEZ VOTRE THÈME</string>
+
+    <!-- Step 3: Privacy & Disclosure -->
     <string name="onboarding_disclosure_eyebrow">CONFIDENTIALITÉ</string>
-    <string name="onboarding_disclosure_title">Comment fonctionne le service</string>
+    <string name="onboarding_disclosure_title">100 % local, rien ne sort</string>
     <string name="onboarding_disclosure_subtitle">Ocrel utilise le service d\'accessibilité Android uniquement pour repérer l\'ouverture d\'un flux court ou d\'une application bloquée.</string>
-    <string name="onboarding_disclosure_local_title">Traitement 100 % local</string>
-    <string name="onboarding_disclosure_local_body">L\'analyse reste strictement sur votre appareil et n\'est jamais enregistrée ni partagée.</string>
-    <string name="onboarding_disclosure_zero_data_title">Zéro donnée collectée ou transmise</string>
-    <string name="onboarding_disclosure_zero_data_body">Aucun message, historique, donnée personnelle ou journal n\'est jamais envoyé hors de votre téléphone.</string>
+    <string name="onboarding_disclosure_local_title">Traitement sur l\'appareil</string>
+    <string name="onboarding_disclosure_local_body">L\'analyse reste strictement en mémoire locale, sans serveur externe ni compte.</string>
+    <string name="onboarding_disclosure_zero_data_title">Zéro donnée collectée</string>
+    <string name="onboarding_disclosure_zero_data_body">Aucun message, mot de passe, historique ou contenu d\'écran n\'est enregistré ni transmis.</string>
+    <string name="onboarding_disclosure_battery_title">Batterie préservée</string>
+    <string name="onboarding_disclosure_battery_body">Le service ne s\'active que sur les applications que vous avez choisies.</string>
     <string name="onboarding_disclosure_control_title">Désactivable à tout moment</string>
-    <string name="onboarding_disclosure_control_body">Vous pouvez mettre en pause un blocage dans l\'app ou couper le service à tout instant dans les paramètres Android.</string>
+    <string name="onboarding_disclosure_control_body">Coupez un blocage dans l\'app ou le service dans les paramètres Android en un geste.</string>
 
+    <!-- Step 4: Activation -->
     <string name="onboarding_activation_eyebrow">ACTIVATION</string>
-    <string name="onboarding_activation_title">Activer la protection en 2 étapes</string>
-    <string name="onboarding_activation_subtitle">Suivez les étapes ci-dessous pour activer le service.</string>
+    <string name="onboarding_activation_title">Activer Ocrel</string>
+    <string name="onboarding_activation_subtitle">Activez le service d\'accessibilité Android pour démarrer vos règles de blocage.</string>
     <string name="onboarding_activation_status_label">État du service</string>
     <string name="onboarding_activation_status_inactive">Inactif</string>
     <string name="onboarding_activation_status_active">Actif</string>
 
     <string name="onboarding_step1_badge">ÉTAPE 1</string>
     <string name="onboarding_step1_title">Activer le service Ocrel</string>
-    <string name="onboarding_step1_body">Ouvrez les paramètres d\'accessibilité Android, ouvrez Applications installées puis activez Ocrel.</string>
+    <string name="onboarding_step1_body">Ouvrez l\'accessibilité Android, touchez Applications installées puis activez Ocrel.</string>
     <string name="onboarding_step1_button">Ouvrir l\'accessibilité</string>
 
-    <string name="onboarding_step2_badge">ÉTAPE 2 (SI GRISÉ)</string>
-    <string name="onboarding_step2_title">Paramètres restreints (Android 13+ / Samsung)</string>
-    <string name="onboarding_step2_body">Si Ocrel était grisé à l\'étape 1, appuyez dessus une fois, touchez Fermer puis revenez ici. Ouvrez ensuite la fiche de l\'app ci-dessous : menu (3 points) en haut à droite &gt; Autoriser les paramètres restreints, puis répétez l\'étape 1.</string>
+    <string name="onboarding_step2_badge">SI GRISÉ (ANDROID 13+ / SAMSUNG)</string>
+    <string name="onboarding_step2_title">Autoriser les paramètres restreints</string>
+    <string name="onboarding_step2_body">Si Ocrel est grisé à l\'étape 1, touchez-le une fois puis ouvrez la fiche de l\'app : menu (3 points) en haut à droite &gt; Autoriser les paramètres restreints, puis répétez l\'étape 1.</string>
     <string name="onboarding_step2_button">Ouvrir la fiche de l\'app</string>
 
-    <string name="onboarding_activation_auto_note">Dès que le service est activé et que vous revenez ici, l\'application s\'ouvre directement.</string>
+    <string name="onboarding_activation_restricted_note">Si les 3 points ou l\'option « Autoriser les paramètres restreints » n\'apparaissent pas encore sur la fiche de l\'app, c\'est normal : touchez d\'abord Ocrel dans Accessibilité (étape 1), patientez un instant puis revenez sur la fiche de l\'app.</string>
+    <string name="onboarding_activation_auto_note">Dès que le service est activé et que vous revenez ici, Ocrel s\'ouvre automatiquement.</string>
 </resources>

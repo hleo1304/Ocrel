@@ -7,6 +7,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,12 +20,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -41,23 +44,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.shortblocker.app.R
+import com.shortblocker.app.data.AppThemeMode
 import com.shortblocker.app.data.BlockTarget
 import com.shortblocker.app.service.AccessibilityServiceUtils
 import com.shortblocker.app.ui.theme.LocalShortBlockerThemeTokens
 
-private const val TOTAL_ONBOARDING_STEPS = 3
+private const val TOTAL_ONBOARDING_STEPS = 4
 
 @Composable
 fun OnboardingScreen(
+    currentTheme: AppThemeMode,
+    onSelectTheme: (AppThemeMode) -> Unit,
     onFinishOnboarding: () -> Unit
 ) {
     val context = LocalContext.current
@@ -115,7 +127,11 @@ fun OnboardingScreen(
                 ) {
                     when (step) {
                         0 -> WelcomeStepContent()
-                        1 -> DisclosureStepContent()
+                        1 -> RhythmStepContent(
+                            currentTheme = currentTheme,
+                            onSelectTheme = onSelectTheme
+                        )
+                        2 -> DisclosureStepContent()
                         else -> ActivationStepContent(
                             isServiceEnabled = isServiceEnabled,
                             onOpenAccessibilitySettings = {
@@ -136,7 +152,6 @@ fun OnboardingScreen(
         OnboardingBottomBar(
             currentStep = currentStep,
             totalSteps = TOTAL_ONBOARDING_STEPS,
-            isServiceEnabled = isServiceEnabled,
             onBack = {
                 if (currentStep > 0) {
                     currentStep -= 1
@@ -183,7 +198,7 @@ private fun OnboardingHeader(
         ) {
             Text(
                 text = stringResource(R.string.onboarding_step_format, currentStep + 1, totalSteps),
-                color = colors.onBackground,
+                color = colors.onSurfaceVariant,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 1.sp,
@@ -194,7 +209,7 @@ private fun OnboardingHeader(
 
             TextButton(
                 onClick = onSkip,
-                colors = ButtonDefaults.textButtonColors(contentColor = colors.onBackground),
+                colors = ButtonDefaults.textButtonColors(contentColor = colors.onSurfaceVariant),
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
             ) {
                 Text(
@@ -233,16 +248,248 @@ private fun WelcomeStepContent() {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     val tokens = LocalShortBlockerThemeTokens.current
-    val targets = remember { BlockTarget.builtInSpecialTargets }
+    val appName = stringResource(R.string.app_name)
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_ocrel_mark),
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(25.dp)
+                )
+                Text(
+                    text = buildAnnotatedString {
+                        append(appName)
+                        withStyle(SpanStyle(color = colors.primary)) {
+                            append(".")
+                        }
+                    },
+                    color = colors.onBackground,
+                    style = TextStyle(
+                        fontSize = 24.sp,
+                        lineHeight = 25.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.5).sp,
+                        platformStyle = PlatformTextStyle(includeFontPadding = false)
+                    ),
+                    maxLines = 1
+                )
+            }
+
+            Text(
+                text = stringResource(R.string.onboarding_welcome_title),
+                color = colors.onBackground,
+                fontSize = 26.sp,
+                lineHeight = 31.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.5).sp
+            )
+
+            Text(
+                text = stringResource(R.string.onboarding_welcome_subtitle),
+                color = colors.onSurfaceVariant,
+                fontSize = 14.sp,
+                lineHeight = 20.sp
+            )
+        }
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(tokens.cardCornerRadius),
+            color = colors.surface,
+            border = BorderStroke(tokens.cardBorderWidth, tokens.cardBorderColor)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.onboarding_preview_header),
+                    color = colors.onSurfaceVariant,
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.2.sp
+                )
+
+                OnboardingBlockerPreviewRow(
+                    target = BlockTarget.InstagramReels,
+                    title = stringResource(R.string.label_insta_reels),
+                    subtitle = stringResource(R.string.onboarding_preview_insta_sub)
+                )
+
+                MonochromeDivider()
+
+                OnboardingBlockerPreviewRow(
+                    target = BlockTarget.YoutubeShorts,
+                    title = stringResource(R.string.label_youtube_shorts),
+                    subtitle = stringResource(R.string.onboarding_preview_shorts_sub)
+                )
+
+                MonochromeDivider()
+
+                OnboardingBlockerPreviewRow(
+                    target = BlockTarget.TikTok,
+                    title = stringResource(R.string.label_tiktok),
+                    subtitle = stringResource(R.string.onboarding_preview_tiktok_sub)
+                )
+
+                MonochromeDivider()
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        listOf(
+                            BlockTarget.YoutubeVideos,
+                            BlockTarget.SnapchatSpotlight,
+                            BlockTarget.FacebookReels
+                        ).forEach { extraTarget ->
+                            Box(
+                                modifier = Modifier
+                                    .size(26.dp)
+                                    .clip(RoundedCornerShape(7.dp))
+                                    .background(colors.background)
+                                    .border(1.dp, colors.outlineVariant, RoundedCornerShape(7.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                MonochromeTargetIcon(
+                                    target = extraTarget,
+                                    contentDescription = targetContentDescription(context, extraTarget),
+                                    tintForVector = colors.onSurfaceVariant,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    Text(
+                        text = stringResource(R.string.onboarding_preview_more),
+                        color = colors.onSurfaceVariant,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OnboardingBlockerPreviewRow(
+    target: BlockTarget,
+    title: String,
+    subtitle: String
+) {
+    val context = LocalContext.current
+    val colors = MaterialTheme.colorScheme
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(9.dp))
+                .background(colors.background)
+                .border(1.dp, colors.outlineVariant, RoundedCornerShape(9.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            MonochromeTargetIcon(
+                target = target,
+                contentDescription = targetContentDescription(context, target),
+                tintForVector = colors.onSurface,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = title,
+                color = colors.onSurface,
+                fontSize = 14.sp,
+                lineHeight = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = subtitle,
+                color = colors.onSurfaceVariant,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .width(38.dp)
+                .height(22.dp)
+                .clip(CircleShape)
+                .background(colors.primary)
+                .padding(3.dp),
+            contentAlignment = Alignment.CenterEnd
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(16.dp)
+                    .clip(CircleShape)
+                    .background(colors.onPrimary)
+            )
+        }
+    }
+}
+
+@Composable
+private fun RhythmStepContent(
+    currentTheme: AppThemeMode,
+    onSelectTheme: (AppThemeMode) -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    val tokens = LocalShortBlockerThemeTokens.current
+    val dayLabels = listOf(
+        stringResource(R.string.day_initial_mon),
+        stringResource(R.string.day_initial_tue),
+        stringResource(R.string.day_initial_wed),
+        stringResource(R.string.day_initial_thu),
+        stringResource(R.string.day_initial_fri),
+        stringResource(R.string.day_initial_sat),
+        stringResource(R.string.onboarding_rhythm_stats_today)
+    )
+    val barFractions = listOf(0.95f, 0.70f, 0.78f, 0.56f, 0.46f, 0.36f, 0.28f)
 
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         OnboardingTitleBlock(
-            eyebrow = stringResource(R.string.onboarding_welcome_eyebrow),
-            title = stringResource(R.string.onboarding_welcome_title),
-            subtitle = stringResource(R.string.onboarding_welcome_subtitle)
+            eyebrow = stringResource(R.string.onboarding_rhythm_eyebrow),
+            title = stringResource(R.string.onboarding_rhythm_title),
+            subtitle = stringResource(R.string.onboarding_rhythm_subtitle)
         )
 
         Surface(
@@ -252,51 +499,97 @@ private fun WelcomeStepContent() {
             border = BorderStroke(tokens.cardBorderWidth, tokens.cardBorderColor)
         ) {
             Column(
-                modifier = Modifier.padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                OnboardingBulletRow(
+                    title = stringResource(R.string.onboarding_rhythm_focus_title),
+                    body = stringResource(R.string.onboarding_rhythm_focus_body)
+                )
+
+                MonochromeDivider()
+
+                OnboardingBulletRow(
+                    title = stringResource(R.string.onboarding_rhythm_stats_title),
+                    body = stringResource(R.string.onboarding_rhythm_stats_body)
+                )
+
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                        .height(64.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.Bottom
                 ) {
-                    targets.forEach { target ->
-                        Box(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .border(1.dp, colors.outlineVariant, RoundedCornerShape(8.dp)),
-                            contentAlignment = Alignment.Center
+                    barFractions.forEachIndexed { index, fraction ->
+                        val isToday = index == barFractions.lastIndex
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Bottom
                         ) {
-                            MonochromeTargetIcon(
-                                target = target,
-                                contentDescription = targetContentDescription(context, target),
-                                tintForVector = colors.onSurface,
-                                modifier = Modifier.size(21.dp)
+                            Box(
+                                modifier = Modifier
+                                    .width(18.dp)
+                                    .height((42f * fraction).dp)
+                                    .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = 2.dp, bottomEnd = 2.dp))
+                                    .background(
+                                        if (isToday) tokens.chartBarColor else tokens.chartBarSecondaryColor
+                                    )
+                            )
+                            Spacer(modifier = Modifier.height(5.dp))
+                            Text(
+                                text = dayLabels[index],
+                                color = if (isToday) colors.primary else colors.onSurfaceVariant,
+                                fontSize = 10.sp,
+                                lineHeight = 12.sp,
+                                fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
                 }
+            }
+        }
 
-                MonochromeDivider()
-
-                OnboardingBulletRow(
-                    title = stringResource(R.string.onboarding_welcome_blocked_title),
-                    body = stringResource(R.string.onboarding_welcome_blocked_body)
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(tokens.cardCornerRadius),
+            color = colors.surface,
+            border = BorderStroke(tokens.cardBorderWidth, tokens.cardBorderColor)
+        ) {
+            Column(
+                modifier = Modifier.padding(vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.onboarding_rhythm_theme_header),
+                    color = colors.onSurfaceVariant,
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.2.sp,
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 )
 
-                MonochromeDivider()
-
-                OnboardingBulletRow(
-                    title = stringResource(R.string.onboarding_welcome_preserved_title),
-                    body = stringResource(R.string.onboarding_welcome_preserved_body)
-                )
-
-                MonochromeDivider()
-
-                OnboardingBulletRow(
-                    title = stringResource(R.string.onboarding_welcome_focus_title),
-                    body = stringResource(R.string.onboarding_welcome_focus_body)
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    AppThemeMode.entries.forEach { mode ->
+                        ThemePreviewCard(
+                            mode = mode,
+                            selected = mode == currentTheme,
+                            onClick = { onSelectTheme(mode) },
+                            modifier = Modifier.width(138.dp)
+                        )
+                    }
+                }
             }
         }
     }
@@ -336,6 +629,13 @@ private fun DisclosureStepContent() {
                 OnboardingBulletRow(
                     title = stringResource(R.string.onboarding_disclosure_zero_data_title),
                     body = stringResource(R.string.onboarding_disclosure_zero_data_body)
+                )
+
+                MonochromeDivider()
+
+                OnboardingBulletRow(
+                    title = stringResource(R.string.onboarding_disclosure_battery_title),
+                    body = stringResource(R.string.onboarding_disclosure_battery_body)
                 )
 
                 MonochromeDivider()
@@ -417,7 +717,7 @@ private fun ActivationStepContent(
                             R.string.onboarding_activation_status_inactive
                         }
                     ),
-                    color = colors.onSurface,
+                    color = if (isServiceEnabled) colors.primary else colors.onSurface,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -444,13 +744,23 @@ private fun ActivationStepContent(
             onClick = onOpenAppDetails
         )
 
-        Text(
-            text = stringResource(R.string.onboarding_activation_auto_note),
-            color = colors.onSurfaceVariant,
-            fontSize = 12.sp,
-            lineHeight = 17.sp,
-            modifier = Modifier.padding(horizontal = 2.dp)
-        )
+        Column(
+            modifier = Modifier.padding(horizontal = 2.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.onboarding_activation_restricted_note),
+                color = colors.onSurfaceVariant,
+                fontSize = 12.sp,
+                lineHeight = 17.sp
+            )
+            Text(
+                text = stringResource(R.string.onboarding_activation_auto_note),
+                color = colors.onSurfaceVariant,
+                fontSize = 12.sp,
+                lineHeight = 17.sp
+            )
+        }
     }
 }
 
@@ -465,7 +775,16 @@ private fun OnboardingTitleBlock(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        SectionHeader(title = eyebrow)
+        Text(
+            text = eyebrow,
+            color = colors.primary,
+            fontSize = 11.sp,
+            lineHeight = 14.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.2.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
         Text(
             text = title,
             color = colors.onBackground,
@@ -489,36 +808,37 @@ private fun OnboardingBulletRow(
     body: String
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .padding(top = 6.dp)
-                .size(6.dp)
-                .clip(CircleShape)
-                .background(colors.onSurface)
-        )
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(colors.primary)
+            )
             Text(
                 text = title,
                 color = colors.onSurface,
                 fontSize = 15.sp,
                 lineHeight = 20.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                text = body,
-                color = colors.onSurfaceVariant,
-                fontSize = 13.sp,
-                lineHeight = 18.sp
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f)
             )
         }
+        Text(
+            text = body,
+            color = colors.onSurfaceVariant,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+            modifier = Modifier.padding(start = 16.dp)
+        )
     }
 }
 
@@ -602,7 +922,6 @@ private fun ActivationStepCard(
 private fun OnboardingBottomBar(
     currentStep: Int,
     totalSteps: Int,
-    isServiceEnabled: Boolean,
     onBack: () -> Unit,
     onNext: () -> Unit
 ) {
@@ -610,7 +929,6 @@ private fun OnboardingBottomBar(
     val tokens = LocalShortBlockerThemeTokens.current
     val isFirstStep = currentStep == 0
     val isLastStep = currentStep >= totalSteps - 1
-    val emphasizeNext = !isLastStep || isServiceEnabled
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -646,10 +964,9 @@ private fun OnboardingBottomBar(
             modifier = Modifier.weight(1f),
             shape = RoundedCornerShape(tokens.controlCornerRadius),
             colors = ButtonDefaults.buttonColors(
-                containerColor = if (emphasizeNext) colors.primary else Color.Transparent,
-                contentColor = if (emphasizeNext) colors.onPrimary else colors.onSurface
+                containerColor = colors.primary,
+                contentColor = colors.onPrimary
             ),
-            border = if (emphasizeNext) null else BorderStroke(1.dp, colors.outline),
             contentPadding = PaddingValues(vertical = 13.dp),
             elevation = null
         ) {

@@ -461,7 +461,7 @@ private fun ThemePickerGrid(
 }
 
 @Composable
-private fun ThemePreviewCard(
+internal fun ThemePreviewCard(
     mode: AppThemeMode,
     selected: Boolean,
     onClick: () -> Unit,
@@ -536,7 +536,7 @@ private fun ThemePreviewCard(
 }
 
 @Composable
-private fun ThemeMiniUiPreview(mode: AppThemeMode) {
+internal fun ThemeMiniUiPreview(mode: AppThemeMode) {
     val previewColors = remember(mode) { colorSchemeFor(mode) }
     val previewTokens = remember(mode) { themeTokensFor(mode) }
 

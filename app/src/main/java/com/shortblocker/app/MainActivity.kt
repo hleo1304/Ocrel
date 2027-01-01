@@ -229,6 +229,11 @@ private fun ShortBlockerRoot(
 
     if (showOnboarding) {
         OnboardingScreen(
+            currentTheme = themeMode,
+            onSelectTheme = { updatedTheme ->
+                preferences.setThemeMode(updatedTheme)
+                onThemeChanged(updatedTheme)
+            },
             onFinishOnboarding = {
                 preferences.setOnboardingCompleted(true)
                 showOnboarding = false
