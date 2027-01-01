@@ -1,7 +1,7 @@
 # Ocrel
 
 <p align="center">
-  <strong>A minimalist, battery-conscious Android app (v1.2.2, formerly Short Blocker) that blocks Instagram Reels, YouTube Shorts, optional YouTube long-form videos, TikTok Feed, Snapchat Spotlight, and Facebook Reels while keeping messages and search intact, plus full-app blocking for any installed app, per-day limits, multi-app routines, Pomodoro locks, 7 refined themes (Editorial Paper by default), contextual customization, and 7-day local stats.</strong>
+  <strong>A minimalist, battery-conscious Android app (v1.2.3, formerly Short Blocker) that blocks Instagram Reels, YouTube Shorts, optional YouTube long-form videos, TikTok Feed, Snapchat Spotlight, and Facebook Reels while keeping messages and search intact, plus full-app blocking for any installed app, per-day limits, multi-app routines, Pomodoro locks, 7 refined themes (Editorial Paper by default), contextual customization, and 7-day local stats.</strong>
 </p>
 
 <p align="center">
