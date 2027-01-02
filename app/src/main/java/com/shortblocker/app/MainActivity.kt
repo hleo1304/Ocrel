@@ -988,7 +988,8 @@ private fun ShortBlockerScreen(
                     },
                     onOpenLocalData = { settingsRoute = SettingsRoute.LOCAL_DATA },
                     onOpenPrivacyPolicy = {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))
+                        val privacyUrl = "$PRIVACY_URL?lang=$currentLanguage"
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(privacyUrl))
                         runCatching { context.startActivity(intent) }
                     },
                     onShowChangelog = { showSettingsChangelogDialog = true },
