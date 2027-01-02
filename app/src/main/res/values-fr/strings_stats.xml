@@ -38,7 +38,7 @@
     <!-- Analyse detaillee -->
     <string name="nerd_title">Analyse détaillée</string>
     <string name="nerd_empty_title">Données en cours de collecte...</string>
-    <string name="nerd_empty_body">Continuez à utiliser Ocrel pour alimenter les histogrammes horaires, moyennes de session et tendances. Aucune donnée n\'est inventée ni envoyée.</string>
+    <string name="nerd_empty_body">Continuez à utiliser Ocrel Focus pour alimenter les histogrammes horaires, moyennes de session et tendances. Aucune donnée n\'est inventée ni envoyée.</string>
     <string name="nerd_section_hourly">DISTRIBUTION 24H (7J)</string>
     <string name="nerd_hourly_collecting">Collecte des données horaires en cours pour cette métrique.</string>
     <string name="nerd_hourly_peak_format">Pic : %1$s</string>

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Ocrel</string>
-    <string name="accessibility_service_label">Ocrel</string>
+    <string name="app_name">Ocrel Focus</string>
+    <string name="brand_header_name">Ocrel</string>
+    <string name="accessibility_service_label">Ocrel Focus</string>
     <string name="accessibility_service_description">Blocks Instagram Reels, YouTube Shorts, YouTube Videos, TikTok Feed, Snapchat Spotlight, Facebook Reels, and your selected applications. Runs only on the apps you choose.</string>
     <string name="notification_listener_label">Ocrel Focus</string>
     <string name="service_status_label">Accessibility service</string>
@@ -91,7 +92,7 @@
 
     <!-- Prominent disclosure dialog (Accessibility service) -->
     <string name="disclosure_dialog_title">Accessibility service disclosure</string>
-    <string name="disclosure_dialog_message">Ocrel uses Android\'s Accessibility service solely to detect when Instagram Reels, YouTube Shorts, YouTube Videos, TikTok Feed, Snapchat Spotlight, Facebook Reels, or an application you chose to block opens on screen, and to return automatically to the previous screen or Home.\n\nNo personal data, messages, passwords, typed text, or screen content are ever collected, saved, or transmitted. Everything runs 100% locally in memory on your device.\n\nYou can disable this service at any time in Android settings.</string>
+    <string name="disclosure_dialog_message">Ocrel Focus uses Android\'s Accessibility service solely to detect when Instagram Reels, YouTube Shorts, YouTube Videos, TikTok Feed, Snapchat Spotlight, Facebook Reels, or an application you chose to block opens on screen, and to return automatically to the previous screen or Home.\n\nNo personal data, messages, passwords, typed text, or screen content are ever collected, saved, or transmitted. Everything runs 100% locally in memory on your device.\n\nYou can disable this service at any time in Android settings.</string>
     <string name="disclosure_dialog_decline">Decline</string>
     <string name="disclosure_dialog_accept">Continue</string>
 

@@ -38,7 +38,7 @@
     <!-- Detailed insights -->
     <string name="nerd_title">Detailed insights</string>
     <string name="nerd_empty_title">Collecting data...</string>
-    <string name="nerd_empty_body">Keep using Ocrel to populate hourly distributions, session averages, and trends. Nothing is fabricated or uploaded.</string>
+    <string name="nerd_empty_body">Keep using Ocrel Focus to populate hourly distributions, session averages, and trends. Nothing is fabricated or uploaded.</string>
     <string name="nerd_section_hourly">24H DISTRIBUTION (7D)</string>
     <string name="nerd_hourly_collecting">Collecting hourly data for this metric.</string>
     <string name="nerd_hourly_peak_format">Peak: %1$s</string>

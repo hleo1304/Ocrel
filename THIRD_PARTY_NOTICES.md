@@ -1,8 +1,8 @@
 # Third-Party Notices
 
-Short Blocker uses the following third-party open-source libraries and build tooling, as declared in [`gradle/libs.versions.toml`](gradle/libs.versions.toml), [`app/build.gradle.kts`](app/build.gradle.kts), and [`gradle/wrapper/gradle-wrapper.properties`](gradle/wrapper/gradle-wrapper.properties). All rights in these components belong to their respective copyright holders.
+Ocrel Focus uses the following third-party open-source libraries and build tooling, as declared in [`gradle/libs.versions.toml`](gradle/libs.versions.toml), [`app/build.gradle.kts`](app/build.gradle.kts), and [`gradle/wrapper/gradle-wrapper.properties`](gradle/wrapper/gradle-wrapper.properties). All rights in these components belong to their respective copyright holders.
 
-Short Blocker bundles **zero** third-party analytics, advertising, tracking, crash-reporting, or external networking SDKs.
+Ocrel Focus bundles **zero** third-party analytics, advertising, tracking, crash-reporting, or external networking SDKs.
 
 ## Runtime & UI Dependencies (Apache License 2.0)
 
@@ -48,4 +48,4 @@ limitations under the License.
 
 ### Trademarks & Non-Affiliation
 
-Short Blocker is an independent project and is **not affiliated with, endorsed by, sponsored by, or connected to** **Meta Platforms, Inc.** (Instagram, Reels), **Google LLC** (YouTube, YouTube Shorts, Android), **ByteDance Ltd.** (TikTok), or **Supercell Oy** (Brawl Stars, Clash of Clans, Clash Royale). All product names, logos, and brands belong to their respective owners and are used solely for identification and compatibility purposes.
+Ocrel Focus is an independent project by Leo Halepidis and is **not affiliated with, endorsed by, sponsored by, or connected to** **Meta Platforms, Inc.** (Instagram, Reels, Facebook), **Google LLC** (YouTube, YouTube Shorts, Android), **ByteDance Ltd.** (TikTok), **Snap Inc.** (Snapchat, Spotlight), or **Supercell Oy** (Brawl Stars, Clash of Clans, Clash Royale). All product names, logos, and brands belong to their respective owners and are used solely for identification and compatibility purposes.

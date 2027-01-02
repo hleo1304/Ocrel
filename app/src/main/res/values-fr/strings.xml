@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Ocrel</string>
-    <string name="accessibility_service_label">Ocrel</string>
+    <string name="app_name">Ocrel Focus</string>
+    <string name="brand_header_name">Ocrel</string>
+    <string name="accessibility_service_label">Ocrel Focus</string>
     <string name="accessibility_service_description">Bloque les Reels Instagram, les Shorts YouTube, les vidéos YouTube, le Flux TikTok, Snapchat Spotlight, Facebook Reels et vos applications sélectionnées. Actif uniquement sur les applications que vous choisissez.</string>
     <string name="notification_listener_label">Ocrel Focus</string>
     <string name="service_status_label">Service d\'accessibilité</string>
@@ -91,7 +92,7 @@
 
     <!-- Divulgation prealable (Service d'accessibilite) -->
     <string name="disclosure_dialog_title">Utilisation du service d\'accessibilité</string>
-    <string name="disclosure_dialog_message">Ocrel utilise le service d\'accessibilité Android uniquement pour détecter l\'ouverture d\'Instagram Reels, YouTube Shorts, des vidéos YouTube, du Flux TikTok, de Snapchat Spotlight, de Facebook Reels ou d\'une application que vous avez choisi de bloquer, afin d\'effectuer un retour automatique.\n\nAucune donnée personnelle, message, mot de passe, texte saisi ni contenu d\'écran n\'est collecté, enregistré ou transmis. Tout fonctionne 100 % en local dans la mémoire de votre appareil.\n\nVous pouvez désactiver ce service à tout moment dans les paramètres Android.</string>
+    <string name="disclosure_dialog_message">Ocrel Focus utilise le service d\'accessibilité Android uniquement pour détecter l\'ouverture d\'Instagram Reels, YouTube Shorts, des vidéos YouTube, du Flux TikTok, de Snapchat Spotlight, de Facebook Reels ou d\'une application que vous avez choisi de bloquer, afin d\'effectuer un retour automatique.\n\nAucune donnée personnelle, message, mot de passe, texte saisi ni contenu d\'écran n\'est collecté, enregistré ou transmis. Tout fonctionne 100 % en local dans la mémoire de votre appareil.\n\nVous pouvez désactiver ce service à tout moment dans les paramètres Android.</string>
     <string name="disclosure_dialog_decline">Refuser</string>
     <string name="disclosure_dialog_accept">Continuer</string>
 

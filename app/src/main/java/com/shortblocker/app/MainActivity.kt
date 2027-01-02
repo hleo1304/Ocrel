@@ -134,8 +134,8 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-private const val FEEDBACK_URL = "https://hleo1304.github.io/Ocrel/feedback.html"
-private const val PRIVACY_URL = "https://hleo1304.github.io/Ocrel/privacy.html"
+private const val FEEDBACK_URL = "https://ocrel.pages.dev/focus/feedback.html"
+private const val PRIVACY_URL = "https://ocrel.pages.dev/focus/privacy.html"
 private const val NERD_SECRET_TAP_COUNT = 10
 private const val NERD_SECRET_TAP_WINDOW_MS = 800L
 private const val NERD_SECRET_HOLD_DURATION_MS = 5_000L
@@ -740,7 +740,7 @@ private fun ShortBlockerScreen(
                     )
                     Text(
                         text = buildAnnotatedString {
-                            append(stringResource(R.string.app_name))
+                            append(stringResource(R.string.brand_header_name))
                             withStyle(SpanStyle(color = colors.primary)) {
                                 append(".")
                             }
