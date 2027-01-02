@@ -42,7 +42,7 @@ Short Blocker offers an **optional feature, disabled by default**, under **Setti
 
 In the current standalone GitHub APK release, [`AndroidManifest.xml`](app/src/main/AndroidManifest.xml) declares `android.permission.INTERNET` for **one single purpose**:
 
-- **Version check on launch and periodic background check (every 6 hours)** - On app launch (`LaunchedEffect(Unit)`) and via a lightweight Android `WorkManager` task ([`UpdateCheckWorker.kt`](app/src/main/java/com/shortblocker/app/data/UpdateCheckWorker.kt) / [`UpdateNotificationManager.kt`](app/src/main/java/com/shortblocker/app/data/UpdateNotificationManager.kt), every 6 hours only when the device is connected to a network), [`UpdateChecker.kt`](app/src/main/java/com/shortblocker/app/data/UpdateChecker.kt) performs a read-only `GET` request (3-second timeout) to GitHub Releases (`https://github.com/hleo1304/short-blocker/releases/latest/download/version.json`) to compare the latest `versionCode` with the installed version.
+- **Version check on launch and periodic background check (every 6 hours)** - On app launch (`LaunchedEffect(Unit)`) and via a lightweight Android `WorkManager` task ([`UpdateCheckWorker.kt`](app/src/main/java/com/shortblocker/app/data/UpdateCheckWorker.kt) / [`UpdateNotificationManager.kt`](app/src/main/java/com/shortblocker/app/data/UpdateNotificationManager.kt), every 6 hours only when the device is connected to a network), [`UpdateChecker.kt`](app/src/main/java/com/shortblocker/app/data/UpdateChecker.kt) performs a read-only `GET` request (3-second timeout) to GitHub Releases (`https://github.com/hleo1304/ocrel-focus/releases/latest/download/version.json`) to compare the latest `versionCode` with the installed version.
 - **Zero personal data sent** - No device ID, no user data, no usage stats, and no query parameters are transmitted.
 - **Discreet local notifications (`POST_NOTIFICATIONS`)** - If notification permission is granted on Android 13+, `POST_NOTIFICATIONS` is used strictly locally for: (a) a single discreet update notice per new version (tracked locally via `SharedPreferences`), and (b) local deferred notification recaps when you enable the opt-in feature described in Section 3. No push server or Firebase Cloud Messaging is used.
 - **No `REQUEST_INSTALL_PACKAGES` permission** - If an update is available, tapping the update link simply opens the official GitHub Releases APK URL in your system browser via Android's standard `Intent.ACTION_VIEW`.
@@ -62,8 +62,8 @@ Because no data is ever sent off your device, you retain full control at all tim
 
 If you have questions about this Privacy Policy or how Short Blocker handles privacy:
 
-- **GitHub Issues:** [github.com/hleo1304/short-blocker/issues](https://github.com/hleo1304/short-blocker/issues)
-- **Web feedback form:** [hleo1304.github.io/short-blocker/feedback.html](https://hleo1304.github.io/short-blocker/feedback.html)
+- **GitHub Issues:** [github.com/hleo1304/ocrel-focus/issues](https://github.com/hleo1304/ocrel-focus/issues)
+- **Web feedback form:** [ocrel.pages.dev/focus/feedback.html](https://ocrel.pages.dev/focus/feedback.html)
 
 ## 7. Trademarks & Non-Affiliation
 

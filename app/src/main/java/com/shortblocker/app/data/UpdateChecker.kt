@@ -30,10 +30,11 @@ data class RemoteVersionInfo(
 object UpdateChecker {
 
     const val VERSION_JSON_URL =
-        "https://github.com/hleo1304/Ocrel/releases/latest/download/version.json"
+        "https://github.com/hleo1304/ocrel-focus/releases/latest/download/version.json"
     const val LATEST_APK_URL =
-        "https://github.com/hleo1304/Ocrel/releases/latest/download/short-blocker.apk"
+        "https://github.com/hleo1304/ocrel-focus/releases/latest/download/short-blocker.apk"
     private val ALLOWED_APK_URL_PREFIXES = listOf(
+        "https://github.com/hleo1304/ocrel-focus/releases/",
         "https://github.com/hleo1304/Ocrel/releases/",
         "https://github.com/hleo1304/short-blocker/releases/"
     )

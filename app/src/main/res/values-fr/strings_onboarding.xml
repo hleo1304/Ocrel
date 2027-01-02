@@ -18,7 +18,7 @@
     <!-- Step 2: Focus, Stats & Live Theme -->
     <string name="onboarding_rhythm_eyebrow">VOTRE RYTHME</string>
     <string name="onboarding_rhythm_title">Focus, Stats et votre style</string>
-    <string name="onboarding_rhythm_subtitle">Adaptez Ocrel à votre journée et suivez vos progrès sur 7 jours.</string>
+    <string name="onboarding_rhythm_subtitle">Adaptez Ocrel Focus à votre journée et suivez vos progrès sur 7 jours.</string>
     <string name="onboarding_rhythm_focus_title">Limites, Routines et Pomodoro</string>
     <string name="onboarding_rhythm_focus_body">Fixez des limites quotidiennes selon vos jours, planifiez des routines automatiques et lancez un verrouillage Pomodoro pour rester concentré.</string>
     <string name="onboarding_rhythm_stats_title">Stats 7 jours et Analyse 24h</string>
@@ -29,7 +29,7 @@
     <!-- Step 3: Privacy & Disclosure -->
     <string name="onboarding_disclosure_eyebrow">CONFIDENTIALITÉ</string>
     <string name="onboarding_disclosure_title">100 % local, rien ne sort</string>
-    <string name="onboarding_disclosure_subtitle">Ocrel utilise le service d\'accessibilité Android uniquement pour repérer l\'ouverture d\'un flux court ou d\'une application bloquée.</string>
+    <string name="onboarding_disclosure_subtitle">Ocrel Focus utilise le service d\'accessibilité Android uniquement pour repérer l\'ouverture d\'un flux court ou d\'une application bloquée.</string>
     <string name="onboarding_disclosure_local_title">Traitement sur l\'appareil</string>
     <string name="onboarding_disclosure_local_body">L\'analyse reste strictement en mémoire locale, sans serveur externe ni compte.</string>
     <string name="onboarding_disclosure_zero_data_title">Zéro donnée collectée</string>
@@ -41,22 +41,22 @@
 
     <!-- Step 4: Activation -->
     <string name="onboarding_activation_eyebrow">ACTIVATION</string>
-    <string name="onboarding_activation_title">Activer Ocrel</string>
+    <string name="onboarding_activation_title">Activer Ocrel Focus</string>
     <string name="onboarding_activation_subtitle">Activez le service d\'accessibilité Android pour démarrer vos règles de blocage.</string>
     <string name="onboarding_activation_status_label">État du service</string>
     <string name="onboarding_activation_status_inactive">Inactif</string>
     <string name="onboarding_activation_status_active">Actif</string>
 
     <string name="onboarding_step1_badge">ÉTAPE 1</string>
-    <string name="onboarding_step1_title">Activer le service Ocrel</string>
-    <string name="onboarding_step1_body">Ouvrez l\'accessibilité Android, touchez Applications installées puis activez Ocrel.</string>
+    <string name="onboarding_step1_title">Activer le service Ocrel Focus</string>
+    <string name="onboarding_step1_body">Ouvrez l\'accessibilité Android, touchez Applications installées puis activez Ocrel Focus.</string>
     <string name="onboarding_step1_button">Ouvrir l\'accessibilité</string>
 
     <string name="onboarding_step2_badge">SI GRISÉ (ANDROID 13+ / SAMSUNG)</string>
     <string name="onboarding_step2_title">Autoriser les paramètres restreints</string>
-    <string name="onboarding_step2_body">Si Ocrel est grisé à l\'étape 1, touchez-le une fois puis ouvrez la fiche de l\'app : menu (3 points) en haut à droite &gt; Autoriser les paramètres restreints, puis répétez l\'étape 1.</string>
+    <string name="onboarding_step2_body">Si Ocrel Focus est grisé à l\'étape 1, touchez-le une fois puis ouvrez la fiche de l\'app : menu (3 points) en haut à droite &gt; Autoriser les paramètres restreints, puis répétez l\'étape 1.</string>
     <string name="onboarding_step2_button">Ouvrir la fiche de l\'app</string>
 
-    <string name="onboarding_activation_restricted_note">Si les 3 points ou l\'option « Autoriser les paramètres restreints » n\'apparaissent pas encore sur la fiche de l\'app, c\'est normal : touchez d\'abord Ocrel dans Accessibilité (étape 1), patientez un instant puis revenez sur la fiche de l\'app.</string>
-    <string name="onboarding_activation_auto_note">Dès que le service est activé et que vous revenez ici, Ocrel s\'ouvre automatiquement.</string>
+    <string name="onboarding_activation_restricted_note">Si les 3 points ou l\'option « Autoriser les paramètres restreints » n\'apparaissent pas encore sur la fiche de l\'app, c\'est normal : touchez d\'abord Ocrel Focus dans Accessibilité (étape 1), patientez un instant puis revenez sur la fiche de l\'app.</string>
+    <string name="onboarding_activation_auto_note">Dès que le service est activé et que vous revenez ici, Ocrel Focus s\'ouvre automatiquement.</string>
 </resources>

@@ -1,19 +1,21 @@
-# Ocrel
+# Ocrel Focus
 
 <p align="center">
-  <strong>A minimalist, battery-conscious Android app (v1.2.3, formerly Short Blocker) that blocks Instagram Reels, YouTube Shorts, optional YouTube long-form videos, TikTok Feed, Snapchat Spotlight, and Facebook Reels while keeping messages and search intact, plus full-app blocking for any installed app, per-day limits, multi-app routines, Pomodoro locks, 7 refined themes (Editorial Paper by default), contextual customization, and 7-day local stats.</strong>
+  <strong>A minimalist, battery-conscious Android app (v1.2.31, formerly Short Blocker / Ocrel) that blocks Instagram Reels, YouTube Shorts, optional YouTube long-form videos, TikTok Feed, Snapchat Spotlight, and Facebook Reels while keeping messages and search intact, plus full-app blocking for any installed app, per-day limits, multi-app routines, Pomodoro locks, 7 refined themes (Editorial Paper by default), contextual customization, and 7-day local stats.</strong>
 </p>
 
 <p align="center">
-  <a href="https://hleo1304.github.io/Ocrel/"><strong>Website</strong></a>
+  <a href="https://ocrel.pages.dev/focus/"><strong>Website</strong></a>
   |
-  <a href="https://hleo1304.github.io/Ocrel/privacy.html"><strong>Privacy Policy</strong></a>
+  <a href="https://ocrel.pages.dev/"><strong>Ocrel Studio</strong></a>
   |
-  <a href="https://github.com/hleo1304/Ocrel/releases"><strong>Releases</strong></a>
+  <a href="https://ocrel.pages.dev/focus/privacy.html"><strong>Privacy Policy</strong></a>
+  |
+  <a href="https://github.com/hleo1304/ocrel-focus/releases"><strong>Releases</strong></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/hleo1304/Ocrel/releases"><img alt="APK Downloads" src="https://img.shields.io/github/downloads/hleo1304/Ocrel/latest/short-blocker.apk?label=APK%20Downloads&color=000000&style=flat-square" /></a>
+  <a href="https://github.com/hleo1304/ocrel-focus/releases"><img alt="APK Downloads" src="https://img.shields.io/github/downloads/hleo1304/ocrel-focus/latest/short-blocker.apk?label=APK%20Downloads&color=000000&style=flat-square" /></a>
   <img alt="Platform" src="https://img.shields.io/badge/Platform-Android%208.0%2B%20(API%2026--35)-000000?style=flat-square" />
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.2.10-000000?style=flat-square" />
   <img alt="Jetpack Compose" src="https://img.shields.io/badge/UI-Jetpack%20Compose%20%2B%20Material%203-000000?style=flat-square" />
@@ -31,30 +33,30 @@
 ## Download & Installation
 
 <p align="center">
-  <a href="https://github.com/hleo1304/Ocrel/releases/latest/download/short-blocker.apk">
+  <a href="https://github.com/hleo1304/ocrel-focus/releases/latest/download/short-blocker.apk">
     <img src="docs/qr-download.png" alt="Scan to download short-blocker.apk" width="210" />
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/hleo1304/Ocrel/releases/latest/download/short-blocker.apk">
+  <a href="https://github.com/hleo1304/ocrel-focus/releases/latest/download/short-blocker.apk">
     <img alt="Download Latest APK" src="https://img.shields.io/badge/Download%20Latest%20APK-short--blocker.apk-000000?style=flat-square&logo=android&logoColor=white" />
   </a>
 </p>
 
 <p align="center">
-  <sub>Scan the QR code with your phone camera or click the button above (<a href="https://github.com/hleo1304/Ocrel/releases">all releases</a>).</sub>
+  <sub>Scan the QR code with your phone camera or click the button above (<a href="https://github.com/hleo1304/ocrel-focus/releases">all releases</a>).</sub>
 </p>
 
 ### Installation Steps
 
-1. **Download the APK**: Scan the QR code above or tap [`short-blocker.apk`](https://github.com/hleo1304/Ocrel/releases/latest/download/short-blocker.apk).
+1. **Download the APK**: Scan the QR code above or tap [`short-blocker.apk`](https://github.com/hleo1304/ocrel-focus/releases/latest/download/short-blocker.apk).
 2. **Install on Android**: Open the downloaded `.apk` file and allow installation from your browser or Files app if prompted. If Google Play Protect blocks sideloading during the first install, temporarily pause it, install the APK, and **re-enable Google Play Protect right after installation** (same for Samsung Auto Blocker on install and updates).
-3. **Complete the 3-step onboarding**: On first launch, `OnboardingScreen` walks through blocked targets, the local-only `AccessibilityService` privacy disclosure, and direct shortcuts to enable the service. Once enabled, onboarding completes automatically on return.
+3. **Complete the 4-step onboarding**: On first launch, `OnboardingScreen` walks through blocked targets, Focus/Stats/live themes, the local-only `AccessibilityService` privacy disclosure, and direct shortcuts to enable the service. Once enabled, onboarding completes automatically on return.
 
 > **Android 13+ / Samsung One UI: Restricted settings**  
-> Because Ocrel is currently sideloaded outside the Play Store, Android may initially grey out the Accessibility toggle with a *Restricted setting* notice.  
-> To unlock it: tap **Ocrel** once in Accessibility, open **Settings -> Apps -> Ocrel -> top-right menu (3 dots) -> Allow restricted settings**, then return to Accessibility settings under *Installed apps* and enable **Ocrel**.
+> Because Ocrel Focus is currently sideloaded outside the Play Store, Android may initially grey out the Accessibility toggle with a *Restricted setting* notice.  
+> To unlock it: tap **Ocrel Focus** once in Accessibility, open **Settings -> Apps -> Ocrel Focus -> top-right menu (3 dots) -> Allow restricted settings**, then return to Accessibility settings under *Installed apps* and enable **Ocrel Focus**.
 
 4. **Update checks**: Ocrel checks `version.json` on GitHub Releases on launch and via a lightweight periodic `WorkManager` check every 6 hours when connected to a network (`UpdateChecker.kt`, `UpdateCheckWorker.kt`, 3 s timeout, no `REQUEST_INSTALL_PACKAGES`). If a newer build exists, a discreet local notification (once per version) and update link appear in the app to open the APK URL in your browser.
 
@@ -182,28 +184,25 @@ git tag v1.2.2
 git push origin v1.2.2
 ```
 
-Each `vX.Y.Z` tag creates its own immutable GitHub Release marked as latest (`make_latest: true`), so `releases/latest/download/short-blocker.apk` always points to the newest APK while the cumulative download badge (`/downloads/hleo1304/Ocrel/total`) and the showcase site's release counter keep summing historical downloads across all versions.
+Each `vX.Y.Z` tag creates its own immutable GitHub Release marked as latest (`make_latest: true`), so `releases/latest/download/short-blocker.apk` always points to the newest APK while the cumulative download badge (`/downloads/hleo1304/ocrel-focus/total`) keeps summing historical downloads across all versions.
 
 ---
 
-## Showcase Website & GitHub Pages
+## Showcase Website (Cloudflare Pages)
 
-The static showcase website (`website/`) is deployed automatically to GitHub Pages via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) on every push to `main` touching `website/**`:
+The official showcase website and interactive simulator are hosted on Cloudflare Pages from [`hleo1304/ocrel-web`](https://github.com/hleo1304/ocrel-web):
 
-- **Website**: [`https://hleo1304.github.io/Ocrel/`](https://hleo1304.github.io/Ocrel/)
-- **Privacy Policy**: [`https://hleo1304.github.io/Ocrel/privacy.html`](https://hleo1304.github.io/Ocrel/privacy.html)
-
-To enable GitHub Pages on a fork or fresh repository:
-
-1. Open **Settings -> Pages** on GitHub.
-2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+- **Ocrel Focus**: [`https://ocrel.pages.dev/focus/`](https://ocrel.pages.dev/focus/)
+- **Ocrel Studio (parent portal)**: [`https://ocrel.pages.dev/`](https://ocrel.pages.dev/)
+- **Privacy Policy**: [`https://ocrel.pages.dev/focus/privacy.html`](https://ocrel.pages.dev/focus/privacy.html)
+- **Feedback**: [`https://ocrel.pages.dev/focus/feedback.html`](https://ocrel.pages.dev/focus/feedback.html)
 
 ---
 
 ## Legal, Privacy & Trademarks
 
-- **Copyright & License**: Copyright 2026 **hleo1304**. All Rights Reserved. See [`LICENSE`](LICENSE). Source code is visible for inspection and the APK is provided strictly for personal, non-commercial use. Redistribution or commercial use without prior written consent is prohibited.
-- **Privacy**: Ocrel operates 100% locally with zero data collection, zero telemetry, and zero analytics SDKs (`INTERNET` is declared solely for read-only `version.json` checks on launch and every 6 h via WorkManager when connected, with optional local `POST_NOTIFICATIONS` once per new release). See [`PRIVACY.md`](PRIVACY.md) or the online [Privacy Policy](https://hleo1304.github.io/Ocrel/privacy.html) ([Website](https://hleo1304.github.io/Ocrel/)).
+- **Copyright & License**: Copyright 2026-2027 **Léo Halepidis** (`hleo1304`). All Rights Reserved. See [`LICENSE`](LICENSE). Source code is visible for inspection and the APK is provided strictly for personal, non-commercial use. Redistribution or commercial use without prior written consent is prohibited.
+- **Privacy**: Ocrel Focus operates 100% locally with zero data collection, zero telemetry, and zero analytics SDKs (`INTERNET` is declared solely for read-only `version.json` checks on launch and every 6 h via WorkManager when connected, with optional local `POST_NOTIFICATIONS` once per new release). See [`PRIVACY.md`](PRIVACY.md) or the online [Privacy Policy](https://ocrel.pages.dev/focus/privacy.html) ([Website](https://ocrel.pages.dev/focus/)).
 - **Third-Party Notices**: Open-source libraries used in this project (Kotlin, Jetpack Compose, AndroidX, Material 3, WorkManager, JUnit) are listed with their versions and licenses in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 - **Trademarks & Non-Affiliation**: Ocrel is an independent project and is **not affiliated with, endorsed by, sponsored by, or connected to**:
   - **Meta Platforms, Inc.** (Instagram, Reels, Facebook),

@@ -248,7 +248,7 @@ private fun WelcomeStepContent() {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     val tokens = LocalShortBlockerThemeTokens.current
-    val appName = stringResource(R.string.app_name)
+    val brandHeaderName = stringResource(R.string.brand_header_name)
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -270,7 +270,7 @@ private fun WelcomeStepContent() {
                 )
                 Text(
                     text = buildAnnotatedString {
-                        append(appName)
+                        append(brandHeaderName)
                         withStyle(SpanStyle(color = colors.primary)) {
                             append(".")
                         }

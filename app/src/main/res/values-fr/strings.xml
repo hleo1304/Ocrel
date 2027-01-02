@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Ocrel</string>
-    <string name="accessibility_service_label">Ocrel</string>
+    <string name="app_name">Ocrel Focus</string>
+    <string name="brand_header_name">Ocrel</string>
+    <string name="accessibility_service_label">Ocrel Focus</string>
     <string name="accessibility_service_description">Bloque les Reels Instagram, les Shorts YouTube, les vidéos YouTube, le Flux TikTok, Snapchat Spotlight, Facebook Reels et vos applications sélectionnées. Actif uniquement sur les applications que vous choisissez.</string>
     <string name="service_status_label">Service d\'accessibilité</string>
     <string name="status_active">Actif</string>
@@ -51,9 +52,9 @@
     <string name="version_up_to_date_format">v%1$s - À jour</string>
     <string name="version_offline_format">v%1$s</string>
     <string name="notification_channel_updates_name">Mises à jour</string>
-    <string name="notification_channel_updates_description">Notifications discrètes lorsqu\'une nouvelle version d\'Ocrel est disponible.</string>
+    <string name="notification_channel_updates_description">Notifications discrètes lorsqu\'une nouvelle version d\'Ocrel Focus est disponible.</string>
     <string name="notification_update_title">Mise à jour disponible</string>
-    <string name="notification_update_body_format">Ocrel v%1$s est disponible. Touchez pour ouvrir l\'application.</string>
+    <string name="notification_update_body_format">Ocrel Focus v%1$s est disponible. Touchez pour ouvrir l\'application.</string>
     <string name="section_special_targets">VIDÉOS &amp; FLUX</string>
     <string name="section_selected_apps">APPLICATIONS</string>
     <string name="blocker_service_inactive_title">Service d\'accessibilité inactif</string>
@@ -86,7 +87,7 @@
 
     <!-- Divulgation prealable (Service d'accessibilite) -->
     <string name="disclosure_dialog_title">Utilisation du service d\'accessibilité</string>
-    <string name="disclosure_dialog_message">Ocrel utilise le service d\'accessibilité Android uniquement pour détecter l\'ouverture d\'Instagram Reels, YouTube Shorts, des vidéos YouTube, du Flux TikTok, de Snapchat Spotlight, de Facebook Reels ou d\'une application que vous avez choisi de bloquer, afin d\'effectuer un retour automatique.\n\nAucune donnée personnelle, message, mot de passe, texte saisi ni contenu d\'écran n\'est collecté, enregistré ou transmis. Tout fonctionne 100 % en local dans la mémoire de votre appareil.\n\nVous pouvez désactiver ce service à tout moment dans les paramètres Android.</string>
+    <string name="disclosure_dialog_message">Ocrel Focus utilise le service d\'accessibilité Android uniquement pour détecter l\'ouverture d\'Instagram Reels, YouTube Shorts, des vidéos YouTube, du Flux TikTok, de Snapchat Spotlight, de Facebook Reels ou d\'une application que vous avez choisi de bloquer, afin d\'effectuer un retour automatique.\n\nAucune donnée personnelle, message, mot de passe, texte saisi ni contenu d\'écran n\'est collecté, enregistré ou transmis. Tout fonctionne 100 % en local dans la mémoire de votre appareil.\n\nVous pouvez désactiver ce service à tout moment dans les paramètres Android.</string>
     <string name="disclosure_dialog_decline">Refuser</string>
     <string name="disclosure_dialog_accept">Continuer</string>
 
