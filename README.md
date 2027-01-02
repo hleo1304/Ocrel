@@ -5,11 +5,11 @@
 </p>
 
 <p align="center">
-  <a href="https://ocrel.pages.dev/focus/"><strong>Website</strong></a>
+  <a href="https://ocrel.pages.dev/focus/?lang=en"><strong>Website</strong></a>
   |
-  <a href="https://ocrel.pages.dev/"><strong>Ocrel Studio</strong></a>
+  <a href="https://ocrel.pages.dev/?lang=en"><strong>Ocrel Studio</strong></a>
   |
-  <a href="https://ocrel.pages.dev/focus/privacy.html"><strong>Privacy Policy</strong></a>
+  <a href="https://ocrel.pages.dev/focus/privacy.html?lang=en"><strong>Privacy Policy</strong></a>
   |
   <a href="https://github.com/hleo1304/ocrel-focus/releases"><strong>Releases</strong></a>
 </p>
@@ -192,17 +192,17 @@ Each `vX.Y.Z` tag creates its own immutable GitHub Release marked as latest (`ma
 
 The official showcase website and interactive simulator are hosted on Cloudflare Pages from [`hleo1304/ocrel-web`](https://github.com/hleo1304/ocrel-web):
 
-- **Ocrel Focus**: [`https://ocrel.pages.dev/focus/`](https://ocrel.pages.dev/focus/)
-- **Ocrel Studio (parent portal)**: [`https://ocrel.pages.dev/`](https://ocrel.pages.dev/)
-- **Privacy Policy**: [`https://ocrel.pages.dev/focus/privacy.html`](https://ocrel.pages.dev/focus/privacy.html)
-- **Feedback**: [`https://ocrel.pages.dev/focus/feedback.html`](https://ocrel.pages.dev/focus/feedback.html)
+- **Ocrel Focus**: [`https://ocrel.pages.dev/focus/?lang=en`](https://ocrel.pages.dev/focus/?lang=en)
+- **Ocrel Studio (parent portal)**: [`https://ocrel.pages.dev/?lang=en`](https://ocrel.pages.dev/?lang=en)
+- **Privacy Policy**: [`https://ocrel.pages.dev/focus/privacy.html?lang=en`](https://ocrel.pages.dev/focus/privacy.html?lang=en)
+- **Feedback**: [`https://ocrel.pages.dev/focus/feedback.html?lang=en`](https://ocrel.pages.dev/focus/feedback.html?lang=en)
 
 ---
 
 ## Legal, Privacy & Trademarks
 
 - **Copyright & License**: Copyright 2026-2027 **Léo Halepidis** (`hleo1304`). All Rights Reserved. See [`LICENSE`](LICENSE). Source code is visible for inspection and the APK is provided strictly for personal, non-commercial use. Redistribution or commercial use without prior written consent is prohibited.
-- **Privacy**: Ocrel Focus operates 100% locally with zero data collection, zero telemetry, and zero analytics SDKs (`INTERNET` is declared solely for read-only `version.json` checks on launch and every 6 h via WorkManager when connected, with optional local `POST_NOTIFICATIONS` once per new release). See [`PRIVACY.md`](PRIVACY.md) or the online [Privacy Policy](https://ocrel.pages.dev/focus/privacy.html) ([Website](https://ocrel.pages.dev/focus/)).
+- **Privacy**: Ocrel Focus operates 100% locally with zero data collection, zero telemetry, and zero analytics SDKs (`INTERNET` is declared solely for read-only `version.json` checks on launch and every 6 h via WorkManager when connected, with optional local `POST_NOTIFICATIONS` once per new release). See [`PRIVACY.md`](PRIVACY.md) or the online [Privacy Policy](https://ocrel.pages.dev/focus/privacy.html?lang=en) ([Website](https://ocrel.pages.dev/focus/?lang=en)).
 - **Third-Party Notices**: Open-source libraries used in this project (Kotlin, Jetpack Compose, AndroidX, Material 3, WorkManager, JUnit) are listed with their versions and licenses in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 - **Trademarks & Non-Affiliation**: Ocrel is an independent project and is **not affiliated with, endorsed by, sponsored by, or connected to**:
   - **Meta Platforms, Inc.** (Instagram, Reels, Facebook),

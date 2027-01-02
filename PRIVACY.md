@@ -63,7 +63,7 @@ Because no data is ever sent off your device, you retain full control at all tim
 If you have questions about this Privacy Policy or how Short Blocker handles privacy:
 
 - **GitHub Issues:** [github.com/hleo1304/ocrel-focus/issues](https://github.com/hleo1304/ocrel-focus/issues)
-- **Web feedback form:** [ocrel.pages.dev/focus/feedback.html](https://ocrel.pages.dev/focus/feedback.html)
+- **Web feedback form:** [ocrel.pages.dev/focus/feedback.html](https://ocrel.pages.dev/focus/feedback.html?lang=en)
 
 ## 7. Trademarks & Non-Affiliation
 
