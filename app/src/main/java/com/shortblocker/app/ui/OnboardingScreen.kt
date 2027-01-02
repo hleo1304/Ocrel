@@ -136,9 +136,6 @@ fun OnboardingScreen(
                             isServiceEnabled = isServiceEnabled,
                             onOpenAccessibilitySettings = {
                                 showDisclosureDialog = true
-                            },
-                            onOpenAppDetails = {
-                                AccessibilityServiceUtils.openAppDetailsSettings(context)
                             }
                         )
                     }
@@ -652,8 +649,7 @@ private fun DisclosureStepContent() {
 @Composable
 private fun ActivationStepContent(
     isServiceEnabled: Boolean,
-    onOpenAccessibilitySettings: () -> Unit,
-    onOpenAppDetails: () -> Unit
+    onOpenAccessibilitySettings: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     val tokens = LocalShortBlockerThemeTokens.current
@@ -735,32 +731,13 @@ private fun ActivationStepContent(
             onClick = onOpenAccessibilitySettings
         )
 
-        ActivationStepCard(
-            badge = stringResource(R.string.onboarding_step2_badge),
-            title = stringResource(R.string.onboarding_step2_title),
-            body = stringResource(R.string.onboarding_step2_body),
-            buttonLabel = stringResource(R.string.onboarding_step2_button),
-            isPrimaryButton = false,
-            onClick = onOpenAppDetails
+        Text(
+            text = stringResource(R.string.onboarding_activation_auto_note),
+            color = colors.onSurfaceVariant,
+            fontSize = 12.sp,
+            lineHeight = 17.sp,
+            modifier = Modifier.padding(horizontal = 2.dp)
         )
-
-        Column(
-            modifier = Modifier.padding(horizontal = 2.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.onboarding_activation_restricted_note),
-                color = colors.onSurfaceVariant,
-                fontSize = 12.sp,
-                lineHeight = 17.sp
-            )
-            Text(
-                text = stringResource(R.string.onboarding_activation_auto_note),
-                color = colors.onSurfaceVariant,
-                fontSize = 12.sp,
-                lineHeight = 17.sp
-            )
-        }
     }
 }
 

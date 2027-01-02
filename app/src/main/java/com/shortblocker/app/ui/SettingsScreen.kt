@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shortblocker.app.R
 import com.shortblocker.app.data.BlockerPreferences
-import com.shortblocker.app.data.UpdateStatus
 import com.shortblocker.app.ui.theme.LocalShortBlockerThemeTokens
 
 enum class SettingsRoute {
@@ -68,7 +67,6 @@ enum class SettingsRoute {
 fun SettingsScreen(
     isServiceEnabled: Boolean,
     currentLanguage: String,
-    updateStatus: UpdateStatus,
     currentVersionName: String,
     onOpenThemes: () -> Unit,
     onOpenDisplay: () -> Unit,
@@ -78,7 +76,6 @@ fun SettingsScreen(
     onOpenPrivacyPolicy: () -> Unit,
     onShowChangelog: () -> Unit,
     onSendFeedback: () -> Unit,
-    onDownloadUpdate: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -98,15 +95,6 @@ fun SettingsScreen(
                 subtitle = stringResource(R.string.settings_service_inactive_banner_sub),
                 actionLabel = stringResource(R.string.action_activate),
                 onAction = onOpenAccessibilitySettings
-            )
-        }
-
-        if (updateStatus is UpdateStatus.UpdateAvailable) {
-            SettingsHighlightBanner(
-                title = stringResource(R.string.update_available_format, updateStatus.versionName),
-                subtitle = stringResource(R.string.settings_update_banner_sub),
-                actionLabel = stringResource(R.string.settings_update_install_action),
-                onAction = onDownloadUpdate
             )
         }
 

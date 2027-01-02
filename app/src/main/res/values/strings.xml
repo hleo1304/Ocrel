@@ -19,8 +19,6 @@
     <string name="settings_local_data_row">Local data</string>
     <string name="settings_privacy_policy_row">Privacy policy</string>
     <string name="settings_service_inactive_banner_sub">Blocking is currently paused.</string>
-    <string name="settings_update_banner_sub">New APK ready to install.</string>
-    <string name="settings_update_install_action">Install</string>
     <string name="settings_local_data_section_tracking">TRACKING</string>
     <string name="settings_local_data_section_reset">RESET</string>
     <string name="settings_passive_tracking_title">Stats without blocking</string>
@@ -42,18 +40,7 @@
     <string name="changelog_eyebrow">RELEASE NOTES</string>
     <string name="changelog_subtitle">Latest improvements in this release.</string>
     <string name="changelog_current_notes">New targeted blockers | TikTok Feed (messages and profile kept), Snapchat Spotlight, and Facebook Reels.\nRedesigned Settings | Full-screen layout separating Themes, Display, General, and Local data.\nClearer Stats | Opens on Time by default (Time, Scrolls, Blocked) with cleaner session tracking.\nOcrel identity and 7 themes | Editorial Paper by default plus 6 curated palettes.</string>
-    <string name="action_update">Update</string>
-    <string name="update_available_format">Update available (v%1$s)</string>
-    <string name="update_dialog_title">Update available</string>
-    <string name="update_dialog_message">Remember to turn off Auto Blocker on Samsung before installing the update (Settings &gt; Security and privacy &gt; Auto Blocker), then turn it back on right after installation.</string>
-    <string name="update_dialog_security_settings">Security settings</string>
-    <string name="update_dialog_download">Download</string>
-    <string name="version_up_to_date_format">v%1$s - Up to date</string>
     <string name="version_offline_format">v%1$s</string>
-    <string name="notification_channel_updates_name">Updates</string>
-    <string name="notification_channel_updates_description">Discreet notifications when a new version of Ocrel is available.</string>
-    <string name="notification_update_title">Update available</string>
-    <string name="notification_update_body_format">Ocrel v%1$s is available. Tap to open the app.</string>
     <string name="section_special_targets">VIDEOS &amp; FEEDS</string>
     <string name="section_selected_apps">APPLICATIONS</string>
     <string name="blocker_service_inactive_title">Accessibility service inactive</string>

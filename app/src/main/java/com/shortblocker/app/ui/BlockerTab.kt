@@ -52,7 +52,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -68,7 +67,6 @@ import com.shortblocker.app.data.FocusScheduleEngine
 import com.shortblocker.app.data.Routine
 import com.shortblocker.app.data.TargetCardDisplayState
 import com.shortblocker.app.data.TargetCardStatusKind
-import com.shortblocker.app.data.UpdateStatus
 import com.shortblocker.app.ui.theme.LocalShortBlockerThemeTokens
 import java.time.LocalDateTime
 
@@ -88,16 +86,12 @@ fun BlockerTabContent(
     consumedSecondsToday: Map<BlockTarget, Int>,
     nowEpochMs: Long,
     nowDateTime: LocalDateTime,
-    updateStatus: UpdateStatus,
-    currentVersionName: String,
-    remoteChangelog: String? = null,
     onActivateService: () -> Unit,
     onToggleTarget: (BlockTarget, Boolean) -> Unit,
     onSetSpecialTargetHidden: (BlockTarget, Boolean) -> Unit,
     onApplyBulkToggle: (Map<BlockTarget, Boolean>) -> Unit,
     onToggleSelectedApp: (packageName: String, selected: Boolean, label: String) -> Unit,
-    onRemoveUninstalledApp: (BlockTarget.GenericApp) -> Unit,
-    onDownloadUpdate: () -> Unit
+    onRemoveUninstalledApp: (BlockTarget.GenericApp) -> Unit
 ) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
@@ -257,14 +251,6 @@ fun BlockerTabContent(
                     }
                 }
             }
-        }
-
-        if (updateStatus is UpdateStatus.UpdateAvailable) {
-            Spacer(modifier = Modifier.height(8.dp))
-            UpdateAvailableFooter(
-                versionName = updateStatus.versionName,
-                onDownloadUpdate = onDownloadUpdate
-            )
         }
     }
 
@@ -1029,37 +1015,6 @@ private fun BlockerTargetCard(
                     colors = monochromeSwitchColors()
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun UpdateAvailableFooter(
-    versionName: String,
-    onDownloadUpdate: () -> Unit
-) {
-    val colors = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        TextButton(
-            onClick = onDownloadUpdate,
-            colors = ButtonDefaults.textButtonColors(
-                contentColor = colors.onBackground
-            ),
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.update_available_format, versionName),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                textDecoration = TextDecoration.Underline,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
         }
     }
 }

@@ -1,6 +1,5 @@
 package com.shortblocker.app
 
-import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -11,13 +10,10 @@ import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -49,7 +45,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -88,11 +83,9 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -108,9 +101,6 @@ import com.shortblocker.app.data.FocusSchedulePreferences
 import com.shortblocker.app.data.FocusSectionId
 import com.shortblocker.app.data.MainTabId
 import com.shortblocker.app.data.NerdStatsCalculator
-import com.shortblocker.app.data.UpdateChecker
-import com.shortblocker.app.data.UpdateNotificationManager
-import com.shortblocker.app.data.UpdateStatus
 import com.shortblocker.app.service.AccessibilityServiceUtils
 import com.shortblocker.app.service.BlockerSelectors
 import com.shortblocker.app.service.ShortBlockerAccessibilityService
@@ -284,7 +274,6 @@ private fun ShortBlockerScreen(
         mutableStateOf(AccessibilityServiceUtils.isShortBlockerServiceEnabled(context))
     }
     var showResetDialog by remember { mutableStateOf(false) }
-    var showUpdateDialog by remember { mutableStateOf(false) }
     var showSettingsChangelogDialog by remember { mutableStateOf(false) }
     var showAccessibilityDisclosureDialog by remember { mutableStateOf(false) }
     var settingsRoute by rememberSaveable { mutableStateOf<SettingsRoute?>(null) }
@@ -353,8 +342,6 @@ private fun ShortBlockerScreen(
     var nowDateTime by remember { mutableStateOf(initialNowDateTime) }
     var focusEndEpochMs by remember { mutableLongStateOf(focusPreferences.getFocusEndEpochMs()) }
     var selectedPomodoroMinutes by remember { mutableIntStateOf(25) }
-    var updateStatus by remember { mutableStateOf<UpdateStatus>(UpdateStatus.Unknown) }
-    var remoteChangelog by remember { mutableStateOf<String?>(null) }
 
     val resolveVisibleInstalledFromPrefs: () -> List<BlockTarget> = {
         val specials = preferences.getOrderedSpecialTargets(includeHidden = false)
@@ -413,28 +400,6 @@ private fun ShortBlockerScreen(
         )
         nerdStatsVersion += 1
         showNerdStatsScreen = true
-    }
-
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) {
-        // Silent no-op: in-app update banner continues working if denied
-    }
-
-    LaunchedEffect(Unit) {
-        UpdateNotificationManager.schedulePeriodicCheck(context)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            !preferences.hasRequestedNotificationPermission() &&
-            !UpdateNotificationManager.hasNotificationPermission(context)
-        ) {
-            preferences.setNotificationPermissionRequested(true)
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
-        val remoteInfo = UpdateChecker.fetchVersionInfo()
-        updateStatus = UpdateChecker.evaluateUpdate(BuildConfig.VERSION_CODE, remoteInfo)
-        remoteChangelog = remoteInfo
-            ?.takeIf { it.versionCode == BuildConfig.VERSION_CODE }
-            ?.changelog
     }
 
     DisposableEffect(preferences, statsPreferences, focusPreferences, quotaPreferences) {
@@ -845,9 +810,6 @@ private fun ShortBlockerScreen(
                         consumedSecondsToday = consumedSecondsToday,
                         nowEpochMs = nowEpochMs,
                         nowDateTime = nowDateTime,
-                        updateStatus = updateStatus,
-                        currentVersionName = BuildConfig.VERSION_NAME,
-                        remoteChangelog = remoteChangelog,
                         onActivateService = { showAccessibilityDisclosureDialog = true },
                         onToggleTarget = { target, enabled ->
                             preferences.setTargetBlocked(target, enabled)
@@ -879,8 +841,7 @@ private fun ShortBlockerScreen(
                             recordCurrentProtectionState(isServiceEnabled)
                         },
                         onToggleSelectedApp = handleToggleSelectedApp,
-                        onRemoveUninstalledApp = handleRemoveUninstalledApp,
-                        onDownloadUpdate = { showUpdateDialog = true }
+                        onRemoveUninstalledApp = handleRemoveUninstalledApp
                     )
                 }
 
@@ -965,7 +926,6 @@ private fun ShortBlockerScreen(
                 SettingsScreen(
                     isServiceEnabled = isServiceEnabled,
                     currentLanguage = currentLanguage,
-                    updateStatus = updateStatus,
                     currentVersionName = BuildConfig.VERSION_NAME,
                     onOpenThemes = { settingsRoute = SettingsRoute.THEMES },
                     onOpenDisplay = { settingsRoute = SettingsRoute.DISPLAY },
@@ -984,7 +944,6 @@ private fun ShortBlockerScreen(
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(feedbackUrl))
                         runCatching { context.startActivity(intent) }
                     },
-                    onDownloadUpdate = { showUpdateDialog = true },
                     onClose = { settingsRoute = null }
                 )
             }
@@ -1104,26 +1063,6 @@ private fun ShortBlockerScreen(
         }
     }
 
-    if (showUpdateDialog) {
-        UpdateReminderDialog(
-            onOpenSecuritySettings = {
-                val securityIntent = Intent(Settings.ACTION_SECURITY_SETTINGS)
-                val opened = runCatching { context.startActivity(securityIntent) }.isSuccess
-                if (!opened) {
-                    runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
-                }
-            },
-            onDownload = {
-                showUpdateDialog = false
-                val targetUrl = (updateStatus as? UpdateStatus.UpdateAvailable)?.apkUrl
-                    ?: UpdateChecker.LATEST_APK_URL
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl))
-                runCatching { context.startActivity(intent) }
-            },
-            onDismiss = { showUpdateDialog = false }
-        )
-    }
-
     if (showResetDialog) {
         ResetStatsConfirmDialog(
             onConfirm = {
@@ -1147,8 +1086,7 @@ private fun ShortBlockerScreen(
     if (showSettingsChangelogDialog) {
         ChangelogDialog(
             currentVersionName = BuildConfig.VERSION_NAME,
-            changelogText = remoteChangelog?.takeIf { it.isNotBlank() }
-                ?: stringResource(R.string.changelog_current_notes),
+            changelogText = stringResource(R.string.changelog_current_notes),
             onDismiss = { showSettingsChangelogDialog = false }
         )
     }
@@ -1352,99 +1290,6 @@ private fun TabSelectorItem(
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
-        }
-    }
-}
-
-@Composable
-private fun UpdateReminderDialog(
-    onOpenSecuritySettings: () -> Unit,
-    onDownload: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    val colors = MaterialTheme.colorScheme
-    val tokens = LocalShortBlockerThemeTokens.current
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(tokens.cardCornerRadius),
-            color = colors.surface,
-            border = BorderStroke(1.dp, colors.outlineVariant)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(22.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.update_dialog_title),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onSurface
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    Text(
-                        text = stringResource(R.string.update_dialog_message),
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        color = colors.onSurfaceVariant
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Button(
-                    onClick = onDownload,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(46.dp),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = colors.primary,
-                        contentColor = colors.onPrimary
-                    ),
-                    elevation = null
-                ) {
-                    Text(
-                        text = stringResource(R.string.update_dialog_download),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                OutlinedButton(
-                    onClick = onOpenSecuritySettings,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(44.dp),
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, colors.outlineVariant),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = colors.onSurface
-                    )
-                ) {
-                    Text(
-                        text = stringResource(R.string.update_dialog_security_settings),
-                        fontSize = 13.5.sp,
-                        fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
         }
     }
 }

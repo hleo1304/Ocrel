@@ -47,16 +47,10 @@
     <string name="onboarding_activation_status_inactive">Inactive</string>
     <string name="onboarding_activation_status_active">Active</string>
 
-    <string name="onboarding_step1_badge">STEP 1</string>
+    <string name="onboarding_step1_badge">ACCESSIBILITY</string>
     <string name="onboarding_step1_title">Enable Ocrel service</string>
     <string name="onboarding_step1_body">Open Android Accessibility Settings, tap Installed apps, and switch on Ocrel.</string>
     <string name="onboarding_step1_button">Open Accessibility Settings</string>
 
-    <string name="onboarding_step2_badge">IF GREYED OUT (ANDROID 13+ / SAMSUNG)</string>
-    <string name="onboarding_step2_title">Allow restricted settings</string>
-    <string name="onboarding_step2_body">If Ocrel is greyed out in Step 1, tap it once then open App Details below: top-right menu (3 dots) &gt; Allow restricted settings, then repeat Step 1.</string>
-    <string name="onboarding_step2_button">Open App Details</string>
-
-    <string name="onboarding_activation_restricted_note">If the 3-dot menu or "Allow restricted settings" does not appear yet in App Details, that is normal: tap Ocrel in Accessibility (Step 1) first, wait a moment, then come back to App Details.</string>
     <string name="onboarding_activation_auto_note">As soon as the service is enabled and you return here, Ocrel opens automatically.</string>
 </resources>

@@ -19,8 +19,6 @@
     <string name="settings_local_data_row">Données locales</string>
     <string name="settings_privacy_policy_row">Politique de confidentialité</string>
     <string name="settings_service_inactive_banner_sub">Le blocage est en pause.</string>
-    <string name="settings_update_banner_sub">Nouvel APK prêt à installer.</string>
-    <string name="settings_update_install_action">Installer</string>
     <string name="settings_local_data_section_tracking">SUIVI</string>
     <string name="settings_local_data_section_reset">RÉINITIALISATION</string>
     <string name="settings_passive_tracking_title">Statistiques sans blocage</string>
@@ -42,18 +40,7 @@
     <string name="changelog_eyebrow">MISE À JOUR</string>
     <string name="changelog_subtitle">Les principales évolutions de cette version.</string>
     <string name="changelog_current_notes">Nouveaux blocages ciblés | Flux TikTok (messages et profil conservés), Snapchat Spotlight et Facebook Reels.\nParamètres repensés | Écran plein écran avec séparation claire entre Thèmes, Affichage, Général et Données locales.\nStatistiques plus lisibles | Ouverture par défaut sur le Temps (Temps, Scrolls, Bloqués) et sessions calculées plus finement.\nIdentité Ocrel et 7 thèmes | Papier Éditorial par défaut et 6 autres thèmes soignés.</string>
-    <string name="action_update">Mettre à jour</string>
-    <string name="update_available_format">Mise à jour disponible (v%1$s)</string>
-    <string name="update_dialog_title">Mise à jour disponible</string>
-    <string name="update_dialog_message">Pensez à désactiver le Bloqueur automatique sur Samsung avant d\'installer la mise à jour (Paramètres &gt; Sécurité et confidentialité &gt; Bloqueur automatique), puis à le réactiver immédiatement après l\'installation.</string>
-    <string name="update_dialog_security_settings">Paramètres sécurité</string>
-    <string name="update_dialog_download">Télécharger</string>
-    <string name="version_up_to_date_format">v%1$s - À jour</string>
     <string name="version_offline_format">v%1$s</string>
-    <string name="notification_channel_updates_name">Mises à jour</string>
-    <string name="notification_channel_updates_description">Notifications discrètes lorsqu\'une nouvelle version d\'Ocrel est disponible.</string>
-    <string name="notification_update_title">Mise à jour disponible</string>
-    <string name="notification_update_body_format">Ocrel v%1$s est disponible. Touchez pour ouvrir l\'application.</string>
     <string name="section_special_targets">VIDÉOS &amp; FLUX</string>
     <string name="section_selected_apps">APPLICATIONS</string>
     <string name="blocker_service_inactive_title">Service d\'accessibilité inactif</string>
