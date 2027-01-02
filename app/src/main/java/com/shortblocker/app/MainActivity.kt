@@ -1,5 +1,6 @@
 package com.shortblocker.app
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -12,8 +13,10 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -103,7 +106,9 @@ import com.shortblocker.app.data.MainTabId
 import com.shortblocker.app.data.NerdStatsCalculator
 import com.shortblocker.app.service.AccessibilityServiceUtils
 import com.shortblocker.app.service.BlockerSelectors
+import com.shortblocker.app.service.DeferredNotificationDelivery
 import com.shortblocker.app.service.ShortBlockerAccessibilityService
+import com.shortblocker.app.service.ShortBlockerNotificationListenerService
 import com.shortblocker.app.ui.AccessibilityDisclosureDialog
 import com.shortblocker.app.ui.BlockerTabContent
 import com.shortblocker.app.ui.ChangelogDialog
@@ -111,6 +116,7 @@ import com.shortblocker.app.ui.DisplaySettingsScreen
 import com.shortblocker.app.ui.FocusTabContent
 import com.shortblocker.app.ui.LocalDataScreen
 import com.shortblocker.app.ui.NerdStatsScreen
+import com.shortblocker.app.ui.NotificationAccessDisclosureDialog
 import com.shortblocker.app.ui.OnboardingScreen
 import com.shortblocker.app.ui.SettingsRoute
 import com.shortblocker.app.ui.SettingsScreen
@@ -266,6 +272,12 @@ private fun ShortBlockerScreen(
     var passiveStatsTracking by remember {
         mutableStateOf(preferences.isPassiveStatsTrackingEnabled())
     }
+    var hideBlockedNotifications by remember {
+        mutableStateOf(preferences.isHideBlockedNotificationsEnabled())
+    }
+    var isNotificationAccessEnabled by remember {
+        mutableStateOf(AccessibilityServiceUtils.isNotificationListenerEnabled(context))
+    }
     var selectedTab by rememberSaveable {
         mutableStateOf(MainTabId.BLOCKER)
     }
@@ -276,6 +288,7 @@ private fun ShortBlockerScreen(
     var showResetDialog by remember { mutableStateOf(false) }
     var showSettingsChangelogDialog by remember { mutableStateOf(false) }
     var showAccessibilityDisclosureDialog by remember { mutableStateOf(false) }
+    var showNotificationAccessDisclosureDialog by remember { mutableStateOf(false) }
     var settingsRoute by rememberSaveable { mutableStateOf<SettingsRoute?>(null) }
     var showNerdStatsScreen by rememberSaveable { mutableStateOf(false) }
 
@@ -360,6 +373,7 @@ private fun ShortBlockerScreen(
         hiddenSpecialTargetKeys = preferences.getHiddenSpecialTargetKeys()
         statsHiddenTargetKeys = preferences.getStatsHiddenTargetKeys()
         passiveStatsTracking = preferences.isPassiveStatsTrackingEnabled()
+        hideBlockedNotifications = preferences.isHideBlockedNotificationsEnabled()
         val updatedSelected = preferences.getOrderedSelectedAppTargets()
         uninstalledPackages = findUninstalledPackages(context, updatedSelected)
         val updatedActive = orderedAllSpecialTargets + updatedSelected
@@ -400,6 +414,12 @@ private fun ShortBlockerScreen(
         )
         nerdStatsVersion += 1
         showNerdStatsScreen = true
+    }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) {
+        // Recap notifications require POST_NOTIFICATIONS on Android 13+; hiding still works if denied.
     }
 
     DisposableEffect(preferences, statsPreferences, focusPreferences, quotaPreferences) {
@@ -562,6 +582,8 @@ private fun ShortBlockerScreen(
             preferences.getOrderedSelectedAppTargets()
         val serviceEnabledNow = AccessibilityServiceUtils.isShortBlockerServiceEnabled(context)
         isServiceEnabled = serviceEnabledNow
+        isNotificationAccessEnabled = AccessibilityServiceUtils.isNotificationListenerEnabled(context)
+        ShortBlockerNotificationListenerService.triggerSyncIfConnected()
         routines = focusPreferences.getRoutines()
         limitSchedules = quotaPreferences.getAllLimitSchedules(currentActive)
         limitConfiguredDates = quotaPreferences.getAllLimitConfiguredDates(currentActive)
@@ -925,6 +947,8 @@ private fun ShortBlockerScreen(
             SettingsRoute.ROOT -> {
                 SettingsScreen(
                     isServiceEnabled = isServiceEnabled,
+                    hideBlockedNotifications = hideBlockedNotifications,
+                    isNotificationAccessEnabled = isNotificationAccessEnabled,
                     currentLanguage = currentLanguage,
                     currentVersionName = BuildConfig.VERSION_NAME,
                     onOpenThemes = { settingsRoute = SettingsRoute.THEMES },
@@ -932,6 +956,35 @@ private fun ShortBlockerScreen(
                     onSelectLanguage = onSelectLanguage,
                     onOpenAccessibilitySettings = {
                         showAccessibilityDisclosureDialog = true
+                    },
+                    onToggleHideBlockedNotifications = { enabled ->
+                        if (enabled) {
+                            val accessNow = AccessibilityServiceUtils.isNotificationListenerEnabled(context)
+                            isNotificationAccessEnabled = accessNow
+                            if (!accessNow) {
+                                showNotificationAccessDisclosureDialog = true
+                            } else {
+                                preferences.setHideBlockedNotificationsEnabled(true)
+                                hideBlockedNotifications = true
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                    !DeferredNotificationDelivery.hasNotificationPermission(context)
+                                ) {
+                                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                }
+                                ShortBlockerNotificationListenerService.triggerSyncIfConnected()
+                            }
+                        } else {
+                            preferences.setHideBlockedNotificationsEnabled(false)
+                            hideBlockedNotifications = false
+                            ShortBlockerNotificationListenerService.triggerSyncIfConnected()
+                        }
+                    },
+                    onOpenNotificationAccessSettings = {
+                        if (isNotificationAccessEnabled) {
+                            AccessibilityServiceUtils.openNotificationListenerSettings(context)
+                        } else {
+                            showNotificationAccessDisclosureDialog = true
+                        }
                     },
                     onOpenLocalData = { settingsRoute = SettingsRoute.LOCAL_DATA },
                     onOpenPrivacyPolicy = {
@@ -1099,6 +1152,25 @@ private fun ShortBlockerScreen(
             },
             onDecline = {
                 showAccessibilityDisclosureDialog = false
+            }
+        )
+    }
+
+    if (showNotificationAccessDisclosureDialog) {
+        NotificationAccessDisclosureDialog(
+            onAccept = {
+                showNotificationAccessDisclosureDialog = false
+                preferences.setHideBlockedNotificationsEnabled(true)
+                hideBlockedNotifications = true
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    !DeferredNotificationDelivery.hasNotificationPermission(context)
+                ) {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+                AccessibilityServiceUtils.openNotificationListenerSettings(context)
+            },
+            onDecline = {
+                showNotificationAccessDisclosureDialog = false
             }
         )
     }

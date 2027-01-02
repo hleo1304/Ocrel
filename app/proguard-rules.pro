@@ -1,1 +1,2 @@
 -keep class com.shortblocker.app.service.ShortBlockerAccessibilityService { *; }
+-keep class com.shortblocker.app.service.ShortBlockerNotificationListenerService { *; }

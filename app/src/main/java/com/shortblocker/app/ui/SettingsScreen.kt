@@ -66,12 +66,16 @@ enum class SettingsRoute {
 @Composable
 fun SettingsScreen(
     isServiceEnabled: Boolean,
+    hideBlockedNotifications: Boolean,
+    isNotificationAccessEnabled: Boolean,
     currentLanguage: String,
     currentVersionName: String,
     onOpenThemes: () -> Unit,
     onOpenDisplay: () -> Unit,
     onSelectLanguage: (String) -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
+    onToggleHideBlockedNotifications: (Boolean) -> Unit,
+    onOpenNotificationAccessSettings: () -> Unit,
     onOpenLocalData: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
     onShowChangelog: () -> Unit,
@@ -173,6 +177,89 @@ fun SettingsScreen(
                 },
                 onClick = onOpenAccessibilitySettings
             )
+            MonochromeDivider(modifier = Modifier.padding(horizontal = 14.dp))
+            Column(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onToggleHideBlockedNotifications(!hideBlockedNotifications) }
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_blocked_notifs_label),
+                            color = colors.onSurface,
+                            fontSize = 14.sp,
+                            lineHeight = 18.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = stringResource(
+                                when {
+                                    !hideBlockedNotifications -> R.string.settings_blocked_notifs_status_off
+                                    isNotificationAccessEnabled -> R.string.settings_blocked_notifs_status_active
+                                    else -> R.string.settings_blocked_notifs_status_permission_needed
+                                }
+                            ),
+                            color = if (hideBlockedNotifications && !isNotificationAccessEnabled) {
+                                tokens.destructive
+                            } else {
+                                colors.onSurfaceVariant
+                            },
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp
+                        )
+                    }
+                    Switch(
+                        checked = hideBlockedNotifications,
+                        onCheckedChange = onToggleHideBlockedNotifications,
+                        colors = monochromeSwitchColors()
+                    )
+                }
+
+                if (hideBlockedNotifications) {
+                    Button(
+                        onClick = onOpenNotificationAccessSettings,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
+                        shape = RoundedCornerShape(tokens.controlCornerRadius),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isNotificationAccessEnabled) Color.Transparent else colors.primary,
+                            contentColor = if (isNotificationAccessEnabled) colors.onSurface else colors.onPrimary
+                        ),
+                        border = BorderStroke(
+                            1.dp,
+                            if (isNotificationAccessEnabled) colors.outline else colors.primary
+                        ),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        elevation = null
+                    ) {
+                        Text(
+                            text = stringResource(
+                                if (isNotificationAccessEnabled) {
+                                    R.string.action_settings
+                                } else {
+                                    R.string.settings_blocked_notifs_allow_action
+                                }
+                            ),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
+            }
         }
 
         // Section: Data & privacy

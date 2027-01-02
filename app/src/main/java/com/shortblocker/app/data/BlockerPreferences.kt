@@ -121,6 +121,13 @@ class BlockerPreferences internal constructor(
         putBooleanPref(KEY_PASSIVE_STATS_TRACKING, enabled)
     }
 
+    fun isHideBlockedNotificationsEnabled(): Boolean =
+        getBooleanPref(KEY_HIDE_BLOCKED_NOTIFICATIONS, DEFAULT_HIDE_BLOCKED_NOTIFICATIONS)
+
+    fun setHideBlockedNotificationsEnabled(enabled: Boolean) {
+        putBooleanPref(KEY_HIDE_BLOCKED_NOTIFICATIONS, enabled)
+    }
+
     fun hasCompletedOnboarding(): Boolean =
         getBooleanPref(KEY_ONBOARDING_COMPLETED, DEFAULT_ONBOARDING_COMPLETED)
 
@@ -824,6 +831,7 @@ class BlockerPreferences internal constructor(
         const val KEY_FOCUS_SECTION_ORDER = "focus_section_order"
         const val KEY_MAIN_TAB_ORDER = "main_tab_order"
         const val KEY_PASSIVE_STATS_TRACKING = "passive_stats_tracking"
+        const val KEY_HIDE_BLOCKED_NOTIFICATIONS = "hide_blocked_notifications"
 
         fun isForcedLockStatus(statusKind: TargetCardStatusKind?): Boolean =
             statusKind == TargetCardStatusKind.LOCKED_POMODORO ||
@@ -853,6 +861,7 @@ class BlockerPreferences internal constructor(
         const val DEFAULT_FACEBOOK_REELS_ENABLED = false
         const val DEFAULT_ONBOARDING_COMPLETED = false
         const val DEFAULT_PASSIVE_STATS_TRACKING = false
+        const val DEFAULT_HIDE_BLOCKED_NOTIFICATIONS = false
 
         fun targetToggleKey(target: BlockTarget): String = when (target) {
             BlockTarget.InstagramReels -> KEY_BLOCK_INSTAGRAM_REELS
